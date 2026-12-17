@@ -42,4 +42,8 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 
 | ADR | Decision | Status | Date |
 |-----|----------|--------|------|
-| _none yet_ | | | |
+| [1000](1000-two-libraries-and-one-app-for-edge-layout.md) | Split edge layout into two libraries and one app, although the editor library has only one user | accepted | 2026-12-17 |
+| [1001](1001-neutral-diagram-model-with-resolved-looks.md) | Convert every input into one neutral diagram whose elements carry their own look | accepted | 2026-12-17 |
+| [1002](1002-edge-layouter-as-plain-data-functions-with-a-registry.md) | Offer edge layout as functions on plain data, with a registry of algorithms | accepted | 2026-12-17 |
+| [1003](1003-expected-layouts-change-only-through-an-approve-command.md) | Store expected layouts as files that only an approve command may change | accepted | 2026-12-17 |
+| [1004](1004-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted | 2026-12-17 |

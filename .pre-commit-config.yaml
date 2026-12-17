@@ -44,3 +44,65 @@ repos:
         language: script
         pass_filenames: false
         files: ^(docs/architecture/|apps/|libs/)
+
+  # js-ts quality gate (ADR-1004): one definition for local commits and CI (ADR-0019). js-ts-tools runs
+  # first: without `npm ci` the commit stops with that command instead of "command not found".
+  - repo: local
+    hooks:
+      - id: js-ts-tools
+        name: js-ts tools present and current
+        entry: tools/quality/require-tools.sh --install "npm ci" --lock package-lock.json --stamp node_modules/.package-lock.json node_modules/.bin/prettier node_modules/.bin/eslint node_modules/.bin/tsc node_modules/.bin/vitest node_modules/.bin/depcruise node_modules/.bin/knip
+        language: script
+        pass_filenames: false
+        files: '\.[cm]?[jt]sx?$|\.json$|^(apps|libs)/[^/]+/tests/'
+      - id: js-ts-prettier
+        name: js-ts format (Prettier)
+        entry: node_modules/.bin/prettier --check
+        language: system
+        files: '\.[cm]?[jt]sx?$'   # JS/TS only: Prettier would also reformat JSON, YAML and Markdown
+        exclude: '^\.claude/skills/'
+      - id: js-ts-eslint
+        name: js-ts lint (ESLint, complexity, typed rules, sonarjs, security)
+        entry: node_modules/.bin/eslint
+        language: system
+        files: '\.[cm]?[jt]sx?$'
+        exclude: '^\.claude/skills/'
+        require_serial: true   # one process: each would load the whole project for the typed rules
+      - id: js-ts-tsc
+        name: js-ts type check (tsc, whole project)
+        entry: node_modules/.bin/tsc --noEmit
+        language: system
+        pass_filenames: false
+        files: '\.[cm]?[jt]sx?$|^tsconfig\.json$|package\.json$'
+      - id: js-ts-tests
+        name: js-ts tests + coverage threshold (Vitest)
+        entry: node_modules/.bin/vitest run --coverage
+        language: system
+        pass_filenames: false
+        files: '\.[cm]?[jt]sx?$|package\.json$|^(apps|libs)/[^/]+/tests/'   # fixtures too
+      - id: js-ts-boundaries
+        name: js-ts boundaries and cycles (dependency-cruiser, from components.json)
+        entry: node_modules/.bin/depcruise apps libs --config .dependency-cruiser.cjs
+        language: system
+        pass_filenames: false
+        files: '\.[cm]?[jt]sx?$|components\.json$|package\.json$'
+      - id: js-ts-knip
+        name: js-ts dead code and unused dependencies (knip)
+        entry: node_modules/.bin/knip
+        language: system
+        pass_filenames: false
+        files: '\.[cm]?[jt]sx?$|package\.json$|^(knip|tsconfig)\.json$'
+      - id: jscpd   # one per project: if it exists already, add the JS/TS extensions to its files: instead
+        name: duplication (jscpd)
+        entry: jscpd
+        language: node
+        language_version: "26.15.0"   # pre-commit downloads this Node.js and jscpd; same hook for every language
+        additional_dependencies: ["jscpd@5.4.3"]
+        pass_filenames: false
+        files: '\.[cm]?[jt]sx?$|^\.jscpd\.json$'
+      - id: js-ts-audit
+        name: js-ts dependency audit (npm audit, needs network)
+        entry: npm audit --audit-level=high
+        language: system
+        pass_filenames: false
+        files: '^package(-lock)?\.json$'

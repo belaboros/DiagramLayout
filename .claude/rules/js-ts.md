@@ -1,0 +1,41 @@
+---
+paths:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.mts"
+  - "**/*.cts"
+  - "**/*.js"
+  - "**/*.jsx"
+  - "**/*.mjs"
+  - "**/*.cjs"
+  - "**/package.json"
+  - "**/tsconfig*.json"
+---
+
+# JS/TS (ADR-1004)
+
+npm workspaces (`apps/*`, `libs/*`) with one root `package-lock.json`. Run everything from the repo root.
+
+| Need | Command |
+|------|---------|
+| Install | `npm ci` |
+| Full gate, as in CI | `pre-commit run --all-files` (checks only files git knows: `git add` new ones first) |
+| Format | `npm run format` |
+| Lint, complexity, security | `npm run lint` |
+| Type check | `npm run typecheck` |
+| All tests with coverage (at least 80 % of lines) | `npm test` |
+| Some tests | `npx vitest run <part of the file name>` |
+| Boundaries and cycles | `npm run boundaries` |
+| Dead code, unused packages | `npm run deadcode` |
+| Metrics of one level | `node tools/quality/js-ts/metrics.mjs <components.json>` |
+| Merge and render metrics | `node tools/quality/arch-metrics/render.mjs <metrics-dir> <architecture.md> <title> <snapshot.json>...` |
+
+## Conventions
+- **Layout:** code in `src/`, entry point `src/index.ts` (library) or `src/main.ts` (app). Unit tests are `*.test.ts` or `*.test.tsx` next to the code or in `tests/`. End-to-end tests are `*.spec.ts`; Vitest doesn't run them.
+- **Imports** between files end in `.ts` or `.tsx`. Type imports use `type`. Node runs the source directly, so no enums, namespaces or parameter properties.
+- **Libraries** are imported by package name (`@diagram-layout/<lib>`), never by path. Their `package.json` exports `./src/index.ts` under `source` and `dist/` by default (ADR-1002). Plain `node` needs `--conditions=source` to use them unbuilt.
+- **A new workspace** needs a `package.json` with `"private": true` and `"type": "module"`, then `npm install` at the root. Declare every package a unit imports in its own `package.json`, with an exact version.
+- **Component tests** start with `// @vitest-environment jsdom`.
+- **Boundaries** come from the `components.json` files; never edit rules in `.dependency-cruiser.cjs`.
+- **Findings** are fixed by refactoring. Turning a rule off needs a reason in `eslint.config.mjs`, and an ADR if it is a threshold or boundary.
+- **TypeScript stays below 6.1** until typescript-eslint supports newer versions.
