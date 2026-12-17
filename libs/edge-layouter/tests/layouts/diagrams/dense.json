@@ -1,0 +1,43 @@
+{
+  "title": "Dense graph: 8 shapes, each connected to every other",
+  "shapes": [
+    {"id": "n1", "x": 540, "y": 230, "w": 60, "h": 60, "outline": {"kind": "ellipse"}},
+    {"id": "n2", "x": 461, "y": 393, "w": 60, "h": 60, "outline": {"kind": "ellipse"}},
+    {"id": "n3", "x": 270, "y": 460, "w": 60, "h": 60, "outline": {"kind": "ellipse"}},
+    {"id": "n4", "x": 79, "y": 393, "w": 60, "h": 60, "outline": {"kind": "ellipse"}},
+    {"id": "n5", "x": 0, "y": 230, "w": 60, "h": 60, "outline": {"kind": "ellipse"}},
+    {"id": "n6", "x": 79, "y": 67, "w": 60, "h": 60, "outline": {"kind": "ellipse"}},
+    {"id": "n7", "x": 270, "y": 0, "w": 60, "h": 60, "outline": {"kind": "ellipse"}},
+    {"id": "n8", "x": 461, "y": 67, "w": 60, "h": 60, "outline": {"kind": "ellipse"}}
+  ],
+  "edges": [
+    {"id": "n1-n2", "source": "n1", "target": "n2"},
+    {"id": "n1-n3", "source": "n1", "target": "n3"},
+    {"id": "n1-n4", "source": "n1", "target": "n4"},
+    {"id": "n1-n5", "source": "n1", "target": "n5"},
+    {"id": "n1-n6", "source": "n1", "target": "n6"},
+    {"id": "n1-n7", "source": "n1", "target": "n7"},
+    {"id": "n1-n8", "source": "n1", "target": "n8"},
+    {"id": "n2-n3", "source": "n2", "target": "n3"},
+    {"id": "n2-n4", "source": "n2", "target": "n4"},
+    {"id": "n2-n5", "source": "n2", "target": "n5"},
+    {"id": "n2-n6", "source": "n2", "target": "n6"},
+    {"id": "n2-n7", "source": "n2", "target": "n7"},
+    {"id": "n2-n8", "source": "n2", "target": "n8"},
+    {"id": "n3-n4", "source": "n3", "target": "n4"},
+    {"id": "n3-n5", "source": "n3", "target": "n5"},
+    {"id": "n3-n6", "source": "n3", "target": "n6"},
+    {"id": "n3-n7", "source": "n3", "target": "n7"},
+    {"id": "n3-n8", "source": "n3", "target": "n8"},
+    {"id": "n4-n5", "source": "n4", "target": "n5"},
+    {"id": "n4-n6", "source": "n4", "target": "n6"},
+    {"id": "n4-n7", "source": "n4", "target": "n7"},
+    {"id": "n4-n8", "source": "n4", "target": "n8"},
+    {"id": "n5-n6", "source": "n5", "target": "n6"},
+    {"id": "n5-n7", "source": "n5", "target": "n7"},
+    {"id": "n5-n8", "source": "n5", "target": "n8"},
+    {"id": "n6-n7", "source": "n6", "target": "n7"},
+    {"id": "n6-n8", "source": "n6", "target": "n8"},
+    {"id": "n7-n8", "source": "n7", "target": "n8"}
+  ]
+}

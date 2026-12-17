@@ -1,0 +1,21 @@
+{
+  "title": "Graph with a cycle, and one pair in both directions",
+  "shapes": [
+    {"id": "plan", "x": 210, "y": 10, "w": 100, "h": 40, "outline": {"kind": "pill"}},
+    {"id": "build", "x": 401, "y": 95, "w": 100, "h": 40, "outline": {"kind": "pill"}},
+    {"id": "test", "x": 401, "y": 265, "w": 100, "h": 40, "outline": {"kind": "pill"}},
+    {"id": "release", "x": 210, "y": 350, "w": 100, "h": 40, "outline": {"kind": "pill"}},
+    {"id": "run", "x": 19, "y": 265, "w": 100, "h": 40, "outline": {"kind": "pill"}},
+    {"id": "learn", "x": 19, "y": 95, "w": 100, "h": 40, "outline": {"kind": "pill"}}
+  ],
+  "edges": [
+    {"id": "plan-build", "source": "plan", "target": "build"},
+    {"id": "build-test", "source": "build", "target": "test"},
+    {"id": "test-release", "source": "test", "target": "release"},
+    {"id": "release-run", "source": "release", "target": "run"},
+    {"id": "run-learn", "source": "run", "target": "learn"},
+    {"id": "learn-plan", "source": "learn", "target": "plan"},
+    {"id": "test-build", "source": "test", "target": "build"},
+    {"id": "run-plan", "source": "run", "target": "plan"}
+  ]
+}

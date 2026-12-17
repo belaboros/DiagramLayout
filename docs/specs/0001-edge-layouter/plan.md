@@ -49,7 +49,7 @@ interface LayoutInput { shapes: readonly LayoutShape[]; edges: readonly LayoutEd
 interface LayoutOptions { algorithm: string; parallelGap?: number; keep?: readonly string[] }
 type Routes = Record<string, Point[]>;
 
-listAlgorithms(): { id: string; name: string }[];   registerAlgorithm(a: Algorithm): void;
+listAlgorithms(): { id: string; name: string }[];   registerAlgorithm(a: Algorithm): () => void;   // returns "remove it again" (ADR-1002)
 layoutEdges(input, options): Routes;                // all edges; placed ends are ignored
 rerouteEdges(input, shapeIds, options): Routes;     // edges of these shapes; placed ends are kept
 attachEnds(input, edgeId): Point[];                 // keeps bend points, refits both ends (FR-21)
@@ -65,17 +65,18 @@ class LayoutInputError extends Error { elementId: string }
 - **Centre line:** intersect the line through both centres with both outlines. Parallel edges are ordered by id and shifted sideways by `(i − (n−1)/2) · gap`. The sideways direction is fixed for the pair, whatever an edge's direction. The gap shrinks to what both outlines allow, less a small margin.
 - **One box inside the other:** from the inner outline, away from the outer centre, to the outer outline. Same centre: upwards. Shorter than 10 units: a loop.
 - **Overlapping, touching or same shape:** a loop of three segments to the right of both shapes; each further loop lies one gap further out.
-- **Kept ends:** an automatic end aims from its centre at the placed end or, in `attachEnds`, at the nearest bend point.
+- **Kept ends:** an automatic end aims from its centre at the placed end or, in `attachEnds`, at the nearest bend point. Without bend points `attachEnds` routes the edge like a single center-to-center edge, or like a re-routed one if an end is placed.
+- **Placed end, shapes not apart:** still the straight line (Q23). For an edge from a shape to itself, or a line shorter than 10 units, a loop: out from the placed end, around the box of both shapes on the shorter way, and in again; an automatic end lies on the same side.
 - Containment is decided by geometry, so the library needs no notion of frames.
 
 ## Neutral diagram
 `Diagram { shapes, edges }`, arrays in drawing order, immutable.
 - **Shape:** the `LayoutShape` fields, `parent?`, `role` (`shape | frame | grid | bar | heading | container`), `look` (fill, opacity, stroke, dash), `lines` (text, font, colour), text position, `turned?`.
-- **Edge:** the `LayoutEdge` fields with `points` required, `look` (colour, width, dash, both arrowheads), `label?` with text, font, offset from the middle.
+- **Edge:** the `LayoutEdge` fields with `points` required, `look` (colour, width, dash, both arrowheads), `label?` with text, font, offset from the middle; `hasRoutedCorners?` marks corners that the router made.
 - **Frames and grids** also carry the numbers that editing needs (padding, label band, smallest size; for a grid bars, crossings and strip sizes). The importer measures text once; `arrangeGrid` then only spreads the bars (OLD `layout/grids.ts`).
 - An edge is **inside a frame** if source and target share an ancestor with role `frame` or `grid`. Role `container` never counts (Q13).
-- Edits call `rerouteEdges`, `attachEnds` or a plain shift, per edge, as FR-20 to FR-22 say. After a move, frames with role `frame` or `grid` grow (Q20). Dragging a bar or heading moves its grid.
-- An edit that changes nothing returns the same object, and the history then adds no step.
+- Edits call `rerouteEdges`, `attachEnds` or a plain shift, per edge, as FR-20 to FR-22 say. Inside a frame, edges with neither bend points nor placed ends are spread with their parallel edges (Q27), and the corners of a loop that the router made never count as bend points in a later edit. After a move, frames with role `frame` or `grid` grow (Q20). Dragging a bar or heading moves its grid.
+- An edit that changes nothing returns the same object, and the history then adds no step. A computed route counts as the same if no coordinate differs by more than one rounding step (0.01).
 - `<DiagramEditor>` takes the diagram, selection, viewport and callbacks. `createSession()` holds the state, so an application can embed the editor with a few lines.
 
 ## Ontology import
@@ -89,7 +90,7 @@ class LayoutInputError extends Error { elementId: string }
 ## Draw.io import and copy
 - **Accepted text:** `mxfile` or bare `mxGraphModel`, raw or URL-encoded, also inside clipboard HTML. Compressed pages are unpacked with the browser's `DecompressionStream`, with a size limit of 50 MB.
 - XML and HTML labels are parsed with `DOMParser`, which runs and loads nothing. Labels become plain text lines. Colours and fonts must match an allow-list, otherwise the default is used.
-- Geometry of children is relative to their container; hidden cells are skipped; layers are ignored. `exitX/exitY` and `entryX/entryY` become placed ends.
+- Geometry of children is relative to their container; hidden cells are skipped; layers are ignored. `exitX/exitY` and `entryX/entryY` on the outline become placed ends; a point inside the shape gives an automatic end (Q29).
 - **Copy:** OLD `drawio/convert.ts` on the neutral diagram, written as `text/plain`. Placed ends get `exit*/entry*`. Automatic ends get them too, so draw.io doesn't move the line; a style key `dlAuto=source,target` marks them, so that pasting back keeps them automatic.
 
 ## Server and safety
@@ -104,7 +105,7 @@ From OLD `server/` without writing and watching. Binds to `127.0.0.1`, checks th
 - **System level:** add the two libraries and the app with `/scaffold`. `mayDependOn`: `diagram-editor` → `edge-layouter`; `layout-tester` → both. Public entry points: each library's `src/index.ts`. No datasets, contracts or base variables.
 - **App level:** the five components above in the app's `components.json` and `architecture.md`.
 - **New dependencies between components:** as in the app table; acyclic.
-- **ADRs:** [1000](../../architecture/adr/1000-two-libraries-and-one-app-for-edge-layout.md) units, [1001](../../architecture/adr/1001-neutral-diagram-model-with-resolved-looks.md) neutral diagram, [1002](../../architecture/adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md) library interface and package, [1003](../../architecture/adr/1003-expected-layouts-change-only-through-an-approve-command.md) expected layouts. `/add-language` adds its own.
+- **ADRs:** [1000](../../architecture/adr/1000-two-libraries-and-one-app-for-edge-layout.md) units, [1001](../../architecture/adr/1001-neutral-diagram-model-with-resolved-looks.md) neutral diagram, [1002](../../architecture/adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md) library interface and package, [1003](../../architecture/adr/1003-expected-layouts-change-only-through-an-approve-command.md) expected layouts. `/add-language` adds its own. The review added [1005](../../architecture/adr/1005-run-end-to-end-tests-in-one-separate-workflow.md), the end-to-end workflow.
 - **App environment variables:** `LAYOUT_TESTER_PORT` (5179), `LAYOUT_TESTER_ROOT` (current folder), `LAYOUT_TESTER_OPEN_BROWSER` (true).
 - **New languages:** `/add-language js-ts` is T1.
 - **Runtime packages:** `preact`, `n3`. Build and test: `vite`, `@playwright/test`, `@testing-library/preact`, `jsdom`.

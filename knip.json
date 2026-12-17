@@ -10,7 +10,7 @@
     },
     "{apps,libs}/*": {
       "entry": ["src/index.ts", "src/main.{ts,tsx}"],
-      "project": ["{src,tests}/**/*.{ts,tsx}"]
+      "project": ["{src,tests,e2e}/**/*.{ts,tsx}"]
     }
   },
   "ignore": [".claude/**"]

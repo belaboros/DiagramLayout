@@ -23,5 +23,5 @@ Implement spec `$ARGUMENTS`.
    - Make one commit per task when the user has asked for commits, with a message that names the task, e.g. `T2 (spec 0001): …`.
 4. **Deviation:** if a task cannot be done as specified, or the spec turns out to be wrong, stop. Explain, ask with AskUserQuestion, log the question and answer in the idea file's `## Q&A log` (stage `implement`), update spec/plan/tasks, then continue.
 5. **Stop after the batch**, or earlier, after a finished task, if the context has grown to about 150,000 tokens. A long session pays for its whole context again on every request. Do not start another batch in the same session, unless the user asks for it.
-   - Unticked tasks left: write anything the next session must know and cannot see in the code under the task it concerns in `tasks.md`. Then report what is done and what is left, and suggest `/clear` and `/implement <number>`.
+   - Unticked tasks left: write anything the next session must know and cannot see in the code under the task it concerns in `tasks.md`. Then report what is done and what is left, and suggest `/clear` and `/implement <number>`, or `/implement-loop <number>` for all remaining tasks.
    - Every task ticked: run `/review-spec <number>`.

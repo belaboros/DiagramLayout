@@ -25,6 +25,8 @@
     "libs/*/src/**/*",
     "apps/*/tests/**/*",
     "libs/*/tests/**/*",
+    "apps/*/e2e/**/*",
+    "libs/*/e2e/**/*",
     "tools/quality/js-ts/sample/*.ts"
   ]
 }

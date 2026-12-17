@@ -1,9 +1,9 @@
 # 0001 · EdgeLayouter library and LayoutTester application
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system (libraries `edge-layouter` and `diagram-editor`, app `layout-tester`)
 - **Captured:** 2026-12-17
-- **Spec:** [0001-edge-layouter](../specs/0001-edge-layouter/spec.md) (approved)
+- **Spec:** [0001-edge-layouter](../specs/0001-edge-layouter/spec.md) (implemented)
 
 ## Original idea
 
@@ -274,3 +274,101 @@ Append one entry per question, oldest first. Never delete entries.
 
 **A:** "Accept (Recommended)"
 **Effect:** ADR-1004 is `accepted`, T1 of spec 0001 is done, idea 0001 is `in-progress`.
+
+### 2026-12-17 · implement · Q23
+**Asked by:** Claude
+**Q:** [implement · spec gap] You put one end of an edge at a fixed place on its shape, then drag the two shapes until they overlap. How should this edge be drawn while they overlap? The spec asks for a loop between overlapping shapes, but also for a straight line aimed at a placed end. In both options the placed end keeps its place, the edge is straight again once the shapes are apart, and an edge from a shape to itself stays a loop.
+**Options offered:**
+- Loop around (Recommended): The edge leaves from the placed end and runs around the outside of both shapes, on the side where you placed the end. Always easy to see, and the same rule as for edges without placed ends.
+- Straight line: The edge stays a straight line from the placed end towards the centre of the other shape. Simpler, but it runs over the shapes and can be short; only if it is shorter than 10 units does it become a loop.
+
+**A:** "Straight line"
+**Effect:** FR-6 and the edge case "Dragging shapes until they overlap" in the spec, and "Routing rules" in the plan extended.
+
+### 2026-12-17 · implement · Q24
+**Asked by:** Claude
+**Q:** [implement · layout approval] Do you approve the center-to-center layouts of all 11 test diagrams as the expected ones? The pictures should now be open in your browser (file: libs/edge-layouter/tests/layouts/pictures.html). Diagrams: cycle, dense, nested-containers, ontology-frames, ontology-grid, org-chart, outlines, overlapping, parallel-edges, self-loops, tree. One thing to look at: in 'overlapping', shapes c and d touch side by side, so the loop from c runs across d before it turns back.
+**Options offered:**
+- Approve all 11: The layouts are stored as expected results. From then on a test fails and names the diagram and edge when one changes, until you approve the new picture.
+- All except 'overlapping': The other 10 are stored. The loop between side-by-side shapes is changed first, so it doesn't cross a shape, and you get a new picture of it.
+- Change something first: Nothing is stored. Tell me which diagram looks wrong and how it should look.
+
+**A:** "Approve all 11"
+**Effect:** The expected layouts of all 11 diagrams are stored (T10, AC-31).
+
+### 2026-12-17 · implement · Q25
+**Asked by:** Claude
+**Q:** [implement · record the draw.io clipboard] The tester must accept shapes pasted from the draw.io desktop app. To build this against real data, I need one real copy from your draw.io app (version 32.8.0), because it may put another format on the clipboard than its documentation says. Could you please make that copy now? (Open the sample diagram `apps/layout-tester/tests/drawio-import/fixtures/shapes.drawio`, press Cmd+A and Cmd+C, don't copy anything else. Claude then reads the clipboard once, checks that it holds only this sample, and stores it as a test file in the repo, which is public.)
+**Options offered:**
+- Copied (Recommended): The copy is on the clipboard now. I record it and build the reader and its tests against it.
+- Skip the recording: I build the reader for the formats in the plan (draw.io XML, raw or URL-encoded, also inside clipboard HTML), without a real sample. If draw.io uses another format, we only notice in the manual paste check at the end (T27).
+
+**A:** "Copied (Recommended)"
+**Effect:** Recorded as `clipboard.txt` and `clipboard.html` beside the sample. draw.io 32.8.0 writes the URL-encoded XML of one `mxGraphModel` as `text/plain`, and the same text inside a `<span>` as `text/html`, as the plan expected. Nothing in the plan changes.
+
+### 2026-12-17 · implement · Q26
+**Asked by:** Claude
+**Q:** [implement · manual checks] The automatic tests pass, but three things can only be checked by hand. Could you please do these checks now, with the tester in Safari? (1) draw.io → tester: copy the 9 shapes and 3 edges of `apps/layout-tester/tests/drawio-import/fixtures/shapes.drawio` in draw.io desktop and paste them with Cmd+V. (2) Tester → draw.io: move a shape and an end of an edge, click "Copy for Draw.io" and paste into a new draw.io diagram. (3) Real ontology: open ACME B v2.0, level 4, from the OntologyTools `data/` folder and compare it with the old editor. Did all three work as expected?
+**Options offered:**
+- All three work (Recommended, if that is what you see): The result is logged, T27 is ticked, and T28 follows.
+- Something is different: Tell me the number of the check and what you saw. I fix it with a test first, then ask you to repeat only that check.
+- I can't do all of them now: Tell me which ones you did and what you saw. T27 stays open until the others are done.
+
+**First reply:** "Make it possible to copy the command from this dialog. I don't want to re-type it." Claude repeated the steps in the chat in copyable blocks.
+**Q (user):** "The web app on http://127.0.0.1:5180 does not allow opening …/DiagramLayout/apps/ directory. It shows only the data directory."
+**Answer (Claude):** This is intended: the tester only shows the folder it was started with. `shapes.drawio` in check 1 is opened in the draw.io desktop app, not in the tester.
+**A:** "all three work"
+**Effect:** The manual checks of AC-11, AC-14 and AC-28 passed, with the clipboard in Safari (T27). Nothing in the spec or plan changes.
+
+### 2026-12-17 · review · Q27
+**Asked by:** Claude
+**Q:** [review-spec · follow-up decision] Two straight parallel edges between the same two shapes inside a frame end up exactly on top of each other once you drag one of the shapes, so one hides the other. The spec doesn't say what should happen: it spreads parallel edges everywhere else, but for edges inside a frame it only says that bend points stay and the ends follow the shapes (FR-21). What should happen?
+**Options offered:**
+- Keep them side by side (Recommended): Parallel edges without bend points inside a frame are spread when one of their shapes is dragged, as outside a frame. Edges with bend points stay as they are. FR-21 and the plan are updated, and a task is added.
+- Leave it as it is: They may cover each other after a drag. You can separate them by dragging an end. The spec notes this as a known limit.
+
+**A:** "Keep them side by side (Recommended)"
+**Effect:** FR-21, AC-22 and the plan say so; T29 implements it. T29 also fixes a defect the review found: an edge inside a frame that became a loop stayed one after its shapes were apart again.
+
+### 2026-12-17 · review · Q28
+**Asked by:** Claude
+**Q:** [review-spec · public repo] The Q&A log (entry Q26) quotes your message word for word, including a local path with your account name. This repo is public, so it would be published with the next push. Should the path be shortened?
+**Options offered:**
+- Shorten it (Recommended): The quote then says "…/DiagramLayout/apps/". The rest of your words stays exactly as you wrote it.
+- Keep it word for word: The full path is published when you commit and push.
+
+**A:** "Shorten it (Recommended)"
+**Effect:** The path in Q26 is shortened; nothing else in the quote changed.
+
+### 2026-12-17 · review · Q29
+**Asked by:** Claude
+**Q:** [review-spec · follow-up decision] The third review of spec 0001 found two small draw.io problems. (1) An edge that draw.io fixes to the centre, or another point inside a shape, starts at the nearest side in the tester (for the centre: the middle of the top), and stays there when shapes move. draw.io starts it on the side facing the other shape. The spec doesn't say what should happen. (2) "Copy for Draw.io" loses repeated and leading spaces in labels with several lines, although the spec asks for the same texts (FR-27). What should happen?
+**Options offered:**
+- Fix both (Recommended): An end fixed to a point inside a shape becomes an automatic end, so it faces the other shape, as draw.io shows it for the centre. Spaces are kept in copies. The spec and plan are updated and one task is added; /implement-loop 0001 then does it and reviews again.
+- Accept both and close: Both are written into the spec as known limits. The spec becomes implemented and the idea done now.
+- Fix only the spaces: The spaces are fixed in one task. The edge ends stay as they are and are written into the spec as a known limit.
+
+**A:** "Fix both (Recommended)"
+**Effect:** New edge case in the spec, AC-28 names line breaks and spaces, the plan is updated, and T32 implements both.
+
+### 2026-12-17 · review · Q30
+**Asked by:** Claude
+**Q:** [review-spec · follow-up decision] The fourth review of spec 0001 passes all 36 acceptance criteria, but found two small draw.io problems. (1) Reproduced: blank lines in a label with several lines lose their font and size in "Copy for Draw.io", so line spacing can change slightly. (2) Only read from the code, not tried: an automatic edge end that you move by hand in draw.io and paste back may still count as automatic, and then jumps when its shape moves. What should happen?
+**Options offered:**
+- Accept both and close (Recommended): Both are written into the spec as known limits. No further code changes are made for them.
+- Fix both: One follow-up task is added, which first checks (2) in draw.io. The spec stays open until you run /implement-loop 0001 again.
+- Fix only the moved ends: One task checks and fixes (2). The blank lines are written into the spec as a known limit. The spec stays open until then.
+
+**A:** "Accept both and close (Recommended)"
+**Effect:** Both are in the spec's edge cases as known limits. The spec is implemented and the idea done.
+
+### 2026-12-17 · review · Q31
+**Asked by:** Claude
+**Q:** [review-spec · missing ADR] The end-to-end tests run in their own GitHub workflow, .github/workflows/e2e.yml. This is a repo tooling decision, so it needs an accepted root ADR, but there is none: the template's ADR-0022 is only proposed and asks for more (only affected apps, a nightly run, a required check). What should happen?
+**Options offered:**
+- Add ADR-1005 (Recommended): I write a short root ADR that records the workflow as built: one job for all workspaces in Chromium and WebKit, on pull requests, on main and on demand. Choosing this also accepts the ADR.
+- Build ADR-0022 fully: A follow-up task extends the workflow to everything ADR-0022 describes. The spec stays open until that is done.
+- Leave it without an ADR: The plan and the JS/TS rules remain the only record. This is logged as your exception to the rule.
+
+**A:** "Add ADR-1005 (Recommended)"
+**Effect:** ADR-1005 is written and accepted. ADR-0022 stays proposed.

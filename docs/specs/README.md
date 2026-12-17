@@ -8,4 +8,4 @@ This table indexes **every** spec, at both levels.
 
 | #  | Spec | Scope | Status |
 |----|------|-------|--------|
-| 0001 | [EdgeLayouter library and LayoutTester application](0001-edge-layouter/spec.md) | system | approved, planned |
+| 0001 | [EdgeLayouter library and LayoutTester application](0001-edge-layouter/spec.md) | system | implemented |

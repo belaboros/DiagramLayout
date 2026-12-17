@@ -1,6 +1,6 @@
 # Spec 0001 · EdgeLayouter library and LayoutTester application
 
-- **Status:** approved
+- **Status:** implemented
 - **Scope:** system (library `edge-layouter`, library `diagram-editor`, app `layout-tester`)
 - **Idea:** [0001-edge-layouter](../../ideas/0001-edge-layouter.md)
 - **Last updated:** 2026-12-17
@@ -49,7 +49,7 @@ Someone who draws trees, graphs or ontologies spends much time on making the arr
 | FR-3 | **Center-to-center.** An edge is one straight segment on the line between the centres of its two shapes, drawn only from the outline of the source to the outline of the target. Other shapes in the way are ignored. Existing bend points are removed. | must |
 | FR-4 | **Parallel edges** are drawn side by side: parallel to the centre line, evenly spaced and symmetrical around it, in a stable order. The default distance is 12 units; the caller can change it. It shrinks where needed, so that every line still touches both shapes. | must |
 | FR-5 | **Special cases** still give a visible route: an edge from a shape to itself is a loop beside the shape; an edge between a shape and a frame or container around it runs from the shape outward, along the line through both centres, to the border; an edge between two shapes that overlap or touch is a loop beside them. | must |
-| FR-6 | The library can also re-route only the edges of given shapes, and respects placed ends: a placed end keeps its relative position on the outline, and the automatic end aims from its shape's centre at the placed end. An edge with a placed end does not take part in the spreading of parallel edges. | must |
+| FR-6 | The library can also re-route only the edges of given shapes, and respects placed ends: a placed end keeps its relative position on the outline, and the automatic end aims from its shape's centre at the placed end. An edge with a placed end does not take part in the spreading of parallel edges. It stays straight even if its shapes overlap; only an edge from a shape to itself, or one that would be shorter than 10 units between overlapping shapes, is a loop from the placed end (idea Q23). | must |
 | FR-7 | Invalid input (unknown algorithm, an edge to a missing shape, a size or position that is not a finite number, the same identifier twice) gives an error that names the element. No partial result is returned. | must |
 | FR-8 | The library works in browsers and in Node, without the tester, the editor library or a user interface, and can be built into an installable package file with type definitions. Its README shows how to install and call it. | must |
 
@@ -77,7 +77,7 @@ Someone who draws trees, graphs or ontologies spends much time on making the arr
 | FR-18 | **"Layout Edges"** lays out all edges of the diagram with the chosen algorithm, whatever is selected. Edges inside a frame stay exactly as they are. All placed ends of the edges it lays out become automatic. Labels keep their offset from the middle of their edge. | must |
 | FR-19 | **"▾"** next to the button opens the list of algorithms, taken from the library (FR-2), with the chosen one marked. Choosing an algorithm makes it the chosen one and lays out the edges at once. | must |
 | FR-20 | **Moving shapes.** The user can drag one shape or a selection. During the drag, the edges of the moved shapes are re-drawn with the chosen algorithm; existing bend points of these edges are removed and placed ends stay placed (FR-6). Edges of other shapes don't change. | must |
-| FR-21 | Exceptions to FR-20: an edge whose two shapes move together moves along unchanged. An edge inside a frame keeps its bend points, and only its ends follow the shapes. | must |
+| FR-21 | Exceptions to FR-20: an edge whose two shapes move together moves along unchanged. An edge inside a frame keeps its bend points, and only its ends follow the shapes. Parallel edges inside a frame that have neither bend points nor placed ends are spread as in FR-4 (idea Q27). | must |
 | FR-22 | Moving a frame or container moves everything in it. Resizing a frame re-draws the edges attached to the frame itself as in FR-20. A frame of an ontology layout grows when a member is dragged over its border, so that the member stays inside; this counts as resizing it. Draw.io containers don't grow. | must |
 | FR-23 | **Moving an end.** When an edge is selected, each end has a handle. Dragging it moves that end along the outline of its own shape, on all sides, and makes it a placed end. It snaps to the middle and quarter points of a side; holding Alt turns that off. The other end stays where it is, and the edge stays connected to the same shapes. This also works for edges inside a frame. | must |
 | FR-24 | The user can drag an edge's label. | should |
@@ -113,55 +113,58 @@ Someone who draws trees, graphs or ontologies spends much time on making the arr
 "Within 1 unit" allows for rounding.
 
 ### Library
-- [ ] AC-1 (FR-1): Given any test diagram, when it is laid out twice, then the results are identical and the input is unchanged. Given edges named as fixed, then their routes are unchanged.
-- [ ] AC-2 (FR-2, FR-19): Given a second algorithm registered in the library by a test, when the tester starts, then "▾" lists both names without a change to the tester's code.
-- [ ] AC-3 (FR-3): Given two separate shapes of each outline in FR-13 and one edge with bend points, when it is laid out, then the route has exactly two points, each on the drawn outline, and its line passes through both centres (within 1 unit). A third shape between them changes nothing.
-- [ ] AC-4 (FR-4): Given two large shapes with 2, 3 and 5 parallel edges in mixed directions, then the lines are parallel, 12 units apart and symmetrical around the centre line (within 1 unit). Given shapes too small for that, then the lines are closer, all different, and all touch both outlines.
-- [ ] AC-5 (FR-5): Given a self-loop, an edge from a shape to the frame around it, shapes with the same centre, and overlapping shapes, then every route is at least 10 units long and starts and ends on the outlines of its shapes.
-- [ ] AC-6 (FR-6): Given an end placed at 25% of a shape's top, when either shape has moved and its edges are re-routed, then the end is still at 25% of the top, and the line passes through the other shape's centre (within 1 unit).
-- [ ] AC-7 (FR-7): Given each kind of invalid input, then the error names the element, and no routes are returned.
-- [ ] AC-8 (FR-8): Given the built package file installed in an empty project outside the repo, then a type-checked example lays out a diagram in Node and in a browser. The boundary check finds no import from the tester, the editor library or browser interfaces.
-- [ ] AC-9 (FR-9): Given a minimal test page without the tester's code, when it embeds the editor library with a diagram, then the diagram is drawn and a shape can be moved and the move undone.
+- [x] AC-1 (FR-1): Given any test diagram, when it is laid out twice, then the results are identical and the input is unchanged. Given edges named as fixed, then their routes are unchanged.
+- [x] AC-2 (FR-2, FR-19): Given a second algorithm registered in the library by a test, when the tester starts, then "▾" lists both names without a change to the tester's code.
+- [x] AC-3 (FR-3): Given two separate shapes of each outline in FR-13 and one edge with bend points, when it is laid out, then the route has exactly two points, each on the drawn outline, and its line passes through both centres (within 1 unit). A third shape between them changes nothing.
+- [x] AC-4 (FR-4): Given two large shapes with 2, 3 and 5 parallel edges in mixed directions, then the lines are parallel, 12 units apart and symmetrical around the centre line (within 1 unit). Given shapes too small for that, then the lines are closer, all different, and all touch both outlines.
+- [x] AC-5 (FR-5): Given a self-loop, an edge from a shape to the frame around it, shapes with the same centre, and overlapping shapes, then every route is at least 10 units long and starts and ends on the outlines of its shapes.
+- [x] AC-6 (FR-6): Given an end placed at 25% of a shape's top, when either shape has moved and its edges are re-routed, then the end is still at 25% of the top, and the line passes through the other shape's centre (within 1 unit).
+- [x] AC-7 (FR-7): Given each kind of invalid input, then the error names the element, and no routes are returned.
+- [x] AC-8 (FR-8): Given the built package file installed in an empty project outside the repo, then a type-checked example lays out a diagram in Node and in a browser. The boundary check finds no import from the tester, the editor library or browser interfaces.
+- [x] AC-9 (FR-9): Given a minimal test page without the tester's code, when it embeds the editor library with a diagram, then the diagram is drawn and a shape can be moved and the move undone.
 
 ### Input
-- [ ] AC-10 (FR-10): Given a start folder with subfolders and mixed files, then the file browser lists only folders and the supported files. A request for a file outside the folder, also through a symbolic link, is refused.
-- [ ] AC-11 (FR-11): Given the sample layout files of OntologyTools (ACME v4.0 and B v2.0, levels 1 to 4) with their `.ttl`, when each is opened, then every shape, frame, grid and route has the stored position, and names, kinds and colours match the ontology diagram editor. The same holds for one file of each format version 1 to 7.
-- [ ] AC-36 (FR-33): Given a level 3 file whose frame members are listed in the level 2 file, when level 3 is opened, then an edge between two of these members counts as inside the frame. When the level 2 file is missing, then the diagram still opens, the edge does not count as inside, and a message names the frame.
-- [ ] AC-12 (FR-12): Given a layout file without its `.ttl`, with a broken one, and with one that lacks a shape, then the diagram opens each time, the affected names are the last parts of their identifiers, and a message gives the reason.
-- [ ] AC-13 (FR-13): Given a draw.io file with every listed shape, an unlisted shape, a container, and edges with bend points, dashes and labels, when it is opened compressed and uncompressed, then positions, outlines, colours and texts match, and the unlisted shape is a plain box with its text. Given a file with two pages, then the user is asked which one to open.
-- [ ] AC-14 (FR-14): Given shapes copied in the draw.io desktop app, and given draw.io XML text, when pasted into the tester, then the diagram appears.
-- [ ] AC-15 (FR-15): Given a draw.io diagram with one loose edge, then all other elements are shown, and a message says that 1 edge was left out.
-- [ ] AC-16 (FR-16): Given an open diagram, when a damaged file is opened or ordinary text is pasted, then a message gives the reason and the diagram and its undo history are unchanged.
-- [ ] AC-17 (FR-17): Given a file whose edges have bend points, when it is opened, then the bend points are shown and Undo is disabled.
+- [x] AC-10 (FR-10): Given a start folder with subfolders and mixed files, then the file browser lists only folders and the supported files. A request for a file outside the folder, also through a symbolic link, is refused.
+- [x] AC-11 (FR-11): Given the sample layout files of OntologyTools (ACME v4.0 and B v2.0, levels 1 to 4) with their `.ttl`, when each is opened, then every shape, frame, grid and route has the stored position, and names, kinds and colours match the ontology diagram editor. The same holds for one file of each format version 1 to 7.
+- [x] AC-36 (FR-33): Given a level 3 file whose frame members are listed in the level 2 file, when level 3 is opened, then an edge between two of these members counts as inside the frame. When the level 2 file is missing, then the diagram still opens, the edge does not count as inside, and a message names the frame.
+- [x] AC-12 (FR-12): Given a layout file without its `.ttl`, with a broken one, and with one that lacks a shape, then the diagram opens each time, the affected names are the last parts of their identifiers, and a message gives the reason.
+- [x] AC-13 (FR-13): Given a draw.io file with every listed shape, an unlisted shape, a container, and edges with bend points, dashes and labels, when it is opened compressed and uncompressed, then positions, outlines, colours and texts match, and the unlisted shape is a plain box with its text. Given a file with two pages, then the user is asked which one to open.
+- [x] AC-14 (FR-14): Given shapes copied in the draw.io desktop app, and given draw.io XML text, when pasted into the tester, then the diagram appears.
+- [x] AC-15 (FR-15): Given a draw.io diagram with one loose edge, then all other elements are shown, and a message says that 1 edge was left out.
+- [x] AC-16 (FR-16): Given an open diagram, when a damaged file is opened or ordinary text is pasted, then a message gives the reason and the diagram and its undo history are unchanged.
+- [x] AC-17 (FR-17): Given a file whose edges have bend points, when it is opened, then the bend points are shown and Undo is disabled.
 
 ### Layout and editing
-- [ ] AC-18 (FR-18): Given an ontology layout with edges inside a frame, across its border, attached to it and outside it, when one shape is selected and "Layout Edges" is pressed, then all edges except those inside the frame are laid out, the routes and placed ends of those inside are unchanged, no other edge has a placed end, and label offsets are unchanged.
-- [ ] AC-19 (FR-18): Given a draw.io diagram with an edge inside a container, when "Layout Edges" is pressed, then that edge is laid out too.
-- [ ] AC-20 (FR-19): Given an open diagram, when "▾" is opened and "Center-to-center" is chosen, then it is marked and the edges are laid out in one undo step.
-- [ ] AC-21 (FR-20): Given a shape with an edge with bend points, an edge with a placed end and a plain edge, when the shape is dragged, then before the drop all three already follow the pointer, the bend points are gone, the placed end is at the same relative position, and no edge of another shape changes.
-- [ ] AC-22 (FR-21): Given an edge with bend points inside a frame, when one of its shapes is dragged, then its bend points are unchanged and its ends lie on the outlines. When both shapes are dragged together, then the whole route moves by the same distance.
-- [ ] AC-23 (FR-22): Given a frame with members, when it is dragged, then its members and the edges inside it move by the same distance, and edges across its border are re-drawn. When it is resized, then an edge attached to it ends on the new border. Given a member of an ontology frame, when it is dragged over the frame's border, then the frame has grown around it, in the same undo step; a draw.io container keeps its size.
-- [ ] AC-24 (FR-23): Given a selected edge, when its end is dragged to each side in turn and dropped near a quarter point, then it lies on that point, the other end has not moved and the edge connects the same shapes. With Alt held, it does not snap.
-- [ ] AC-25 (FR-24): Given an edge label, when it is dragged and its edge is then laid out, then its offset from the middle of the edge is as dragged.
-- [ ] AC-26 (FR-25): Given a move, an end drag and a "Layout Edges", when Undo is pressed three times and Redo three times, then each step restores the exact earlier or later layout. Escape during a drag leaves the layout and history as they were.
-- [ ] AC-27 (FR-26): Given a large diagram, when "Fit" is pressed, then the whole diagram is visible. "+" and "−" zoom in and out. None of them adds an undo step.
-- [ ] AC-28 (FR-27): Given a diagram with moved shapes, placed ends and parallel edges, when it is copied and the clipboard content is opened again in the tester, then positions, outlines, texts, bend points and ends are the same (within 1 unit). With two shapes selected, only these and the edges between them are copied. The content opens in the draw.io desktop app without an error.
-- [ ] AC-29 (FR-28): Given a session that uses every function, then all files under the start folder are unchanged.
+- [x] AC-18 (FR-18): Given an ontology layout with edges inside a frame, across its border, attached to it and outside it, when one shape is selected and "Layout Edges" is pressed, then all edges except those inside the frame are laid out, the routes and placed ends of those inside are unchanged, no other edge has a placed end, and label offsets are unchanged.
+- [x] AC-19 (FR-18): Given a draw.io diagram with an edge inside a container, when "Layout Edges" is pressed, then that edge is laid out too.
+- [x] AC-20 (FR-19): Given an open diagram, when "▾" is opened and "Center-to-center" is chosen, then it is marked and the edges are laid out in one undo step.
+- [x] AC-21 (FR-20): Given a shape with an edge with bend points, an edge with a placed end and a plain edge, when the shape is dragged, then before the drop all three already follow the pointer, the bend points are gone, the placed end is at the same relative position, and no edge of another shape changes.
+- [x] AC-22 (FR-21): Given an edge with bend points inside a frame, when one of its shapes is dragged, then its bend points are unchanged and its ends lie on the outlines. Given two parallel edges inside a frame without bend points or placed ends, when one of their shapes is dragged, then both stay visible side by side as in AC-4. When both shapes are dragged together, then the whole route moves by the same distance.
+- [x] AC-23 (FR-22): Given a frame with members, when it is dragged, then its members and the edges inside it move by the same distance, and edges across its border are re-drawn. When it is resized, then an edge attached to it ends on the new border. Given a member of an ontology frame, when it is dragged over the frame's border, then the frame has grown around it, in the same undo step; a draw.io container keeps its size.
+- [x] AC-24 (FR-23): Given a selected edge, when its end is dragged to each side in turn and dropped near a quarter point, then it lies on that point, the other end has not moved and the edge connects the same shapes. With Alt held, it does not snap.
+- [x] AC-25 (FR-24): Given an edge label, when it is dragged and its edge is then laid out, then its offset from the middle of the edge is as dragged.
+- [x] AC-26 (FR-25): Given a move, an end drag and a "Layout Edges", when Undo is pressed three times and Redo three times, then each step restores the exact earlier or later layout. Escape during a drag leaves the layout and history as they were.
+- [x] AC-27 (FR-26): Given a large diagram, when "Fit" is pressed, then the whole diagram is visible. "+" and "−" zoom in and out. None of them adds an undo step.
+- [x] AC-28 (FR-27): Given a diagram with moved shapes, placed ends and parallel edges, when it is copied and the clipboard content is opened again in the tester, then positions, outlines, texts (with their line breaks and spaces), bend points and ends are the same (within 1 unit). With two shapes selected, only these and the edges between them are copied. The content opens in the draw.io desktop app without an error.
+- [x] AC-29 (FR-28): Given a session that uses every function, then all files under the start folder are unchanged.
 
 ### Tests and quality
-- [ ] AC-30 (FR-29, FR-30): Given the test set, then every listed kind of diagram is present and the tests pass. When one expected route is changed by 5 units, then the test fails and names the diagram and the edge.
-- [ ] AC-31 (FR-31): Given a changed algorithm, when the picture command runs, then it shows old and new side by side for exactly the changed diagrams, and the stored layouts stay as they are. The user has approved the picture of every expected layout in the first version (a manual check, recorded in the Q&A log).
-- [ ] AC-32 (FR-32): Given 500 random diagrams from a fixed seed, then every general rule holds.
-- [ ] AC-33 (Speed): Given a diagram with 200 shapes and 300 edges, then the two time limits are met.
-- [ ] AC-34 (Privacy, Safety): Given a diagram whose labels contain a script and a link to an external image, when it is opened, then nothing runs and no request leaves the computer. The server does not answer on another network address.
-- [ ] AC-35 (Browsers): Given Chrome and Safari's engine, then the end-to-end test that opens, lays out, drags an end, undoes and copies passes in both.
+- [x] AC-30 (FR-29, FR-30): Given the test set, then every listed kind of diagram is present and the tests pass. When one expected route is changed by 5 units, then the test fails and names the diagram and the edge.
+- [x] AC-31 (FR-31): Given a changed algorithm, when the picture command runs, then it shows old and new side by side for exactly the changed diagrams, and the stored layouts stay as they are. The user has approved the picture of every expected layout in the first version (a manual check, recorded in the Q&A log).
+- [x] AC-32 (FR-32): Given 500 random diagrams from a fixed seed, then every general rule holds.
+- [x] AC-33 (Speed): Given a diagram with 200 shapes and 300 edges, then the two time limits are met.
+- [x] AC-34 (Privacy, Safety): Given a diagram whose labels contain a script and a link to an external image, when it is opened, then nothing runs and no request leaves the computer. The server does not answer on another network address.
+- [x] AC-35 (Browsers): Given Chrome and Safari's engine, then the end-to-end test that opens, lays out, drags an end, undoes and copies passes in both.
 
 ## Edge cases and failure modes
 - **Draw.io edge that draw.io routes itself** (for example, right-angled without stored bend points): draw.io doesn't store the route, so the tester shows a straight line between the stored or automatic ends.
 - **Edge attached to another edge in draw.io:** treated as a loose edge (FR-15).
+- **Draw.io edge fixed to a point inside a shape** (for example, its centre): that end is an automatic end, not a placed one, so it lies on the side facing the other shape or the nearest bend point (idea Q29).
+- **Blank lines in a label, copied for draw.io:** known limit: a blank line between lines of text may lose its font and size, so the line spacing can change slightly. The text stays the same (idea Q30).
+- **Automatic end moved by hand in draw.io after "Copy for Draw.io":** known limit, found in the code and not tried in draw.io: pasted back, the end may still count as automatic, and then leaves its place when its shape is moved (idea Q30).
 - **Draw.io shape that is rotated:** shown unrotated at its stored position and size.
 - **Shape with zero width or height:** laid out as a point; an edge between two shapes at the same point gets the loop of FR-5.
-- **Dragging shapes until they overlap:** the edge becomes a loop (FR-5) and is straight again once they are apart.
+- **Dragging shapes until they overlap:** the edge becomes a loop (FR-5) and is straight again once they are apart, also inside a frame and when they are dragged apart later. The corners of such a loop are not bend points of the edge. An edge with a placed end stays straight (FR-6).
 - **Frame without members in a layout file:** shown as a frame; there is nothing inside it to protect.
 - **Diagram without edges:** "Layout Edges" changes nothing and adds no undo step. The same holds if the layout is already as computed.
 - **Port already in use:** the tester doesn't start and says why.

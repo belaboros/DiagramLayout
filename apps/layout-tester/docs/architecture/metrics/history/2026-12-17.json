@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-17",
+  "commit": "96add9e86a67f84282141a6b080bc165edfcfb19",
+  "languages": [
+    "js-ts"
+  ],
+  "functions": {
+    "count": 446,
+    "ccAvg": 2.44,
+    "ccMax": 11,
+    "overWarn": [
+      {
+        "file": "apps/layout-tester/src/ontology-import/read-layout.ts",
+        "function": "Function 'edgeOf':161",
+        "cc": 11
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "api-contract",
+      "ca": 2,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 1,
+      "abstractness": 0.6,
+      "distance": 0.4,
+      "externalDeps": [],
+      "modules": 1
+    },
+    {
+      "name": "server",
+      "ca": 0,
+      "ce": 1,
+      "instability": 1,
+      "relationalCohesion": 1.86,
+      "abstractness": 0.67,
+      "distance": 0.67,
+      "externalDeps": [],
+      "modules": 7
+    },
+    {
+      "name": "ontology-import",
+      "ca": 1,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 2.6,
+      "abstractness": 0.65,
+      "distance": 0.35,
+      "externalDeps": [
+        "n3"
+      ],
+      "modules": 20
+    },
+    {
+      "name": "drawio-import",
+      "ca": 1,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 1.75,
+      "abstractness": 0.79,
+      "distance": 0.21,
+      "externalDeps": [],
+      "modules": 8
+    },
+    {
+      "name": "app-shell",
+      "ca": 0,
+      "ce": 3,
+      "instability": 1,
+      "relationalCohesion": 1.67,
+      "abstractness": 0.86,
+      "distance": 0.86,
+      "externalDeps": [
+        "preact"
+      ],
+      "modules": 15
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "app-shell",
+      "to": "api-contract",
+      "count": 2
+    },
+    {
+      "from": "app-shell",
+      "to": "drawio-import",
+      "count": 1
+    },
+    {
+      "from": "app-shell",
+      "to": "ontology-import",
+      "count": 2
+    },
+    {
+      "from": "server",
+      "to": "api-contract",
+      "count": 3
+    }
+  ],
+  "cycles": [],
+  "violations": [],
+  "result": "warn"
+}

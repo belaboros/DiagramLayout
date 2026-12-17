@@ -1,0 +1,27 @@
+{
+  "title": "Every outline, and a shape without size",
+  "shapes": [
+    {"id": "hub", "x": 330, "y": 230, "w": 120, "h": 80, "outline": {"kind": "ellipse"}},
+    {"id": "rectangle", "x": 0, "y": 0, "w": 110, "h": 56, "outline": {"kind": "rect", "radius": 0}},
+    {"id": "rounded", "x": 340, "y": 0, "w": 110, "h": 56, "outline": {"kind": "rect", "radius": 14}},
+    {"id": "pill", "x": 680, "y": 0, "w": 110, "h": 56, "outline": {"kind": "pill"}},
+    {"id": "ellipse", "x": 0, "y": 245, "w": 110, "h": 56, "outline": {"kind": "ellipse"}},
+    {"id": "diamond", "x": 680, "y": 245, "w": 110, "h": 56, "outline": {"kind": "diamond"}},
+    {"id": "tall pill", "x": 30, "y": 480, "w": 50, "h": 100, "outline": {"kind": "pill"}},
+    {"id": "tall diamond", "x": 370, "y": 480, "w": 50, "h": 100, "outline": {"kind": "diamond"}},
+    {"id": "dot", "x": 735, "y": 480, "w": 0, "h": 0, "outline": {"kind": "rect", "radius": 0}}
+  ],
+  "edges": [
+    {"id": "hub-rectangle", "source": "hub", "target": "rectangle"},
+    {"id": "hub-rounded", "source": "hub", "target": "rounded"},
+    {"id": "hub-pill", "source": "hub", "target": "pill"},
+    {"id": "hub-ellipse", "source": "hub", "target": "ellipse"},
+    {"id": "hub-diamond", "source": "hub", "target": "diamond"},
+    {"id": "hub-tall pill", "source": "hub", "target": "tall pill"},
+    {"id": "hub-tall diamond", "source": "hub", "target": "tall diamond"},
+    {"id": "hub-dot", "source": "hub", "target": "dot"},
+    {"id": "rectangle-diamond", "source": "rectangle", "target": "diamond"},
+    {"id": "pill-ellipse", "source": "pill", "target": "ellipse"},
+    {"id": "rounded-tall pill", "source": "rounded", "target": "tall pill"}
+  ]
+}

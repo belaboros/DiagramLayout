@@ -1,18 +1,95 @@
 {
   "date": "2026-12-17",
-  "commit": "ce6e61ac13d2161cd2ff765bf83249fdff8965c4",
+  "commit": "96add9e86a67f84282141a6b080bc165edfcfb19",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 0,
-    "ccAvg": 0,
-    "ccMax": 0,
-    "overWarn": []
+    "count": 1930,
+    "ccAvg": 1.86,
+    "ccMax": 15,
+    "overWarn": [
+      {
+        "file": "apps/layout-tester/tests/drawio-import/round-trip.test.ts",
+        "function": "Function 'expectSameEdges':83",
+        "cc": 15
+      },
+      {
+        "file": "libs/edge-layouter/src/input.ts",
+        "function": "Function 'checkEdge':48",
+        "cc": 11
+      },
+      {
+        "file": "apps/layout-tester/src/ontology-import/read-layout.ts",
+        "function": "Function 'edgeOf':161",
+        "cc": 11
+      }
+    ]
   },
-  "components": [],
-  "dependencies": [],
+  "components": [
+    {
+      "name": "edge-layouter",
+      "ca": 2,
+      "ce": 0,
+      "instability": 0,
+      "relationalCohesion": 2.53,
+      "abstractness": 0.72,
+      "distance": 0.28,
+      "externalDeps": [
+        "@playwright/test"
+      ],
+      "modules": 30
+    },
+    {
+      "name": "diagram-editor",
+      "ca": 1,
+      "ce": 1,
+      "instability": 0.5,
+      "relationalCohesion": 2.94,
+      "abstractness": 0.73,
+      "distance": 0.23,
+      "externalDeps": [
+        "@playwright/test",
+        "@testing-library/preact",
+        "preact"
+      ],
+      "modules": 65
+    },
+    {
+      "name": "layout-tester",
+      "ca": 0,
+      "ce": 2,
+      "instability": 1,
+      "relationalCohesion": 2.14,
+      "abstractness": 0.71,
+      "distance": 0.71,
+      "externalDeps": [
+        "@playwright/test",
+        "@testing-library/preact",
+        "n3",
+        "preact"
+      ],
+      "modules": 92
+    }
+  ],
+  "dependencies": [
+    {
+      "from": "layout-tester",
+      "to": "diagram-editor",
+      "count": 25
+    },
+    {
+      "from": "layout-tester",
+      "to": "edge-layouter",
+      "count": 14
+    },
+    {
+      "from": "diagram-editor",
+      "to": "edge-layouter",
+      "count": 16
+    }
+  ],
   "cycles": [],
   "violations": [],
-  "result": "pass"
+  "result": "warn"
 }

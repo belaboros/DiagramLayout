@@ -1,0 +1,14 @@
+{
+  "$comment": "Builds dist/ (ADR-1002). Neither DOM nor Node types: the library may use only what both have.",
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": [],
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}

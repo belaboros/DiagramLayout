@@ -1,0 +1,43 @@
+{
+  "edges": {},
+  "format": "ontology-diagram-editor/layout",
+  "frames": {},
+  "grids": {
+    "http://analytical.platform.acme.org#AcmeAnalyticalPlatform": {
+      "bars": [
+        "http://analytical.platform.acme.org#ACC",
+        "http://analytical.platform.acme.org#DEV",
+        "http://analytical.platform.acme.org#LAB",
+        "http://analytical.platform.acme.org#PRD",
+        "http://analytical.platform.acme.org#PS-A",
+        "http://analytical.platform.acme.org#PS-B",
+        "http://analytical.platform.acme.org#PS-C"
+      ],
+      "columns": {
+        "class": "http://analytical.platform.acme.org#Environment"
+      },
+      "h": 343,
+      "rows": {
+        "class": "http://analytical.platform.acme.org#PlatformService"
+      },
+      "w": 622,
+      "x": 573,
+      "y": 400
+    }
+  },
+  "nodes": {
+    "http://analytical.platform.acme.org#Environment": {
+      "h": 50,
+      "w": 150,
+      "x": 399,
+      "y": 20
+    },
+    "http://analytical.platform.acme.org#PlatformService": {
+      "h": 50,
+      "w": 150,
+      "x": 984,
+      "y": 20
+    }
+  },
+  "version": 4
+}

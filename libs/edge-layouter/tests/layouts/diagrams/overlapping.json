@@ -1,0 +1,26 @@
+{
+  "title": "Shapes that overlap, touch, are equal or cross; the boxes of k and l overlap, but not their outlines",
+  "shapes": [
+    {"id": "a", "x": 0, "y": 0, "w": 120, "h": 70, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "b", "x": 80, "y": 40, "w": 120, "h": 70, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "c", "x": 300, "y": 0, "w": 100, "h": 60, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "d", "x": 400, "y": 0, "w": 100, "h": 60, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "e", "x": 620, "y": 0, "w": 90, "h": 90, "outline": {"kind": "ellipse"}},
+    {"id": "f", "x": 690, "y": 30, "w": 90, "h": 90, "outline": {"kind": "ellipse"}},
+    {"id": "g", "x": 0, "y": 200, "w": 120, "h": 60, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "h", "x": 0, "y": 200, "w": 120, "h": 60, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "i", "x": 300, "y": 220, "w": 160, "h": 30, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "j", "x": 365, "y": 170, "w": 30, "h": 130, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "k", "x": 620, "y": 190, "w": 90, "h": 90, "outline": {"kind": "ellipse"}},
+    {"id": "l", "x": 700, "y": 265, "w": 90, "h": 90, "outline": {"kind": "ellipse"}}
+  ],
+  "edges": [
+    {"id": "a-b", "source": "a", "target": "b"},
+    {"id": "b-a", "source": "b", "target": "a"},
+    {"id": "c-d", "source": "c", "target": "d"},
+    {"id": "e-f", "source": "e", "target": "f"},
+    {"id": "g-h", "source": "g", "target": "h"},
+    {"id": "i-j", "source": "i", "target": "j"},
+    {"id": "k-l", "source": "k", "target": "l"}
+  ]
+}

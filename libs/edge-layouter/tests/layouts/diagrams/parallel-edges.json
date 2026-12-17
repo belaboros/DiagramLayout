@@ -1,0 +1,25 @@
+{
+  "title": "Parallel edges in both directions; closer together at small shapes",
+  "shapes": [
+    {"id": "left", "x": 0, "y": 0, "w": 140, "h": 120, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "right", "x": 380, "y": 60, "w": 140, "h": 120, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "small", "x": 60, "y": 300, "w": 40, "h": 20, "outline": {"kind": "pill"}},
+    {"id": "large", "x": 380, "y": 260, "w": 160, "h": 120, "outline": {"kind": "ellipse"}},
+    {"id": "top", "x": 660, "y": 0, "w": 100, "h": 50, "outline": {"kind": "diamond"}},
+    {"id": "bottom", "x": 640, "y": 290, "w": 140, "h": 60, "outline": {"kind": "rect", "radius": 6}}
+  ],
+  "edges": [
+    {"id": "left-right 1", "source": "left", "target": "right"},
+    {"id": "left-right 2", "source": "right", "target": "left"},
+    {"id": "left-right 3", "source": "left", "target": "right"},
+    {"id": "left-right 4", "source": "right", "target": "left"},
+    {"id": "left-right 5", "source": "left", "target": "right"},
+    {"id": "small-large 1", "source": "small", "target": "large"},
+    {"id": "small-large 2", "source": "large", "target": "small"},
+    {"id": "small-large 3", "source": "small", "target": "large"},
+    {"id": "small-large 4", "source": "large", "target": "small"},
+    {"id": "small-large 5", "source": "small", "target": "large"},
+    {"id": "top-bottom 1", "source": "top", "target": "bottom"},
+    {"id": "top-bottom 2", "source": "bottom", "target": "top"}
+  ]
+}

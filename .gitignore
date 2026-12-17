@@ -20,6 +20,9 @@ secrets*.json
 .idea/
 .vscode/*
 !.vscode/extensions.json
+# Temporary files of draw.io desktop, beside an open diagram
+.$*.dtmp
+.$*.bkp
 
 # Tool output
 /gitleaks
@@ -28,6 +31,9 @@ gitleaks.tar.gz
 node_modules/
 coverage/
 dist/
+test-results/
+# Pictures of the edge layouts, drawn again by `npm run pictures` (ADR-1003)
+libs/edge-layouter/tests/layouts/pictures.html
 
 # Shared runtime data (ADR-0016): data/ is committed by default. Each data/<dataset>/ that must
 # stay out of git gets its own line below (tools/monorepo/new.sh adds it for `ignore` datasets,

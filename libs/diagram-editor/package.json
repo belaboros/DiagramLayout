@@ -1,0 +1,31 @@
+{
+  "name": "@diagram-layout/diagram-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Draws a neutral diagram as an embeddable component with interactive editing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@diagram-layout/edge-layouter": "0.1.0",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@testing-library/preact": "3.2.6",
+    "jsdom": "31.3.0",
+    "vite": "8.4.2"
+  }
+}
