@@ -1,5 +1,46 @@
 {
   "$comment": "System level: the apps, the libraries and the shared datasets of this monorepo (ADR-0010, ADR-0013). Each app's internal components are in apps/<app>/docs/architecture/components.json. Validated and rendered into architecture.md by tools/monorepo/system-map.sh; schema in docs/architecture/metrics/README.md#components-files.",
-  "components": [],
+  "components": [
+    {
+      "name": "edge-layouter",
+      "kind": "lib",
+      "responsibility": "Computes the routes of a diagram's edges from plain shapes and edges, with interchangeable algorithms.",
+      "paths": [
+        "libs/edge-layouter/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "libs/edge-layouter/src/index.ts"
+      ]
+    },
+    {
+      "name": "diagram-editor",
+      "kind": "lib",
+      "responsibility": "Draws a neutral diagram as an embeddable component with interactive editing.",
+      "paths": [
+        "libs/diagram-editor/**"
+      ],
+      "mayDependOn": [
+        "edge-layouter"
+      ],
+      "public": [
+        "libs/diagram-editor/src/index.ts"
+      ]
+    },
+    {
+      "name": "layout-tester",
+      "kind": "app",
+      "responsibility": "Lets a developer open a real diagram, lay out its edges, adjust it by hand and judge the result.",
+      "paths": [
+        "apps/layout-tester/**"
+      ],
+      "mayDependOn": [
+        "edge-layouter",
+        "diagram-editor"
+      ],
+      "reads": [],
+      "writes": []
+    }
+  ],
   "datasets": []
 }

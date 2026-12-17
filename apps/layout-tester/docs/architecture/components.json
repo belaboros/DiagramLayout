@@ -1,0 +1,66 @@
+{
+  "$comment": "Logical components inside the layout-tester app. Paths are relative to the repository root and must stay under apps/layout-tester/. Dependencies on libraries are declared at system level (root docs/architecture/components.json) and may be listed here as external.",
+  "components": [
+    {
+      "name": "api-contract",
+      "responsibility": "Defines the HTTP routes and message types shared by server and browser.",
+      "paths": [
+        "apps/layout-tester/src/api-contract/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "apps/layout-tester/src/api-contract/index.ts"
+      ]
+    },
+    {
+      "name": "server",
+      "responsibility": "Serves the user interface and read-only, sandboxed access to the files under the start folder.",
+      "paths": [
+        "apps/layout-tester/src/server/**"
+      ],
+      "mayDependOn": [
+        "api-contract"
+      ],
+      "public": [
+        "apps/layout-tester/src/server/index.ts"
+      ]
+    },
+    {
+      "name": "ontology-import",
+      "responsibility": "Converts ontology layout files and their Turtle source into a neutral diagram with messages.",
+      "paths": [
+        "apps/layout-tester/src/ontology-import/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "apps/layout-tester/src/ontology-import/index.ts"
+      ]
+    },
+    {
+      "name": "drawio-import",
+      "responsibility": "Converts draw.io text into pages and neutral diagrams with messages.",
+      "paths": [
+        "apps/layout-tester/src/drawio-import/**"
+      ],
+      "mayDependOn": [],
+      "public": [
+        "apps/layout-tester/src/drawio-import/index.ts"
+      ]
+    },
+    {
+      "name": "app-shell",
+      "responsibility": "Offers the toolbar, file browser, page choice, messages, paste and copy around the embedded editor.",
+      "paths": [
+        "apps/layout-tester/src/app-shell/**"
+      ],
+      "mayDependOn": [
+        "api-contract",
+        "ontology-import",
+        "drawio-import"
+      ],
+      "public": [
+        "apps/layout-tester/src/app-shell/index.tsx"
+      ]
+    }
+  ]
+}

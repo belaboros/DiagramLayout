@@ -1,0 +1,51 @@
+<mxfile host="Electron">
+  <diagram id="shapes" name="Shapes">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="box" parent="1" style="swimlane;startSize=30;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Container" vertex="1">
+          <mxGeometry height="180" width="360" x="400" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="in1" parent="box" style="rounded=0;whiteSpace=wrap;html=1;" value="Inside 1" vertex="1">
+          <mxGeometry height="50" width="100" x="20" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="in2" parent="box" style="rounded=0;whiteSpace=wrap;html=1;" value="Inside 2" vertex="1">
+          <mxGeometry height="50" width="100" x="240" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="rect" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Rectangle" vertex="1">
+          <mxGeometry height="60" width="120" x="40" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="round" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Rounded" vertex="1">
+          <mxGeometry height="60" width="120" x="220" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pill" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;" value="Pill" vertex="1">
+          <mxGeometry height="40" width="120" x="40" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="ellipse" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontColor=#cc0000;fontSize=16;" value="Ellipse" vertex="1">
+          <mxGeometry height="80" width="120" x="220" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="diamond" parent="1" style="rhombus;whiteSpace=wrap;html=1;" value="&lt;b&gt;Bold&lt;/b&gt;&lt;br&gt;&amp;amp; more" vertex="1">
+          <mxGeometry height="80" width="120" x="40" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="cylinder" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" value="Cylinder" vertex="1">
+          <mxGeometry height="80" width="60" x="400" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="rect" style="edgeStyle=none;html=1;dashed=1;endArrow=block;endFill=0;strokeColor=#0000ff;" target="round" value="dashed">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="diamond" style="edgeStyle=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;startArrow=diamond;startFill=1;" target="cylinder" value="bends">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="240" y="320" />
+              <mxPoint x="280" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="box" source="in1" style="edgeStyle=none;html=1;" target="in2" value="inside">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -25,7 +25,7 @@ Two levels (ADR-0011): the root describes the **system**, `apps/<app>/` describe
 No code gets written until there is an approved spec for it: `/idea` → `/spec` (WHAT and WHY) → `/plan` (HOW: `plan.md`, `tasks.md`, ADRs) → `/implement` (test-first) → `/review-spec`.
 
 - `NNNN` is shared: idea `0003` becomes spec `0003-*`, in `docs/specs/` or `apps/<app>/docs/specs/` by its scope: `system` (several apps, libraries, shared data, repo tooling) or one app. The project's own ADRs, root and each app, are numbered from `1000` up; `0001`–`0999` belong to the template (ADR-0020).
-- Run each stage in a **fresh session** (`/clear`), so the files carry the context instead of the chat history.
+- Run each stage in a **fresh session** (`/clear`), so the files carry the context instead of the chat history. `/implement-loop` does this for `/implement`: it runs every batch in a fresh sub-agent until all tasks are done, then `/review-spec`.
 - New apps, libraries and datasets are created with `/scaffold`. `/bb-git-workflow:finish [message]` commits everything and brings it to `main`.
 
 ## Rules

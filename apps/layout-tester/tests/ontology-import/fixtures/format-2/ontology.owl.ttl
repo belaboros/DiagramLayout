@@ -1,0 +1,727 @@
+@prefix : <http://analytical.platform.acme.org#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://analytical.platform.acme.org> a owl:Ontology ;
+    rdfs:label "Ontology of the analytical platform of the ACME corporation" .
+
+:level a owl:AnnotationProperty ;
+    rdfs:label "Level or learnability"@en ;
+    rdfs:range xsd:integer ;
+    skos:definition "Level-1: conceptual understanding for newcomers; Level-2: minimum info needed for the first happy path usage; Level-3: detailed-level with edge cases for experts; Level-4+: hidden/technical ontology elements." .
+
+:status a owl:AnnotationProperty ;
+    rdfs:label "status"@en ;
+    rdfs:range :Status ;
+    skos:definition "Lifecycle status of an ontology element."@en .
+
+:drawAs a owl:AnnotationProperty ;
+    rdfs:label "draw as"@en ;
+    rdfs:range xsd:string ;
+    skos:definition "Display hint for diagram editors: \"container\" on an object property, a class or a some/only restriction draws its links as a frame around their targets; \"container-and-domain\" on an object property also frames its domain around its range."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+# The enum: a class with exactly these four members
+:Status a owl:Class ;
+    rdfs:label "Status"@en ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:oneOf ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) ] ;
+    :level 4 ;
+    .
+
+:FROM_SOURCE_ONTOLOGY a owl:NamedIndividual, :Status ;
+    rdfs:label "ontology source"@en ;
+    skos:definition "Taken from an external ontology source and not reviewed yet."@en ;
+    :level 4 .
+
+:DRAFT a owl:NamedIndividual, :Status ;
+    rdfs:label "draft"@en ;
+    skos:definition "Proposed from text corpus or statement sources."@en ;
+    :level 4 .
+
+:CONFIRMED a owl:NamedIndividual, :Status ;
+    rdfs:label "confirmed"@en ;
+    skos:definition "Reviewed and accepted."@en ;
+    :level 4 .
+
+:EXCLUDED a owl:NamedIndividual, :Status ;
+    rdfs:label "excluded"@en ;
+    skos:definition "Reviewed and deliberately left out."@en ;
+    :level 4 .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :FROM_SOURCE_ONTOLOGY :DRAFT :CONFIRMED :EXCLUDED ) .
+
+# Generic part-whole relation (reusable for other compositions)
+:hasPart a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "has part"@en ;
+    owl:inverseOf :partOf .
+
+:partOf a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:label "part of"@en .
+
+
+# Generic ownership relation (reused by PlatformService and PlatformResource)
+:ownedBy a owl:ObjectProperty ;
+    rdfs:label "owned by"@en ;
+    skos:definition "Who is accountable for an element: a team, or, for a PersonalPlatformResource, the Engineer who created it."@en ;
+    owl:inverseOf :owns ;
+    :level 1 ;
+    :status :DRAFT .
+
+:owns a owl:ObjectProperty ;
+    rdfs:label "owns"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:exposesPlatformService a owl:ObjectProperty ;
+    rdfs:label "exposes platform service"@en ;
+    skos:definition "A platform makes a PlatformService available to its users."@en ;
+    rdfs:range :PlatformService ;
+    owl:inverseOf :exposedBy ;
+    :level 1 ;
+    :status :DRAFT .
+
+:exposedBy a owl:ObjectProperty ;
+    rdfs:label "exposed by"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:allowsCreating a owl:ObjectProperty ;
+    rdfs:label "allows creating"@en ;
+    skos:definition "A PlatformService lets ProductTeams create PlatformResources of a kind."@en ;
+    rdfs:domain :PlatformService ;
+    rdfs:range :PlatformResource ;
+    owl:inverseOf :createdWith ;
+    :level 3 ;
+    :status :DRAFT .
+
+:createdWith a owl:ObjectProperty ;
+    rdfs:label "created with"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:createdBy a owl:ObjectProperty ;
+    rdfs:label "created by"@en ;
+    skos:definition "Who created a PlatformResource: a ProductTeam for a TeamPlatformResource, an Engineer for a PersonalPlatformResource."@en ;
+    rdfs:domain :PlatformResource ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( :ProductTeam :Engineer ) ] ;
+    owl:inverseOf :creates ;
+    :level 1 ;
+    :status :DRAFT .
+
+:creates a owl:ObjectProperty ;
+    rdfs:label "creates"@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+# Functional: a resource is created in exactly one environment, so together with
+# "every PlatformResource is created in LAB" a resource created in PRD is a contradiction.
+:createdIn a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "created in"@en ;
+    skos:definition "The environment of the platform in which a PlatformResource is created."@en ;
+    rdfs:domain :PlatformResource ;
+    rdfs:range :Environment ;
+    :level 1 ;
+    :status :DRAFT .
+
+
+
+#############################################################
+#############     ACME Analytical Platform.     #############
+#############################################################
+
+
+
+:AcmeAnalyticalPlatform a owl:Thing ,
+        # 1. The platform exposes PlatformServices
+        [ a owl:Restriction ;
+          owl:onProperty :exposesPlatformService ;
+          owl:someValuesFrom :PlatformService ] ;
+    rdfs:label "ACME analytical platform"@en ;
+    skos:definition "The analytical data platform at ACME corporation. It allows connecting data from multiple sources to analyze, understand, extract business value from it and share with other users." ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformService a owl:Class ;
+    rdfs:label "PlatformService" ;
+    skos:definition "Service of the platform to be used by ProductTeams to create/manage/use PlatformResources." ;
+    # 2. A PlatformService is owned by a PlatformTeam
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty :ownedBy ;
+          owl:someValuesFrom :PlatformTeam ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformTeam a owl:Class ;
+    rdfs:label "PlatformTeam"@en ;
+    skos:definition "Team that builds, runs and owns PlatformServices."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ProductTeam a owl:Class ;
+    rdfs:label "ProductTeam"@en ;
+    skos:definition "User of the AcmeAnalyticalPlatform are called as ProductTeams. They build PlatformResources: DataProducts, Dashboards, AnalyticalApplications, ... via the exposed PlatformServices."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PlatformResource a owl:Class ;
+    rdfs:label "PlatformResource"@en ;
+    skos:definition "An analytical product resource created via one or more PlatformServices. PlatformResources are hosted in the platform, but owned by its users. Every PlatformResource is either a TeamPlatformResource, created and owned by one ProductTeam, or a PersonalPlatformResource, created and owned by one Engineer; never both."@en ;
+    # 3. Every PlatformResource is created via one or more PlatformServices
+    rdfs:subClassOf [ a owl:Restriction ;
+          owl:onProperty :createdWith ;
+          owl:someValuesFrom :PlatformService ] ,
+        # 6. Every PlatformResource is created in the LAB environment
+        [ a owl:Restriction ;
+          owl:onProperty :createdIn ;
+          owl:hasValue :LAB ;
+          :level 1 
+          ] ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+# 4. Kinds of PlatformResource
+:DataProduct a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "DataProduct"@en ;
+    skos:definition "A trustable data with contract, owner, metadata, built by automated (ingestion and/or processing) data pipeline(s)."@en ;
+    :level 1 ;
+    :status :DRAFT .
+
+:Dashboard a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "Dashboard"@en ;
+    skos:definition "A visual report of data, built on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:MLModel a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "ML model"@en ;
+    skos:definition "A machine learning model trained/served on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AnalyticalApplication a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "Analytical application"@en ;
+    skos:definition "An application that runs on the Platform to do analysis and/or trigger activities based on the outcome."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AIModel a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "AI model"@en ;
+    skos:definition "An AI model (for example a large language model) used on the platform."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:AIApplication a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    rdfs:label "AI application"@en ;
+    skos:definition "An application built on top of one or more AI models."@en ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+
+
+# Environments of the platform (specific individuals)
+:AcmeAnalyticalPlatform :hasPart :LAB , :DEV , :ACC , :PRD .
+
+:environmentOf a owl:ObjectProperty ;
+    rdfs:label "environment of"@en ;
+    rdfs:subPropertyOf :partOf ;
+    :level 3 .
+
+:LAB a owl:Thing , :Environment ;
+    rdfs:label "LAB"@en ;
+    # Synonym: "experimentation" names using LAB to create/use PlatformResources (not a separate concept)
+    skos:altLabel "experimentation"@en ;
+    skos:scopeNote "Using the LAB environment to create or use PlatformResources is called experimentation. A ProductTeam can experiment in LAB only while the CollectiveLabBudget of its ProductDepartment for the current quarter has money left. Without one (the department chose not to have one, did not top it up, or used it up) its ProductTeams cannot use LAB. No balance left is a hard stop: the department's PlatformResources in LAB are stopped and archived. These rules apply to the PlatformResources in LAB that are not paid by a WorkloadBudget. A PlatformResource that has a WorkloadBudget, for example because it needs more than the CollectiveLabBudget allows, is paid only from its WorkloadBudget in LAB: it keeps running when the CollectiveLabBudget is at 0, and it stops when its WorkloadBudget runs out. PersonalPlatformResources are not paid by the CollectiveLabBudget either: the PersonalEngineerBudget of the Engineer who owns one pays for it, so it keeps running when the CollectiveLabBudget is at 0 and stops when that PersonalEngineerBudget runs out."@en ;
+    skos:definition "The LAB environment can be used for experimentation and fast prototyping. This is the environment where new PlatformResources are created either manually or by automation. ProductTeams and individual developers can use it as long as there is a positive balance provided by their department."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:DEV a owl:Thing , :Environment ;
+    rdfs:label "DEV"@en ;
+    skos:definition "The DEV environment is the entry point for approverd and registered BusinessApplications. PlatformResources can be promoted from LAB to DEV environment by ProductTeams after approval and registration."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:ACC a owl:Thing , :Environment ;
+    rdfs:label "ACC"@en ;
+    skos:definition "ProductTeams may trigger promoting their PlatformResources to ACC environment if all their metrics are green. Promotion happens via the CI/CD pipeline. Manual deployment is not possible on ACC and on PRD environments."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+:PRD a owl:Thing , :Environment ;
+    rdfs:label "PRD"@en ;
+    skos:definition "the live production analytical environment."@en ;
+    :environmentOf :AcmeAnalyticalPlatform ;
+    :level 1 ;
+    :status :CONFIRMED .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( :LAB :DEV :ACC :PRD ) .
+
+# Productionization: promotion of PlatformResources between environments (spec 0005)
+
+:Environment a owl:Class ;
+    rdfs:label "Environment"@en ;
+    :drawAs "container" ;
+    skos:definition "A stage of the platform in which PlatformResources are built, tested or run: LAB, DEV, ACC or PRD."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:Process a owl:Class ;
+    rdfs:label "Process"@en ;
+    skos:definition "A named sequence of steps that is carried out on the platform."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+:ProcessStep a owl:Class ;
+    rdfs:label "ProcessStep"@en ;
+    skos:definition "A step that is part of a process."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+:PromotionStep a owl:Class ;
+    rdfs:subClassOf :ProcessStep ,
+        # Every promotion step promotes exactly one PlatformResource
+        [ a owl:Restriction ;
+          owl:onProperty :promotes ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+          owl:onClass :PlatformResource ] ,
+        # Covering axiom: these three are the only promotion steps there are,
+        # so a step from DEV to PRD (or any other skip) is a contradiction.
+        [ a owl:Class ;
+          owl:unionOf ( :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD ) ] ;
+    rdfs:label "PromotionStep"@en ;
+    skos:definition "The move of a PlatformResource from one environment to the next, allowed only after its review and approval."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+:ReviewAndApproval a owl:Class ;
+    rdfs:subClassOf :ProcessStep ;
+    rdfs:label "ReviewAndApproval"@en ;
+    skos:definition "The review of a PlatformResource and the approval that a promotion step needs before it takes place."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+:fromEnvironment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "from environment"@en ;
+    skos:definition "The environment a promotion step starts from."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :Environment ;
+    :level 2 ; :status :CONFIRMED .
+
+:toEnvironment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "to environment"@en ;
+    skos:definition "The environment a promotion step leads to."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :Environment ;
+    :level 2 ; :status :CONFIRMED .
+
+:requiresApproval a owl:ObjectProperty ;
+    rdfs:label "requires approval"@en ;
+    skos:definition "The review and approval that must be given before a promotion step takes place."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :ReviewAndApproval ;
+    :level 2 ; :status :CONFIRMED .
+
+:hasStep a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasPart ;
+    :drawAs "container" ;
+    rdfs:label "has step"@en ;
+    skos:definition "A step that is part of a process."@en ;
+    rdfs:domain :Process ; rdfs:range :ProcessStep ;
+    :level 2 ; :status :CONFIRMED .
+
+# Stated for the diagram (the editor does not reason) and defined by the chain for reasoners.
+# OWL 2 DL: never make :nextStep functional, inverse-functional, irreflexive, asymmetric or
+# disjoint, and never use it in a cardinality restriction.
+:nextStep a owl:ObjectProperty ;
+    rdfs:label "next step"@en ;
+    skos:definition "The promotion step that starts in the environment where this one ends."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :PromotionStep ;
+    owl:propertyChainAxiom ( :toEnvironment [ owl:inverseOf :fromEnvironment ] ) ;
+    :level 2 ; :status :CONFIRMED .
+
+:promotes a owl:ObjectProperty ;
+    rdfs:label "promotes"@en ;
+    skos:definition "The PlatformResource that a promotion step moves to the next environment."@en ;
+    rdfs:domain :PromotionStep ; rdfs:range :PlatformResource ;
+    :level 2 ; :status :DRAFT .
+
+# The steps and approvals are classes: each PlatformResource gets its own instances,
+# e.g. :LAB_to_DEV_a_DataProduct a :LAB_to_DEV ; :promotes :aDataProduct .
+# Productionization is a class too, because in OWL 2 DL an individual cannot point to a class.
+:Productionization a owl:Class ;
+    rdfs:subClassOf :Process ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :LAB_to_DEV ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :DEV_to_ACC ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :ACC_to_PRD ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval1 ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval2 ; :drawAs "container" ] ,
+        [ a owl:Restriction ; owl:onProperty :hasStep ; owl:someValuesFrom :Approval3 ; :drawAs "container" ] ;
+    rdfs:label "productionization"@en ;
+    skos:altLabel "go live"@en , "go-live"@en ;
+    skos:hiddenLabel "golive"@en ;
+    skos:definition "The go-live process. The PlatformResource is reviewed, approved and promoted step-by-step across the environments: LAB, DEV, ACC, PRD"@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:LAB_to_DEV a owl:Class ;
+    rdfs:subClassOf :PromotionStep ,
+        [ a owl:Restriction ; owl:onProperty :fromEnvironment ; owl:hasValue :LAB ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :toEnvironment ; owl:hasValue :DEV ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :requiresApproval ; owl:allValuesFrom :Approval1 ] ,
+        [ a owl:Restriction ; owl:onProperty :nextStep ; owl:allValuesFrom :DEV_to_ACC ] ;
+    rdfs:label "promotion LAB → DEV"@en ;
+    skos:definition "Promotion of a PlatformResource from the LAB to the DEV environment."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:DEV_to_ACC a owl:Class ;
+    rdfs:subClassOf :PromotionStep ,
+        [ a owl:Restriction ; owl:onProperty :fromEnvironment ; owl:hasValue :DEV ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :toEnvironment ; owl:hasValue :ACC ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :requiresApproval ; owl:allValuesFrom :Approval2 ] ,
+        [ a owl:Restriction ; owl:onProperty :nextStep ; owl:allValuesFrom :ACC_to_PRD ] ;
+    rdfs:label "promotion DEV → ACC"@en ;
+    skos:definition "Promotion of a PlatformResource from the DEV to the ACC environment."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:ACC_to_PRD a owl:Class ;
+    rdfs:subClassOf :PromotionStep ,
+        [ a owl:Restriction ; owl:onProperty :fromEnvironment ; owl:hasValue :ACC ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :toEnvironment ; owl:hasValue :PRD ; :level 2 ] ,
+        [ a owl:Restriction ; owl:onProperty :requiresApproval ; owl:allValuesFrom :Approval3 ] ;
+    rdfs:label "promotion ACC → PRD"@en ;
+    skos:definition "Promotion of a PlatformResource from the ACC to the PRD environment."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :LAB_to_DEV :DEV_to_ACC :ACC_to_PRD ) .
+
+:Approval1 a owl:Class ;
+    rdfs:subClassOf :ReviewAndApproval ;
+    rdfs:label "review and WL approval 1 (LAB → DEV)"@en ;
+    skos:definition "The review and workload approval validates the business value, architectural fitness, engineering (like cost- and performance-efficiency), security aspects and requested WorkloadBudget of an an initiative. A WorkloadBudget is neccessary to deploy any PlatformResource to upper environments: DEV, ACC and PRD. Re-approval is neccessary if case of major changes in those areas."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:Approval2 a owl:Class ;
+    rdfs:subClassOf :ReviewAndApproval ;
+    rdfs:label "review and approval 2 (DEV → ACC)"@en ;
+    skos:definition "During the second review the ProductTeam has to proof that their application complies with the architectural, engineering and security policies designated during the first approval round."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+:Approval3 a owl:Class ;
+    rdfs:subClassOf :ReviewAndApproval ;
+    rdfs:label "review and approval 3 (ACC → PRD)"@en ;
+    skos:definition "During the final review, the ProductTeam proofs that their PlatformResource is ready for the production-like load based on the score-cards, operational dashboards, excution logs, performace-, load-, capacity-tests, ..."@en ;
+    :level 2 ; :status :CONFIRMED .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Approval1 :Approval2 :Approval3 ) .
+
+
+#############################################################
+#############   Departments and LAB budgets     #############
+#############################################################
+# Spec 0010. Concepts and generic rules only: no budget instances, amounts or balances.
+
+# Teams: the two kinds are disjoint and together cover every team.
+:Team a owl:Class ;
+    rdfs:label "Team"@en ;
+    skos:definition "A group of people at ACME that works with the AcmeAnalyticalPlatform. Every Team is either a ProductTeam or a PlatformTeam, never both."@en ;
+    rdfs:subClassOf [ a owl:Class ; owl:unionOf ( :ProductTeam :PlatformTeam ) ] ;
+    :level 3 ; :status :CONFIRMED .
+
+:ProductTeam  rdfs:subClassOf :Team .
+:PlatformTeam rdfs:subClassOf :Team .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :ProductTeam :PlatformTeam ) .
+
+# Departments
+:Department a owl:Class ;
+    rdfs:label "Department"@en ;
+    skos:definition "An organisational unit of ACME that teams belong to. A Department is either a PlatformDepartment or a ProductDepartment. A Department may hold Budgets that pay for its teams' use of the platform."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:PlatformDepartment a owl:Class ;
+    rdfs:subClassOf :Department ;
+    rdfs:label "PlatformDepartment"@en ;
+    skos:definition "A Department whose teams are PlatformTeams. It has no ProductTeams. The AnalyticalDepartment is one."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:ProductDepartment a owl:Class ;
+    rdfs:subClassOf :Department ;
+    rdfs:label "ProductDepartment"@en ;
+    skos:altLabel "non-platform department"@en ;
+    skos:definition "A Department whose teams are ProductTeams. Every ProductTeam belongs to exactly one ProductDepartment. A ProductDepartment may hold a CollectiveLabBudget."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :PlatformDepartment :ProductDepartment ) .
+
+:AnalyticalDepartment a owl:NamedIndividual , :PlatformDepartment ;
+    rdfs:label "AnalyticalDepartment"@en ;
+    skos:definition "The PlatformDepartment that the PlatformTeams of the AcmeAnalyticalPlatform belong to."@en ;
+    :level 4 ; :status :CONFIRMED .
+
+# Membership: generic, with domain Team (never ProductTeam), plus typed sub-properties.
+:belongsToDepartment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "belongs to department"@en ;
+    skos:definition "The one Department a Team belongs to."@en ;
+    rdfs:domain :Team ; rdfs:range :Department ;
+    owl:inverseOf :hasTeam ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasTeam a owl:ObjectProperty ;
+    rdfs:label "has team"@en ;
+    skos:definition "A Team that belongs to the Department."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasProductTeam a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasTeam ;
+    rdfs:label "has product team"@en ;
+    skos:definition "A ProductTeam that belongs to the ProductDepartment."@en ;
+    rdfs:domain :ProductDepartment ; rdfs:range :ProductTeam ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasPlatformTeam a owl:ObjectProperty ;
+    rdfs:subPropertyOf :hasTeam ;
+    rdfs:label "has platform team"@en ;
+    skos:definition "A PlatformTeam that belongs to the PlatformDepartment."@en ;
+    rdfs:domain :PlatformDepartment ; rdfs:range :PlatformTeam ;
+    :level 3 ; :status :CONFIRMED .
+
+# Every ProductTeam belongs to exactly one Department, and it is a ProductDepartment.
+:ProductTeam rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :belongsToDepartment ;
+      owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductDepartment ;
+      :level 3 ] ,
+    [ a owl:Restriction ; owl:onProperty :belongsToDepartment ;
+      owl:allValuesFrom :ProductDepartment ;
+      :level 3 ] .
+
+# Every PlatformTeam belongs to the AnalyticalDepartment.
+:PlatformTeam rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty :belongsToDepartment ;
+      owl:hasValue :AnalyticalDepartment ;
+      :level 4 ] .
+
+# Budgets. Instances are created periodically in operational systems and are not part of this ontology.
+:Budget a owl:Class ;
+    rdfs:label "Budget"@en ;
+    skos:definition "Money a Department provides to pay for its teams' or its engineers' use of the AcmeAnalyticalPlatform. The kinds of Budget are its sub-classes. There are three: CollectiveLabBudget, which a ProductDepartment shares among its ProductTeams to pay for experimentation in LAB; WorkloadBudget, which pays for running PlatformResources in DEV, ACC and PRD, and in LAB too; and PersonalEngineerBudget, which any kind of Department may give to one of its Engineers to pay for that Engineer's own PersonalPlatformResources in LAB. More kinds may follow, and any kind of Department may hold them."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasBudget a owl:ObjectProperty ;
+    rdfs:label "has budget"@en ;
+    skos:definition "A Budget the Department holds. A Department may hold Budgets but does not have to."@en ;
+    rdfs:domain :Department ; rdfs:range :Budget ;
+    owl:inverseOf :budgetOf ;
+    :level 3 ; :status :CONFIRMED .
+
+:budgetOf a owl:ObjectProperty ;
+    rdfs:label "budget of"@en ;
+    skos:definition "The Department that holds the Budget."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:paysForEnvironment a owl:ObjectProperty ;
+    rdfs:label "pays for environment"@en ;
+    skos:definition "The Environment whose use the Budget pays for."@en ;
+    rdfs:domain :Budget ; rdfs:range :Environment ;
+    :level 3 ; :status :CONFIRMED .
+
+:CollectiveLabBudget a owl:Class ;
+    rdfs:subClassOf :Budget ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductDepartment ;
+          :level 3 ] ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ;
+          owl:allValuesFrom :ProductDepartment ;
+          :level 3 ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ;
+          owl:hasValue :LAB ;
+          :level 3 ] ;
+    rdfs:label "CollectiveLabBudget"@en ;
+    skos:altLabel "collective LAB budget"@en , "LAB budget"@en ;
+    skos:definition "A quarterly Budget of one ProductDepartment, shared by all its ProductTeams, that pays for their use of the LAB environment (experimentation)."@en ;
+    skos:scopeNote "A ProductDepartment may hold one CollectiveLabBudget per quarter. It is valid from the first to the last day of its quarter (validFrom, validTo). The ProductDepartment tops it up, and all of its ProductTeams spend from it when they experiment in LAB. A ProductTeam uses only the CollectiveLabBudget of its own ProductDepartment. It pays for the PlatformResources in LAB that are not paid by a WorkloadBudget: a PlatformResource that has a WorkloadBudget is paid only from that, in LAB too. A ProductTeam can experiment in LAB with PlatformResources that are not paid by a WorkloadBudget only while the CollectiveLabBudget has money left. If the ProductDepartment has no CollectiveLabBudget for the quarter (it chose not to have one, did not top it up, or used it up), its ProductTeams cannot use LAB with such PlatformResources. A balance of 0 is a hard stop: the ProductDepartment's PlatformResources in LAB that are not paid by a WorkloadBudget are stopped and archived, and the department can no longer use them. The CollectiveLabBudget never pays for PersonalPlatformResources: only the PersonalEngineerBudget of the Engineer who owns one pays for it."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:validFrom a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "valid from"@en ;
+    skos:definition "The first day a Budget can be spent. A CollectiveLabBudget starts on the first day of its quarter; a WorkloadBudget on the first day of the period its ProductDepartment chose."@en ;
+    rdfs:domain :Budget ; rdfs:range xsd:date ;
+    :level 3 ; :status :CONFIRMED .
+
+:validTo a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:label "valid to"@en ;
+    skos:definition "The last day a Budget can be spent. A CollectiveLabBudget ends on the last day of its quarter; a WorkloadBudget on the last day of the period its ProductDepartment chose."@en ;
+    rdfs:domain :Budget ; rdfs:range xsd:date ;
+    :level 3 ; :status :CONFIRMED .
+
+#############################################################
+#############          Workload budgets         #############
+#############################################################
+# Spec 0011. Concepts and generic rules only: no budget instances, amounts, balances or periods.
+# Enforcement (stopping resources, FinOps warnings) is policy and automation outside the ontology.
+
+:WorkloadBudget a owl:Class ;
+    rdfs:subClassOf :Budget ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductDepartment ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ; owl:allValuesFrom :ProductDepartment ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForResource ; owl:someValuesFrom :PlatformResource ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :LAB ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :DEV ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :ACC ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :PRD ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "WorkloadBudget"@en ;
+    skos:altLabel "workload budget"@en ;
+    skos:definition "A Budget of one ProductDepartment that pays, for one period, for running one or more PlatformResources of its ProductTeams in every environment: DEV, ACC, PRD and LAB. A PlatformResource needs one to be promoted out of LAB and to keep running in DEV, ACC and PRD."@en ;
+    skos:scopeNote "The ProductDepartment allocates a new WorkloadBudget for each period, typically a quarter; it may choose a shorter or longer period (validFrom, validTo). Approval1 validates the WorkloadBudget a PlatformResource requests before it leaves LAB. The budgets of later periods are the ProductDepartment's call and need no new Approval1, unless there are major changes. When the costs of running a PlatformResource change, its owning ProductTeam requests an adjustment of the budget. The PlatformResources a WorkloadBudget pays for are owned by ProductTeams of the same ProductDepartment. A PlatformResource has at most one WorkloadBudget per period. A PlatformResource can run in DEV, ACC or PRD only while it has a WorkloadBudget for the current period. In LAB, a PlatformResource that has a WorkloadBudget is paid only from it, not from the CollectiveLabBudget. A balance of 0 is a hard stop in every environment: policy and automation stop the PlatformResources it pays for, after FinOps monitoring has warned several times."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:paysForResource a owl:ObjectProperty ;
+    rdfs:label "pays for resource"@en ;
+    skos:definition "A PlatformResource whose running the WorkloadBudget pays for. One WorkloadBudget may pay for several PlatformResources."@en ;
+    rdfs:domain :WorkloadBudget ; rdfs:range :PlatformResource ;
+    owl:inverseOf :hasWorkloadBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasWorkloadBudget a owl:ObjectProperty ;
+    rdfs:label "has workload budget"@en ;
+    skos:definition "A WorkloadBudget that pays for running the PlatformResource. A PlatformResource has at most one WorkloadBudget per period, so it can have several over its life."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+# Funded resources: only they are promoted (spec 0011 FR-5, idea Q22: restriction form, not an intersection).
+:FundedPlatformResource a owl:Class ;
+    rdfs:subClassOf :PlatformResource ;
+    owl:equivalentClass [ a owl:Restriction ; owl:onProperty :hasWorkloadBudget ; owl:someValuesFrom :WorkloadBudget ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "FundedPlatformResource"@en ;
+    skos:definition "A TeamPlatformResource that has a WorkloadBudget. Only FundedPlatformResources are promoted from LAB to DEV, from DEV to ACC and from ACC to PRD, so a PersonalPlatformResource is never promoted."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:LAB_to_DEV rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :promotes ; owl:allValuesFrom :FundedPlatformResource ; :level 3 ; :status :CONFIRMED ] .
+:DEV_to_ACC rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :promotes ; owl:allValuesFrom :FundedPlatformResource ; :level 3 ; :status :CONFIRMED ] .
+:ACC_to_PRD rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :promotes ; owl:allValuesFrom :FundedPlatformResource ; :level 3 ; :status :CONFIRMED ] .
+
+# Approval1 validates the requested WorkloadBudget (the user's Approval1 definition).
+:approvesWorkloadBudget a owl:ObjectProperty ;
+    rdfs:label "approves workload budget"@en ;
+    skos:definition "The WorkloadBudget that a review and approval validates. Approval1 approves the WorkloadBudget a PlatformResource requests before it moves from LAB to DEV."@en ;
+    rdfs:domain :ReviewAndApproval ; rdfs:range :WorkloadBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:Approval1 rdfs:subClassOf [ a owl:Restriction ; owl:onProperty :approvesWorkloadBudget ; owl:someValuesFrom :WorkloadBudget ; :level 3 ; :status :CONFIRMED ] .
+
+#############################################################
+#############  Engineers and personal budgets   #############
+#############################################################
+# Spec 0013. Concepts and generic rules only: no engineers, budget instances, amounts, balances or periods.
+# Enforcement (stopping and deleting resources, labels on resources) is policy and automation outside the ontology.
+
+# Engineers: people in teams; never a Team.
+:Engineer a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty :worksInDepartment ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Department ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :memberOf ; owl:someValuesFrom :Team ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "Engineer"@en ;
+    skos:definition "A person at ACME who works with the AcmeAnalyticalPlatform. An Engineer works in exactly one Department and is a member of one or more Teams, of any kind."@en ;
+    skos:scopeNote "Every Team an Engineer is a member of belongs to the Engineer's own Department. The Department may give the Engineer a PersonalEngineerBudget, with which the Engineer creates PersonalPlatformResources in LAB, whatever the kind of their Teams."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :Engineer :Team ) .
+
+:worksInDepartment a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "works in department"@en ;
+    skos:definition "The one Department an Engineer works in."@en ;
+    rdfs:domain :Engineer ; rdfs:range :Department ;
+    owl:inverseOf :hasEngineer ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasEngineer a owl:ObjectProperty ;
+    rdfs:label "has engineer"@en ;
+    skos:definition "An Engineer who works in the Department."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:memberOf a owl:ObjectProperty ;
+    rdfs:label "member of"@en ;
+    skos:definition "A Team the Engineer is a member of. An Engineer is a member of one or more Teams."@en ;
+    rdfs:domain :Engineer ; rdfs:range :Team ;
+    owl:inverseOf :hasMember ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasMember a owl:ObjectProperty ;
+    rdfs:label "has member"@en ;
+    skos:definition "An Engineer who is a member of the Team."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+# PlatformResource splits into two disjoint kinds that cover it (spec 0013 FR-3, idea Q17).
+:TeamPlatformResource a owl:Class ;
+    rdfs:subClassOf :PlatformResource ,
+        [ a owl:Restriction ; owl:onProperty :createdBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductTeam ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :ownedBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :ProductTeam ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "TeamPlatformResource"@en ;
+    skos:definition "A PlatformResource created by and owned by exactly one ProductTeam. Only TeamPlatformResources can be promoted out of LAB, and only once they have a WorkloadBudget (FundedPlatformResource)."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:PersonalPlatformResource a owl:Class ;
+    rdfs:subClassOf :PlatformResource ,
+        [ a owl:Restriction ; owl:onProperty :createdBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Engineer ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :ownedBy ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Engineer ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paidByPersonalEngineerBudget ; owl:someValuesFrom :PersonalEngineerBudget ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "PersonalPlatformResource"@en ;
+    skos:definition "A PlatformResource that one Engineer creates and owns in LAB for self-education and experimentation, paid by that Engineer's PersonalEngineerBudget."@en ;
+    skos:scopeNote "It is created and owned by the same Engineer, who may be a member of any kind of Team, a PlatformTeam too. It stays in LAB and is never promoted: it can have no WorkloadBudget, so it is never a FundedPlatformResource. It is paid only from the PersonalEngineerBudget of the Engineer who owns it, never from the CollectiveLabBudget or a WorkloadBudget, and it carries labels or properties that identify that budget. It is not shared with other Engineers and is not handed over to a team: a ProductTeam that wants to use it copies its source code into a new TeamPlatformResource."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:PlatformResource rdfs:subClassOf [ a owl:Class ; owl:unionOf ( :TeamPlatformResource :PersonalPlatformResource ) ] .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( :TeamPlatformResource :PersonalPlatformResource ) .
+
+# Only team resources are promoted (spec 0013 FR-3).
+:FundedPlatformResource rdfs:subClassOf :TeamPlatformResource .
+
+# The personal budget.
+:PersonalEngineerBudget a owl:Class ;
+    rdfs:subClassOf :Budget ,
+        [ a owl:Restriction ; owl:onProperty :budgetOf ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Department ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :allocatedTo ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass :Engineer ; :level 3 ; :status :CONFIRMED ] ,
+        [ a owl:Restriction ; owl:onProperty :paysForEnvironment ; owl:hasValue :LAB ; :level 3 ; :status :CONFIRMED ] ;
+    rdfs:label "PersonalEngineerBudget"@en ;
+    skos:altLabel "LearningBudget"@en ;
+    skos:definition "A Budget that a Department gives to one of its Engineers, for one period, to learn and try new features of the platform in LAB on their own. It pays only for that Engineer's PersonalPlatformResources."@en ;
+    skos:scopeNote "Any kind of Department may give PersonalEngineerBudgets to its own Engineers. It is optional: the Department decides which Engineers get one and how much. It is for self-education and experimentation in LAB only. An Engineer has at most one PersonalEngineerBudget per period, typically a quarter; the Department may choose another period (validFrom, validTo). It pays only for the PersonalPlatformResources of the Engineer it is allocated to, and they are paid only from it, never from the CollectiveLabBudget or a WorkloadBudget. Those resources carry labels or properties that identify the budget. A balance of 0 is a hard stop: the PersonalPlatformResources it pays for are stopped at once; they start again if the Department tops the budget up, and they are deleted at the end of the period unless the Engineer has a PersonalEngineerBudget for the next period. When the Engineer leaves the Department, or gets no PersonalEngineerBudget for the next period, their PersonalPlatformResources are deleted."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+# The kinds of Budget are disjoint (spec 0013 FR-6, idea Q34).
+[] a owl:AllDisjointClasses ;
+    owl:members ( :CollectiveLabBudget :WorkloadBudget :PersonalEngineerBudget ) .
+
+:allocatedTo a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:label "allocated to"@en ;
+    skos:definition "The one Engineer a PersonalEngineerBudget is for."@en ;
+    rdfs:domain :PersonalEngineerBudget ; rdfs:range :Engineer ;
+    owl:inverseOf :hasPersonalEngineerBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:hasPersonalEngineerBudget a owl:ObjectProperty ;
+    rdfs:label "has personal engineer budget"@en ;
+    skos:definition "A PersonalEngineerBudget of the Engineer. An Engineer has at most one per period, so it can have several over time."@en ;
+    :level 3 ; :status :CONFIRMED .
+
+:paysForPersonalResource a owl:ObjectProperty ;
+    rdfs:label "pays for personal resource"@en ;
+    skos:definition "A PersonalPlatformResource that the PersonalEngineerBudget pays for. One PersonalEngineerBudget may pay for several."@en ;
+    rdfs:domain :PersonalEngineerBudget ; rdfs:range :PersonalPlatformResource ;
+    owl:inverseOf :paidByPersonalEngineerBudget ;
+    :level 3 ; :status :CONFIRMED .
+
+:paidByPersonalEngineerBudget a owl:ObjectProperty ;
+    rdfs:label "paid by personal engineer budget"@en ;
+    skos:definition "The PersonalEngineerBudget that pays for the PersonalPlatformResource. It has one per period, so it can have several over its life."@en ;
+    :level 3 ; :status :CONFIRMED .

@@ -1,0 +1,28 @@
+{
+  "name": "@diagram-layout/edge-layouter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Computes the routes of a diagram's edges from plain shapes and edges, with interchangeable algorithms.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "pictures": "node tests/layouts/pictures.ts",
+    "approve": "node tests/layouts/approve.ts",
+    "check:package": "node tests/package/check.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

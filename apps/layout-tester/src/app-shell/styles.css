@@ -1,0 +1,44 @@
+/* Adapted from OntologyTools, apps/ontology-diagram-editor/src/ui/shell/styles.css at 9c1f0ad (Apache 2.0). */
+:root {
+  --panel: #ffffff;
+  --line: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --hover: #eff6ff;
+  font: 14px system-ui, -apple-system, sans-serif;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { color: #a3b1c2; cursor: default; }
+
+.app { display: flex; flex-direction: column; height: 100%; }
+.workspace { position: relative; flex: 1; min-height: 0; }
+.diagram-pane { height: 100%; overflow: hidden; }
+.diagram-pane svg { display: block; }
+
+.toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.toolbar button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
+.toolbar button:hover:enabled { background: var(--hover); }
+.toolbar .file-name { margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.layout-edges { position: relative; display: flex; margin: 0 8px; }
+.layout-edges > button:first-child { border-radius: 4px 0 0 4px; }
+.layout-edges > button:nth-child(2) { border-left: 0; border-radius: 0 4px 4px 0; padding: 4px 7px; }
+.algorithms { position: absolute; top: calc(100% + 4px); left: 0; z-index: 10; min-width: 100%; padding: 4px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); box-shadow: 0 10px 30px rgb(15 23 42 / 15%); }
+.toolbar .algorithms button { display: block; width: 100%; padding: 4px 14px 4px 28px; border: 0; border-radius: 0; text-align: left; white-space: nowrap; }
+.algorithms button[aria-checked="true"]::before { content: "✓"; float: left; margin-left: -18px; }
+
+.message { display: flex; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--line); background: #f0fdf4; color: #166534; }
+.message.problem { background: #fef2f2; color: #991b1b; }
+.message button { border: 0; background: none; }
+
+.file-browser { position: absolute; top: 8px; left: 50%; z-index: 10; width: min(560px, 90vw); max-height: calc(100% - 16px); overflow: auto; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 6px; background: var(--panel); box-shadow: 0 10px 30px rgb(15 23 42 / 15%); }
+.file-browser header { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.file-browser ul { margin: 0; padding: 4px 0; list-style: none; }
+.file-browser li button { display: block; width: 100%; padding: 4px 14px; border: 0; background: none; text-align: left; }
+.file-browser li button:hover { background: var(--hover); }
+.file-browser .folder { font-weight: 600; }
+.file-browser p { margin: 0; padding: 8px 14px; color: var(--muted); }
+.file-browser p[role="alert"] { color: #991b1b; }

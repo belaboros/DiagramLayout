@@ -64,6 +64,22 @@ export default defineConfig(
     rules: { "security/detect-object-injection": "off" },
   },
   {
+    // Developer commands and tests that read and write only the layout files of this repo, or a copy of them
+    // in a temporary folder (ADR-1003), and the package check, which writes to its own temporary folder.
+    // Nothing here is shipped.
+    files: ["libs/edge-layouter/tests/{layouts,package}/*.ts"],
+    rules: { "security/detect-non-literal-fs-filename": "off" },
+  },
+  {
+    // Opening files that the user names is the job of the tester's server. Only these files touch the file system:
+    // the sandbox checks every path against the start folder (spec 0001, AC-10), and its tests write to a temporary one.
+    files: [
+      "apps/layout-tester/src/server/sandbox.ts",
+      "apps/layout-tester/tests/folder.ts",
+    ],
+    rules: { "security/detect-non-literal-fs-filename": "off" },
+  },
+  {
     // Repo tooling reads the files and patterns the repo's own configuration names, and runs git.
     files: ["tools/**", ".dependency-cruiser.cjs"],
     rules: {

@@ -47,3 +47,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1002](1002-edge-layouter-as-plain-data-functions-with-a-registry.md) | Offer edge layout as functions on plain data, with a registry of algorithms | accepted | 2026-12-17 |
 | [1003](1003-expected-layouts-change-only-through-an-approve-command.md) | Store expected layouts as files that only an approve command may change | accepted | 2026-12-17 |
 | [1004](1004-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted | 2026-12-17 |
+| [1005](1005-run-end-to-end-tests-in-one-separate-workflow.md) | Run end-to-end tests in one separate workflow, for all workspaces | accepted | 2026-12-17 |

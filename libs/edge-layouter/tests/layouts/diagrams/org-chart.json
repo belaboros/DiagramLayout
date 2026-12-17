@@ -1,0 +1,40 @@
+{
+  "title": "Wide org chart",
+  "shapes": [
+    {"id": "CEO", "x": 690, "y": 0, "w": 140, "h": 50, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 1", "x": 0, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 2", "x": 155, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 3", "x": 310, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 4", "x": 465, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 5", "x": 620, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 6", "x": 775, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 7", "x": 930, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 8", "x": 1085, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 9", "x": 1240, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Unit 10", "x": 1395, "y": 200, "w": 125, "h": 44, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Team 2.1", "x": 20, "y": 330, "w": 115, "h": 40, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Team 2.2", "x": 155, "y": 330, "w": 115, "h": 40, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Team 2.3", "x": 290, "y": 330, "w": 115, "h": 40, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Team 9.1", "x": 1105, "y": 330, "w": 115, "h": 40, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Team 9.2", "x": 1240, "y": 330, "w": 115, "h": 40, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "Team 9.3", "x": 1375, "y": 330, "w": 115, "h": 40, "outline": {"kind": "rect", "radius": 6}}
+  ],
+  "edges": [
+    {"id": "CEO-Unit 1", "source": "CEO", "target": "Unit 1"},
+    {"id": "CEO-Unit 2", "source": "CEO", "target": "Unit 2"},
+    {"id": "CEO-Unit 3", "source": "CEO", "target": "Unit 3"},
+    {"id": "CEO-Unit 4", "source": "CEO", "target": "Unit 4"},
+    {"id": "CEO-Unit 5", "source": "CEO", "target": "Unit 5"},
+    {"id": "CEO-Unit 6", "source": "CEO", "target": "Unit 6"},
+    {"id": "CEO-Unit 7", "source": "CEO", "target": "Unit 7"},
+    {"id": "CEO-Unit 8", "source": "CEO", "target": "Unit 8"},
+    {"id": "CEO-Unit 9", "source": "CEO", "target": "Unit 9"},
+    {"id": "CEO-Unit 10", "source": "CEO", "target": "Unit 10"},
+    {"id": "Unit 2-Team 2.1", "source": "Unit 2", "target": "Team 2.1"},
+    {"id": "Unit 2-Team 2.2", "source": "Unit 2", "target": "Team 2.2"},
+    {"id": "Unit 2-Team 2.3", "source": "Unit 2", "target": "Team 2.3"},
+    {"id": "Unit 9-Team 9.1", "source": "Unit 9", "target": "Team 9.1"},
+    {"id": "Unit 9-Team 9.2", "source": "Unit 9", "target": "Team 9.2"},
+    {"id": "Unit 9-Team 9.3", "source": "Unit 9", "target": "Team 9.3"}
+  ]
+}

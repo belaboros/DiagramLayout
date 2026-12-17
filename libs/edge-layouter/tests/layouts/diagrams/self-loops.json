@@ -1,0 +1,19 @@
+{
+  "title": "Edges from a shape to itself",
+  "shapes": [
+    {"id": "rectangle", "x": 0, "y": 0, "w": 110, "h": 70, "outline": {"kind": "rect", "radius": 0}},
+    {"id": "rounded", "x": 210, "y": 0, "w": 110, "h": 70, "outline": {"kind": "rect", "radius": 14}},
+    {"id": "pill", "x": 420, "y": 0, "w": 110, "h": 70, "outline": {"kind": "pill"}},
+    {"id": "ellipse", "x": 630, "y": 0, "w": 110, "h": 70, "outline": {"kind": "ellipse"}},
+    {"id": "diamond", "x": 840, "y": 0, "w": 110, "h": 70, "outline": {"kind": "diamond"}}
+  ],
+  "edges": [
+    {"id": "rectangle loop", "source": "rectangle", "target": "rectangle"},
+    {"id": "rounded loop", "source": "rounded", "target": "rounded"},
+    {"id": "pill loop", "source": "pill", "target": "pill"},
+    {"id": "ellipse loop", "source": "ellipse", "target": "ellipse"},
+    {"id": "diamond loop", "source": "diamond", "target": "diamond"},
+    {"id": "pill loop 2", "source": "pill", "target": "pill"},
+    {"id": "pill loop 3", "source": "pill", "target": "pill"}
+  ]
+}
