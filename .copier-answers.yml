@@ -1,0 +1,13 @@
+# Written by Copier; do not edit by hand. Used by `copier update`.
+_commit: d1e790d
+_src_path: gh:belaboros/sdd-template-for-monorepo-with-claude
+branching_strategy: pr-auto-merge
+copyright_holder: belaboros
+description: Layout nodes and edges of a diagram automatically / semi-automatically
+    with various options.
+github_owner: belaboros
+initial_apps: ''
+license: Apache-2.0
+project_name: DiagramLayout
+project_slug: DiagramLayout
+visibility: public

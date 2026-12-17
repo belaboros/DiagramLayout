@@ -1,0 +1,53 @@
+# DiagramLayout
+
+> Purpose: Layout nodes and edges of a diagram automatically / semi-automatically with various options. _Refine this line once the first product spec is approved; see [docs/ideas/](docs/ideas/)._
+
+A **monorepo of loosely related applications** (ADR-0010) developed with specification-driven development. This file holds the rules for the whole repo. `apps/<app>/CLAUDE.md` and `.claude/rules/*.md` add rules that Claude Code loads when it works on matching files (ADR-0027).
+
+## Where things live
+
+Two levels (ADR-0011): the root describes the **system**, `apps/<app>/` describes **one app** (code, `CLAUDE.md`, `.env.example`, and `docs/` with its specs, architecture, ADRs and metrics).
+
+| Path | What it holds |
+|------|---------------|
+| `libs/` | Libraries (`libs/<lib>/`) and dataset contracts (`libs/contracts/`) |
+| `data/` | Shared datasets at runtime; read [data/README.md](data/README.md) before adding one |
+| `docs/ideas/` | Every idea, verbatim, with a Q&A log; one number sequence for the whole repo |
+| `docs/specs/` | Specs that span apps or touch libraries or data, and the index of **all** specs |
+| `docs/architecture/` | System `architecture.md`, root ADRs (`adr/`; app ADRs are cited as `<app>/ADR-NNNN`), metric definitions and thresholds for both levels (`metrics/`) |
+| `docs/architecture/components.json` | Single source of truth for apps, libraries and datasets, with `mayDependOn`, `reads`, `writes` |
+| `docs/research/`, `docs/templates/` | Research that informs ideas and specs; templates for ideas, specs, plans, tasks and ADRs |
+| `docs/sessions/` | Saved sessions (history only, never the source of truth) |
+| `tools/` | Repo tooling: environment, scaffolding and system map, quality gate, git, sessions |
+
+## How we work: specification-driven development
+
+No code gets written until there is an approved spec for it: `/idea` → `/spec` (WHAT and WHY) → `/plan` (HOW: `plan.md`, `tasks.md`, ADRs) → `/implement` (test-first) → `/review-spec`.
+
+- `NNNN` is shared: idea `0003` becomes spec `0003-*`, in `docs/specs/` or `apps/<app>/docs/specs/` by its scope: `system` (several apps, libraries, shared data, repo tooling) or one app. The project's own ADRs, root and each app, are numbered from `1000` up; `0001`–`0999` belong to the template (ADR-0020).
+- Run each stage in a **fresh session** (`/clear`), so the files carry the context instead of the chat history.
+- New apps, libraries and datasets are created with `/scaffold`. `/bb-git-workflow:finish [message]` commits everything and brings it to `main`.
+
+## Rules
+
+1. **Never rewrite an original idea.** The `## Original idea` section is the user's exact words.
+2. **Log every question.** Each question you ask the user (in chat or through AskUserQuestion), the options you offered and the user's answer go into the related idea's `## Q&A log`, right after the answer arrives. Questions the user asks about an idea, and your answers, are logged there too.
+3. **The spec is the source of truth.** If you find mid-work that it is wrong, stop, ask (and log it), update the spec, then continue.
+4. **Every requirement needs a check.** Each acceptance criterion must be testable, and the plan names the test that verifies it.
+5. **Architecture docs change in the same change as the code, at the right level.** A new or re-wired app, library or dataset changes the root `components.json` (then run `tools/monorepo/system-map.sh`). A component inside an app changes that app's `components.json` and `architecture.md`. Decisions another app could notice (libraries, a dataset contract, a base env variable, repo tooling, a rule for all apps) are **root ADRs**; decisions inside one app are **app ADRs** (`/adr --app <app>`). Accepted ADRs are never edited, only superseded.
+6. **Apps are loosely coupled.** An app never imports from another app. Apps share code only through libraries: the public entry points of `libs/<lib>` listed in their `mayDependOn`, and share data only through datasets: one owner writes, readers rely on the contract in `libs/contracts/<dataset>/` (ADR-0013). A breaking contract change needs a root ADR and a change for every reader. Libraries may use other libraries the same way (no cycles), never an app (ADR-0015).
+7. **High cohesion, low coupling are enforced, not hoped for**, at both levels. No dependency cycles. Functions stay within the complexity limits in [docs/architecture/metrics/README.md](docs/architecture/metrics/README.md). Don't weaken a threshold or a boundary rule without an ADR.
+8. **Configuration comes from the layered environment** (ADR-0012): process env > `apps/<app>/.env` > root `.env`. Run apps through `tools/env/with-env.sh <app> -- <command>`. A new variable goes into the matching `.env.example` (root if every app needs it, else the app's) in the same change. Never read, print or ask for the contents of a `.env` file; use `with-env.sh <app> --print` to see which keys are set.
+9. **New programming language ⇒ `/add-language` first.** A hook blocks writing source files in a language that is not registered in [tools/quality/languages.json](tools/quality/languages.json). Do not get around it (for example by writing the file through Bash).
+10. **This repo is public.** Never commit secrets, tokens or personal data, and commit a `data/<dataset>/` only if its owner chose `commit` (ADR-0016). Never bypass the hooks (`--no-verify`). If gitleaks flags something, remove it; only allowlist a confirmed false positive in `.gitleaks.toml`, with a comment.
+11. **Keep status fields and indexes current**: the `Status:` lines, [docs/ideas/README.md](docs/ideas/README.md), [docs/specs/README.md](docs/specs/README.md) (all specs, both levels), and the ADR index at the level where an ADR was added.
+
+## Conventions
+
+- Run every check: `pre-commit run --all-files`. It is the one gate for every language, and CI runs the same hooks (ADR-0019).
+- Branching: follow the strategy in [.bb-git-workflow.json](.bb-git-workflow.json); don't assume another one. Only the user changes it, with `/bb-git-workflow:select-branching-strategy`; then run `tools/bootstrap-github.sh` again (ADR-0025).
+- Only the user changes `.bb-session-tools.json`, which decides whether sessions are saved (ADR-0026).
+- Never edit `.copier-answers.yml` by hand.
+- Names of apps, libraries and datasets are kebab-case. Dates are absolute (`YYYY-MM-DD`). Diagrams are Mermaid in Markdown (ADR-0004).
+- Setup after cloning, GitHub protection, template updates: [docs/setup.md](docs/setup.md).
+- Commands: one line per language here (install, lint, test), added by `/add-language`; details in `.claude/rules/<language>.md`, per-app commands in `apps/<app>/CLAUDE.md`.
