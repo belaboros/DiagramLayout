@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "tools/quality/js-ts/sample/hello.ts",
+        "tools/quality/arch-metrics/render.mjs"
+      ],
+      "ignoreDependencies": ["preact"]
+    },
+    "{apps,libs}/*": {
+      "entry": ["src/index.ts", "src/main.{ts,tsx}"],
+      "project": ["{src,tests}/**/*.{ts,tsx}"]
+    }
+  },
+  "ignore": [".claude/**"]
+}

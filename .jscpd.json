@@ -1,0 +1,9 @@
+{
+  "threshold": 0,
+  "minTokens": 50,
+  "minLines": 5,
+  "pattern": "{apps,libs,tools}/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/*.test.*"],
+  "reporters": ["console"],
+  "exitCode": 1
+}

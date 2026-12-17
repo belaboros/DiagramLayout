@@ -24,6 +24,10 @@ secrets*.json
 # Tool output
 /gitleaks
 gitleaks.tar.gz
+# js-ts
+node_modules/
+coverage/
+dist/
 
 # Shared runtime data (ADR-0016): data/ is committed by default. Each data/<dataset>/ that must
 # stay out of git gets its own line below (tools/monorepo/new.sh adds it for `ignore` datasets,

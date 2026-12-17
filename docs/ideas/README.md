@@ -7,4 +7,4 @@ Scope: `system` or the name of one app; decided by `/spec` (until then `TBD`).
 
 | #    | Idea | Scope | Status | Spec / decisions |
 |------|------|-------|--------|------------------|
-| _none yet_ | | | | |
+| 0001 | [EdgeLayouter library and LayoutTester application](0001-edge-layouter.md) | system | in-progress | [spec 0001](../specs/0001-edge-layouter/spec.md), [plan](../specs/0001-edge-layouter/plan.md), ADR-1000 to 1004 |

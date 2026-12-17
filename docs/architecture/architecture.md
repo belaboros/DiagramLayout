@@ -55,7 +55,7 @@ _No applications, libraries or datasets yet. Add one with `/scaffold app <name>`
 Measured from the code by `/arch-metrics` at system level: edges between apps and libraries, labelled with reference counts. Any edge between two apps is a violation and is drawn red. Definitions and thresholds: [metrics/README.md](metrics/README.md).
 
 <!-- coupling:begin (generated, do not edit) -->
-_No code has been measured yet._
+_No components to measure._
 <!-- coupling:end -->
 
 ## 6. Key cross-app flows
