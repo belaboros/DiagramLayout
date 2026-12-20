@@ -45,8 +45,8 @@ function cached<T>(compute: (shape: LayoutShape) => T) {
   };
 }
 
-/** The outline as a closed polygon. */
-const polygonOf = cached(sampleOutline);
+/** The outline as a closed polygon, clockwise on the screen. */
+export const polygonOf = cached(sampleOutline);
 
 function sampleOutline(shape: LayoutShape): Point[] {
   const { w, h } = shape;

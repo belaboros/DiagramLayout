@@ -11,6 +11,8 @@ import {
   type PlacedEnd,
   type Point,
 } from "../src/index.ts";
+import { crossedEdges } from "./crossed-edges.ts";
+import { countCrossed } from "./crossed-shapes.ts";
 import {
   centreOf,
   distanceToLine,
@@ -206,6 +208,171 @@ describe("a placed end on shapes that are not apart", () => {
     expect(there).toHaveLength(5);
     expect(back).toEqual(there.toReversed());
   });
+});
+
+const improved: LayoutOptions = { algorithm: "center-to-center-improved" };
+const left = shapeAt("a", [0, 0], [100, 100]);
+const right = shapeAt("b", [400, 0], [100, 100]);
+const between = shapeAt("c", [200, 0], [40, 40]);
+const place: PlacedEnd = { side: "right", at: 0.25 };
+const other: PlacedEnd = { side: "left", at: 0.5 };
+const oneEdge = (placed: LayoutEdge["placed"], source = "a") => ({
+  id: "e",
+  source,
+  target: source === "a" ? "b" : "a",
+  ...(placed && { placed }),
+});
+const bothWays = (shapes: LayoutShape[], edges: LayoutEdge[]) => {
+  const input = { shapes, edges };
+  return {
+    input,
+    before: rerouteEdges(input, ["a"], options),
+    after: rerouteEdges(input, ["a"], improved),
+  };
+};
+
+describe("a placed end with center-to-center improved (AC-13)", () => {
+  it.each(OUTLINES)("stays, and the free end avoids a %s", (_, outline) => {
+    const shapes = [left, right, between].map((one) => ({ ...one, outline }));
+    const [from] = shapes as [LayoutShape];
+    const to = shapes[1] ?? from;
+    for (const [edge, isSource] of [
+      [oneEdge({ source: place }), true],
+      [oneEdge({ target: place }, "b"), false],
+    ] as const) {
+      const { input, before, after } = bothWays(shapes, [edge]);
+      expect(countCrossed(input, before)).toBe(1);
+      expect(countCrossed(input, after)).toBe(0);
+      const route = after["e"] ?? [];
+      expect(route).toHaveLength(2);
+      const [placed, free] = isSource ? route : route.toReversed();
+      expectNear(placed ?? NOWHERE, pointOfEnd(place, from));
+      expect(distanceToOutline(free ?? NOWHERE, to)).toBeLessThan(0.05);
+    }
+  });
+
+  it.each([
+    ["no shape is in the way", [left, right], { source: place }],
+    [
+      "no straight line can pass",
+      [left, right, shapeAt("c", [200, 0], [20, 2000])],
+      { source: place },
+    ],
+    [
+      "both ends are placed",
+      [left, right, between],
+      { source: { side: "right", at: 0.5 }, target: other },
+    ],
+    [
+      // A shorter line, to the near side of "b", would not cross the shape.
+      "both ends are placed, one on the far side",
+      [left, right, shapeAt("c", [450, 0], [40, 40])],
+      {
+        source: { side: "right", at: 0.5 },
+        target: { side: "right", at: 0.5 },
+      },
+    ],
+  ] as [string, LayoutShape[], LayoutEdge["placed"]][])(
+    "keeps the route of center-to-center if %s",
+    (_, shapes, placed) => {
+      const { before, after } = bothWays(shapes, [oneEdge(placed)]);
+      expect(after).toEqual(before);
+    },
+  );
+
+  it("keeps the loop of a shape with itself", () => {
+    const edge = { id: "e", source: "a", target: "a" };
+    const over = shapeAt("c", [60, -40], [40, 40]);
+    const edges = [{ ...edge, placed: { source: place } }];
+    const { before, after } = bothWays([left, over], edges);
+    expect(after).toEqual(before);
+  });
+});
+
+describe("the free end with center-to-center improved (AC-13)", () => {
+  it.each([
+    ["the inner shape", { source: { side: "right", at: 0.5 } }],
+    ["the frame around it", { target: { side: "right", at: 0.5 } }],
+  ] as [string, LayoutEdge["placed"]][])(
+    "avoids another member of a frame if it is on %s",
+    (_, placed) => {
+      const shapes = [
+        left,
+        shapeAt("b", [0, 0], [700, 300]),
+        shapeAt("c", [200, 0], [40, 40]),
+      ];
+      const { input, before, after } = bothWays(shapes, [oneEdge(placed)]);
+      expect(countCrossed(input, before)).toBe(1);
+      expect(countCrossed(input, after)).toBe(0);
+      expect(lengthOf(after["e"] ?? [])).toBeGreaterThanOrEqual(10);
+    },
+  );
+
+  it("avoids another edge, also if no shape is in the way", () => {
+    const shapes = [
+      left,
+      right,
+      shapeAt("c", [200, -200], [40, 40]),
+      shapeAt("d", [200, 0], [4, 4]),
+    ];
+    // From above down to a small shape on the centre line, which the edge passes above.
+    const points: Point[] = [
+      [200, -180],
+      [200, 30],
+    ];
+    const crossing = { id: "x", source: "c", target: "d", points };
+    const below: PlacedEnd = { side: "right", at: 0.95 };
+    const edges = [oneEdge({ source: below }), crossing];
+    const { input, before, after } = bothWays(shapes, edges);
+    const crossings = (routes: Record<string, Point[]>) =>
+      crossedEdges(input.edges, { ...routes, x: points }).length;
+    expect(crossings(before)).toBe(1);
+    expect(crossings(after)).toBe(0);
+    expectNear(first(after["e"]), [50, 45]);
+  });
+
+  it("keeps the free end away from the ends of other edges", () => {
+    const shapes = [left, right, between, shapeAt("d", [700, 0], [100, 100])];
+    const edge = oneEdge({ source: place });
+    const alone = last(bothWays(shapes, [edge]).after["e"]);
+    const points: Point[] = [[650, 0], alone];
+    const taken = { id: "x", source: "d", target: "b", points };
+    const { input, after } = bothWays(shapes, [edge, taken]);
+    const [x, y] = last(after["e"]);
+    expect(Math.hypot(x - alone[0], y - alone[1])).toBeGreaterThan(11.98);
+    expect(countCrossed(input, after)).toBe(0);
+    expect(Object.keys(after)).toEqual(["e"]);
+  });
+});
+
+describe("a line from a placed end to the frame around its shape (AC-6, AC-13)", () => {
+  it.each([
+    ["from the inner shape", "a", "b"],
+    ["from the frame", "b", "a"],
+  ])(
+    "is at least 10 units long %s, even if a shorter one would cross less",
+    (_, source, target) => {
+      // The frame's border is 5 units below the inner shape, and "c" blocks the way to the right.
+      const inner = shapeAt("a", [0, 0], [100, 60]);
+      const frame = shapeAt("b", [-80, -20], [310, 110]);
+      const member = shapeAt("c", [70, 10], [40, 60]);
+      const end: PlacedEnd = { side: "bottom", at: 0.9 };
+      const placed = source === "a" ? { source: end } : { target: end };
+      const edge = { id: "e", source, target, placed };
+      const { input, before, after } = bothWays([inner, frame, member], [edge]);
+      expect(countCrossed(input, before)).toBe(1);
+      expect(
+        countCrossed(input, {
+          e: [
+            [40, 30],
+            [40, 35],
+          ],
+        }),
+      ).toBe(0);
+      expect(after["e"]).toHaveLength(2);
+      expect(lengthOf(after["e"] ?? [])).toBeGreaterThanOrEqual(10);
+    },
+  );
 });
 
 describe("attachEnds", () => {

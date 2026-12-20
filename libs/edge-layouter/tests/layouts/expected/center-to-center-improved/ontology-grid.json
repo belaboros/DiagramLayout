@@ -1,0 +1,20 @@
+{
+  "ACC_to_PRD requiresApproval Approval3": [[675,728],[675,803]],
+  "AcmeAnalyticalPlatform ownedBy PlatformTeam": [[452.09,90],[492.4,10]],
+  "DEV_to_ACC nextStep ACC_to_PRD": [[486,703],[600,703]],
+  "DEV_to_ACC requiresApproval Approval2": [[412,728],[413,803]],
+  "LAB_to_DEV nextStep DEV_to_ACC": [[220,703],[336,703]],
+  "LAB_to_DEV requiresApproval Approval1": [[145,728],[145,803]],
+  "PlatformResource promotedBy Productionization": [[-260.6,107],[69.75,630]],
+  "PlatformResource resourceOwnedBy ProductTeam": [[-202,-17.21],[240,-15.32]],
+  "PlatformTeam subClassOf Team": [[482.5,-40],[437.5,-90]],
+  "ProductTeam subClassOf Team": [[340,-40],[390,-90]],
+  "ACC_to_PRD fromEnvironment ACC": [[651.32,678],[519,439.88]],
+  "ACC_to_PRD toEnvironment PRD": [[669.33,678],[619.69,459]],
+  "DEV_to_ACC fromEnvironment DEV": [[407.35,678],[375.35,459]],
+  "DEV_to_ACC toEnvironment ACC": [[414.65,678],[446.65,459]],
+  "LAB_to_DEV fromEnvironment LAB": [[150.79,678],[201.54,459]],
+  "LAB_to_DEV toEnvironment DEV": [[168.68,678],[303,439.88]],
+  "PlatformResource createdIn LAB": [[-202,77.69],[187,172.13]],
+  "ProductTeam canUse AcmeAnalyticalPlatform": [[317.36,10],[324.92,90]]
+}

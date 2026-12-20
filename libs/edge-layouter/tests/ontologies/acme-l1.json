@@ -1,0 +1,34 @@
+{
+  "title": "Ontology ACME v4.0, level 1",
+  "origin": "OntologyTools (Apache 2.0), data/ontology-acme-analytical-platform-v4.0/ontology.owl.ttl.L1.json; read with the ontology import of layout-tester, with texts 0.6 times the font size wide per character",
+  "shapes": [
+    {"id": "PlatformResource", "x": -500, "y": -478, "w": 413, "h": 247, "outline": {"kind": "rect", "radius": 6}},
+    {"id": "ACC", "x": 381, "y": -80, "w": 150, "h": 50, "outline": {"kind": "pill"}},
+    {"id": "AIApp", "x": -469, "y": -337, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "AIModel", "x": -469, "y": -398, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "AcmeAnalyticalPlatform", "x": 261, "y": -240, "w": 212, "h": 50, "outline": {"kind": "pill"}},
+    {"id": "AnalyticalApp", "x": -300, "y": -337, "w": 197, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "DEV", "x": 201, "y": -80, "w": 150, "h": 50, "outline": {"kind": "pill"}},
+    {"id": "Dashboard", "x": -253, "y": -398, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "DataProduct", "x": -253, "y": -458, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "LAB", "x": 21, "y": -80, "w": 150, "h": 50, "outline": {"kind": "pill"}},
+    {"id": "MLModel", "x": -469, "y": -458, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "PRD", "x": 561, "y": -80, "w": 150, "h": 50, "outline": {"kind": "pill"}},
+    {"id": "PlatformService", "x": 291, "y": -380, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "PlatformTeam", "x": 292, "y": -530, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}},
+    {"id": "ProductTeam", "x": 10, "y": -530, "w": 150, "h": 50, "outline": {"kind": "rect", "radius": 2}}
+  ],
+  "edges": [
+    {"id": "AcmeAnalyticalPlatform hasPart ACC", "source": "AcmeAnalyticalPlatform", "target": "ACC", "points": [[381, -190], [442, -80]]},
+    {"id": "AcmeAnalyticalPlatform hasPart DEV", "source": "AcmeAnalyticalPlatform", "target": "DEV", "points": [[353, -190], [290, -80]]},
+    {"id": "AcmeAnalyticalPlatform hasPart LAB", "source": "AcmeAnalyticalPlatform", "target": "LAB", "points": [[325, -190], [138, -80]]},
+    {"id": "AcmeAnalyticalPlatform hasPart PRD", "source": "AcmeAnalyticalPlatform", "target": "PRD", "points": [[409, -190], [594, -80]]},
+    {"id": "PlatformResource createdBy ProductTeam", "source": "PlatformResource", "target": "ProductTeam", "points": [[-87, -437], [22, -480]]},
+    {"id": "ProductTeam usesPlatformService PlatformService", "source": "ProductTeam", "target": "PlatformService", "points": [[132, -480], [319, -380]]},
+    {"id": "AcmeAnalyticalPlatform exposesPlatformService PlatformService", "source": "AcmeAnalyticalPlatform", "target": "PlatformService", "points": [[367, -240], [366, -330]]},
+    {"id": "PlatformResource createdWith PlatformService", "source": "PlatformResource", "target": "PlatformService", "points": [[-87, -355], [291, -355]]},
+    {"id": "PlatformService ownedBy PlatformTeam", "source": "PlatformService", "target": "PlatformTeam", "points": [[366, -380], [367, -480]]},
+    {"id": "PlatformResource createdIn LAB", "source": "PlatformResource", "target": "LAB", "points": [[-133, -231], [63, -80]]}
+  ],
+  "keep": []
+}

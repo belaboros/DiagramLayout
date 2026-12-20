@@ -50,22 +50,26 @@ const timeStep = (page: Page, to: Readonly<{ x: number; y: number }>) =>
     return { time, left: Number(shape?.getAttribute("x")) };
   }, to);
 
-test("dragging among 200 shapes and 300 edges stays smooth (AC-33)", async ({
-  page,
-  tester,
-}) => {
-  await tester.start({ "large.drawio": large });
-  await open(page, "large.drawio");
-  await expect(page.locator(".diagram-editor .shape")).toHaveCount(SHAPES);
-  await expect(page.locator(".diagram-editor .route")).toHaveCount(EDGES);
-  await hold(page, [50, 25], [80, 60]);
-  const steps: Awaited<ReturnType<typeof timeStep>>[] = [];
-  for (let i = 0; i < STEPS; i += 1)
-    steps.push(
-      await timeStep(page, { x: 300 + i * 10, y: 300 + (i % 7) * 10 }),
-    );
-  await page.mouse.up();
-  // Every step was drawn within its time: the shape is at another place each time.
-  expect(new Set(steps.map(({ left }) => left)).size).toBe(STEPS);
-  expect(Math.max(...steps.map(({ time }) => time))).toBeLessThan(LIMIT_MS);
-});
+for (const name of ["Center-to-center", "Center-to-center improved"])
+  test(`dragging among 200 shapes and 300 edges stays smooth with "${name}" (AC-33; spec 0002, AC-16)`, async ({
+    page,
+    tester,
+  }) => {
+    await tester.start({ "large.drawio": large });
+    await open(page, "large.drawio");
+    await expect(page.locator(".diagram-editor .shape")).toHaveCount(SHAPES);
+    await expect(page.locator(".diagram-editor .route")).toHaveCount(EDGES);
+    await page.getByRole("button", { name: "Choose the algorithm" }).click();
+    await page.getByRole("menu").getByText(name, { exact: true }).click();
+    await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
+    await hold(page, [50, 25], [80, 60]);
+    const steps: Awaited<ReturnType<typeof timeStep>>[] = [];
+    for (let i = 0; i < STEPS; i += 1)
+      steps.push(
+        await timeStep(page, { x: 300 + i * 10, y: 300 + (i % 7) * 10 }),
+      );
+    await page.mouse.up();
+    // Every step was drawn within its time: the shape is at another place each time.
+    expect(new Set(steps.map(({ left }) => left)).size).toBe(STEPS);
+    expect(Math.max(...steps.map(({ time }) => time))).toBeLessThan(LIMIT_MS);
+  });

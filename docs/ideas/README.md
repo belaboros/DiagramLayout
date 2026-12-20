@@ -8,3 +8,4 @@ Scope: `system` or the name of one app; decided by `/spec` (until then `TBD`).
 | #    | Idea | Scope | Status | Spec / decisions |
 |------|------|-------|--------|------------------|
 | 0001 | [EdgeLayouter library and LayoutTester application](0001-edge-layouter.md) | system | done | [spec 0001](../specs/0001-edge-layouter/spec.md), [plan](../specs/0001-edge-layouter/plan.md), ADR-1000 to 1005 |
+| 0002 | [Center-to-center improved edge layouter](0002-center-to-center-improved.md) | system | done | [spec 0002](../specs/0002-center-to-center-improved/spec.md), [plan](../specs/0002-center-to-center-improved/plan.md), ADR-1006 |

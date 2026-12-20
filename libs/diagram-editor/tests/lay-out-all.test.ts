@@ -9,7 +9,15 @@ import { describe, expect, it } from "vitest";
 import { layOutAll, moveShapes, type Diagram } from "../src/index.ts";
 import { label } from "./looks.ts";
 import { movedPair } from "./moved-pairs.ts";
-import { edge, edgeOf, frame, pointsOf, ROUTING, shape } from "./support.ts";
+import {
+  edge,
+  edgeOf,
+  frame,
+  IMPROVED,
+  pointsOf,
+  ROUTING,
+  shape,
+} from "./support.ts";
 
 const ontology: Diagram = {
   shapes: [
@@ -84,6 +92,37 @@ describe("layOutAll with a frame (AC-18)", () => {
   it("changes neither the shapes nor the input", () => {
     expect(after.shapes).toBe(ontology.shapes);
     expect(pointsOf(ontology, "outside")).toHaveLength(3);
+  });
+});
+
+describe("layOutAll with center-to-center improved (spec 0002, AC-12)", () => {
+  it("makes placed ends automatic, except inside a frame", () => {
+    // "c" is in the way between "a" and "below".
+    const blocked: Diagram = {
+      shapes: [...ontology.shapes, shape("below", [10, 400, 40, 40])],
+      edges: [
+        ...ontology.edges,
+        edge(
+          "blocked",
+          "a",
+          "below",
+          [
+            [30, 50],
+            [30, 400],
+          ],
+          { placed: { source: { side: "bottom", at: 0.5 } } },
+        ),
+      ],
+    };
+    const improved = layOutAll(blocked, IMPROVED);
+    expect(edgeOf(improved, "inside")).toBe(edgeOf(blocked, "inside"));
+    for (const id of ["across", "attached", "outside", "blocked"]) {
+      expect(edgeOf(improved, id).placed).toBeUndefined();
+      expect(pointsOf(improved, id)).toHaveLength(2);
+    }
+    expect(pointsOf(improved, "blocked")).not.toEqual(
+      pointsOf(layOutAll(blocked, ROUTING), "blocked"),
+    );
   });
 });
 

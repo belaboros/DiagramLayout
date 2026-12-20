@@ -32,9 +32,9 @@ function sectionOf(page: string, name: string, algorithm = ALGORITHM): string {
 const countPictures = (html: string) => html.split('role="img"').length - 1;
 
 describe("the picture command", () => {
-  it("draws every new diagram once, and writes no expected layout", () => {
+  it("draws every new diagram once per algorithm, and writes no expected layout", () => {
     const page = drawPictures(folder);
-    expect(countPictures(page)).toBe(11);
+    expect(countPictures(page)).toBe(24);
     expect(sectionOf(page, "tree")).toContain("not approved yet");
     expect(() => stored("tree")).toThrow(/ENOENT/);
   });
@@ -80,6 +80,10 @@ describe("the approve command", () => {
     const written = approve(["tree"], folder);
     expect(written).toEqual([
       expectedFile({ name: "tree", algorithm: ALGORITHM }, folder),
+      expectedFile(
+        { name: "tree", algorithm: `${ALGORITHM}-improved` },
+        folder,
+      ),
     ]);
     expect(JSON.parse(stored("tree"))).toHaveProperty("root-a");
     expect(() => stored("dense")).toThrow(/ENOENT/);

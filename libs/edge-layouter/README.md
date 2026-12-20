@@ -42,8 +42,14 @@ console.log(JSON.stringify(routes)); // {"a-b":[[100,20],[200,20]]}
 | `nearestEnd(point, shape)`, `pointOfEnd(end, shape)` | From a point to the nearest place on the outline, and back |
 | `registerAlgorithm(algorithm)` | Adds your own algorithm; returns a function that removes it again |
 
+| Algorithm | What it does |
+|-----------|--------------|
+| `center-to-center` | One straight line between the centres of two shapes, from outline to outline. Parallel edges lie side by side; a loop replaces a line that wouldn't be visible |
+| `center-to-center-improved` | The same, but an edge moves its ends along the outlines if it then crosses fewer shapes, or as many shapes and fewer edges. Edges stay straight, so some crossings can remain |
+
 - **Options:** `algorithm` (an id), `parallelGap` (distance between edges that connect the same two shapes, 12 by default) and `keep` (ids of edges that must stay as they are; these need `points`).
 - **Placed ends:** an edge's `placed: { source: { side: "top", at: 0.25 } }` fixes that end at a quarter of the top side.
+- **Your own algorithm** gets the checked `shapes`, the `edges` it must route, and two lists of edges with their `points` ([ADR-1006](../../docs/architecture/adr/1006-give-algorithms-the-routes-around-them.md)). `fixed` holds edges that this call doesn't change. `connected` holds edges with a placed end and their default route; return another route for them only if placed ends stay where they are. Both are more complete if you pass the present `points` of all edges to `rerouteEdges`.
 - **Invalid input** throws a `LayoutInputError`, whose `elementId` names the element. You never get a partial result.
 
 ## Work on it

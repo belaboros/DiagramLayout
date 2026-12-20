@@ -11,6 +11,7 @@ import {
   edgeOf,
   frame,
   grid,
+  IMPROVED,
   pointsOf,
   ROUTING,
   shape,
@@ -100,6 +101,59 @@ describe("moving a shape (AC-21)", () => {
     expect(move(diagram, ["a"], 0.2, -0.3)).toBe(diagram);
     expect(move(diagram, [], 5, 5)).toBe(diagram);
     expect(move(diagram, ["unknown"], 5, 5)).toBe(diagram);
+  });
+});
+
+describe("moving a shape with center-to-center improved (spec 0002, AC-13)", () => {
+  const right = { side: "right", at: 0.25 } as const;
+  const left = { side: "left", at: 0.5 } as const;
+  const start: DiagramEdge["points"] = [
+    [100, 425],
+    [400, 50],
+  ];
+  // After the move "c" lies between "a" and "b".
+  const diagram: Diagram = {
+    shapes: [
+      shape("a", [0, 400, 100, 100]),
+      shape("b", [400, 0, 100, 100]),
+      shape("c", [230, 20, 40, 40]),
+      shape("d", [230, 700, 40, 40]),
+    ],
+    edges: [
+      edge("one", "a", "b", start, { placed: { source: right } }),
+      edge("both", "a", "b", start, {
+        placed: { source: right, target: left },
+      }),
+      edge("other", "c", "d", [
+        [250, 60],
+        [250, 700],
+      ]),
+    ],
+  };
+  const moveBy = (routing: typeof ROUTING) =>
+    moveShapes(diagram, { ids: ["a"], dx: 0, dy: -400 }, routing);
+  const after = moveBy(IMPROVED);
+  /** The height of a straight edge above the middle of "c". */
+  const heightAt250 = (points: DiagramEdge["points"]) => {
+    const [[x1, y1] = [NaN, NaN], [x2, y2] = [NaN, NaN]] = points;
+    return y1 + ((250 - x1) / (x2 - x1)) * (y2 - y1);
+  };
+
+  it("keeps the placed end and moves the free one past the shape in between", () => {
+    const [from, to] = pointsOf(after, "one");
+    expect(from).toEqual([100, 25]);
+    expect(heightAt250(pointsOf(moveBy(ROUTING), "one"))).toBeGreaterThan(20);
+    expect(heightAt250(pointsOf(after, "one"))).toBeLessThan(20);
+    expect(to).not.toEqual(pointsOf(moveBy(ROUTING), "one")[1]);
+    expect(edgeOf(after, "one").placed).toEqual({ source: right });
+  });
+
+  it("keeps two placed ends, and the edges of other shapes", () => {
+    expect(pointsOf(after, "both")).toEqual([
+      [100, 25],
+      [400, 50],
+    ]);
+    expect(edgeOf(after, "other")).toBe(edgeOf(diagram, "other"));
   });
 });
 

@@ -51,3 +51,18 @@ export function cornerCentre(
   if (rx === 0 || Math.abs(x) <= cx || Math.abs(y) <= cy) return undefined;
   return [Math.sign(x) * cx, Math.sign(y) * cy];
 }
+
+/** The direction away from the shape at a point of the outline that lies on a cut corner. */
+export function cornerNormal(
+  silhouette: Silhouette,
+  point: Point,
+): Point | undefined {
+  const { centre, rx, ry, cut } = silhouette;
+  const seen: Point = [point[0] - centre[0], point[1] - centre[1]];
+  const corner = cornerCentre(seen, silhouette);
+  if (!corner) return undefined;
+  const [dx, dy] = [seen[0] - corner[0], seen[1] - corner[1]];
+  return cut === "arc"
+    ? [dx / (rx * rx), dy / (ry * ry)]
+    : [Math.sign(dx) / rx, Math.sign(dy) / ry];
+}

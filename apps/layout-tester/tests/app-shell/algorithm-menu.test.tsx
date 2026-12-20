@@ -57,6 +57,7 @@ test("the menu lists every algorithm of the library, also one it has never seen 
   press("Choose the algorithm");
   expect(choices()).toEqual([
     ["Center-to-center", "true"],
+    ["Center-to-center improved", "false"],
     ["Over the top", "false"],
   ]);
 });
@@ -75,6 +76,7 @@ test("choosing an algorithm marks it and lays out the edges in one undo step (AC
   press("Choose the algorithm");
   expect(choices()).toEqual([
     ["Center-to-center", "false"],
+    ["Center-to-center improved", "false"],
     ["Over the top", "true"],
   ]);
 });

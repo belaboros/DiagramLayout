@@ -56,7 +56,17 @@ interface Candidate {
  */
 export function nearestEnd(point: Point, shape: LayoutShape): PlacedEnd {
   const silhouette = silhouetteOf(shape);
-  const { centre, halfW, halfH, rx } = silhouette;
+  const { side, along } = nearestPlace(point, silhouette);
+  const half = isHorizontal(side) ? silhouette.halfW : silhouette.halfH;
+  return { side, at: placeAlong(along, half) };
+}
+
+/** How far a point is from the outline, from inside or outside the shape. */
+export const distanceToOutline = (point: Point, silhouette: Silhouette) =>
+  nearestPlace(point, silhouette).distance;
+
+function nearestPlace(point: Point, silhouette: Silhouette): Candidate {
+  const { centre, rx } = silhouette;
   const from: Point = [point[0] - centre[0], point[1] - centre[1]];
   const candidates = SIDES.map((side) => onSide(from, side, silhouette));
   if (rx > 0) {
@@ -64,11 +74,10 @@ export function nearestEnd(point: Point, shape: LayoutShape): PlacedEnd {
       for (const down of ["right", "left"] as const)
         candidates.push(onCorner(from, across, down, silhouette));
   }
-  const { side, along } = candidates.reduce(
+  return candidates.reduce(
     (best, next) => (next.distance < best.distance - SAME ? next : best),
     onSide(from, "top", silhouette),
   );
-  return { side, at: placeAlong(along, isHorizontal(side) ? halfW : halfH) };
 }
 
 function placeAlong(along: number, half: number): number {
