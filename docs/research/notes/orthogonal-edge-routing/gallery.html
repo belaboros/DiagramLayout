@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orthogonal edge routing samples</title>
+<meta name="claude:search" content="A gallery comparing 22 orthogonal edge routing algorithms and options on one ontology diagram with fixed nodes. Pick a sample to see its picture, caption and fitness metrics, or compare two side by side; a table ranks nodes crossed, crossings, bends, length, overlap and time. Also called a connector routing benchmark or edge router comparison.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--mute:light-dark(#4a5d75,#9fb3c8);--sky:#4fb3e8;--band:light-dark(#4fb3e8,#123a5c);--bandink:light-dark(#10223a,#e8f1fa);--acc:#ff7a1a;--line:light-dark(#d6e2ee,#1f3550);--card:light-dark(#f4f8fc,#10223a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);max-width:22ch}
+h2{font-size:26px;margin-bottom:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--band);color:var(--bandink);padding:36px 0 28px}
+header p{max-width:70ch;margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:24px}
+.fig b{display:block;font:600 40px/1 Outfit,Inter,sans-serif}
+.fig.hot b{color:light-dark(#10223a,var(--acc))}
+.fig span{font-size:14px}
+main{padding:28px 0 48px}
+.viewer{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.viewer{grid-template-columns:minmax(0,1fr)}}
+.list{display:flex;flex-direction:column;gap:2px;max-height:78vh;overflow:auto;padding-right:4px}
+@media(max-width:900px){.list{max-height:none;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}.list button{flex:none;width:220px;scroll-snap-align:start}}
+.grp{font-size:13px;color:var(--mute);margin:10px 0 2px}
+@media(max-width:900px){.grp{display:none}}
+.list>*{flex:none}
+.list button{appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer;display:grid;gap:2px;width:100%;height:auto;padding:8px 10px;border-radius:8px;min-height:44px}
+.list small,.list .t{display:block}
+.list button:hover{background:var(--card)}
+.list button:focus-visible{outline:2px solid var(--sky)}
+.list button[aria-current=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
+.list .t{display:block;font-weight:600}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky)}
+.bar i.bad{background:var(--acc)}
+.list small{color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+select{font:16px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;max-width:100%}
+.pics{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.pics.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.pics.two{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+figure a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+figure img{display:block;width:100%;height:auto}
+figcaption{margin-top:10px;max-width:75ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{font-size:13px;padding:3px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.chips span.bad{border-color:var(--acc);color:light-dark(#9a3d00,var(--acc))}
+.tag{font-size:13px;padding:2px 8px;border-radius:10px;background:var(--acc);color:#10223a;margin-left:6px;white-space:nowrap}
+section.table{margin-top:40px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th{cursor:pointer;user-select:none}
+th:focus-visible{outline:2px solid var(--sky)}
+td.best{color:light-dark(#b45309,var(--acc));font-weight:600}
+tr.sel td{background:var(--card)}
+.note{color:var(--mute);font-size:14px;margin-top:10px;max-width:80ch}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Path-searching routers keep edges out of nodes; MSAGL and libavoid have the fewest crossings</h1>
+<p>22 orthogonal edge routers and options, run on the same ontology diagram (acme-b-v2.0, level 4: 42 shapes, 38 edges). The nodes stay put; only the edges move. Four samples are real implementations, the rest are short sketches of the approaches in the research report.</p>
+<div class="figs">
+<div class="fig"><b>0</b><span>nodes crossed by every searching router (08–17, 20)</span></div>
+<div class="fig hot"><b>18</b><span>fewest crossings with nodes avoided: MSAGL; libavoid + crossing penalty too, with one run through the grid box</span></div>
+<div class="fig"><b>47</b><span>fewest bends with nodes avoided: visibility graph, bend cost 400</span></div>
+<div class="fig"><b>20 ms</b><span>libavoid-js for all 38 edges, nudging included</span></div>
+</div>
+</div></header>
+<main><div class="wrap">
+<div class="viewer">
+<nav class="list" id="list" aria-label="Samples"></nav>
+<div>
+<div class="controls">
+<label>Compare with <select id="cmp"><option value="">nothing</option></select></label>
+</div>
+<div class="pics" id="pics"></div>
+</div>
+</div>
+<section class="table">
+<h2>All samples by metric</h2>
+<div class="scroll"><table id="tbl"><thead><tr></tr></thead><tbody></tbody></table></div>
+<p class="note">Nodes crossed: edges through a shape they don't attach to (frames, the grid and headings count; grid bars don't). Overlap: px where two edges share a line. Time: one run in Node on a laptop. Bars in the list show crossings, orange where nodes are crossed. Click a column to sort. The best value in each column is marked among the samples that cross no node.</p>
+</section>
+</div></main>
+<script>
+{
+const D = [{"id":"00-stored","n":"00","title":"As stored in the L4 file","group":"Reference","real":false,"nodes":8,"cross":28,"bends":36,"len":19890,"overlap":4266,"ms":0,"cap":"The routes drawn by hand in the ontology diagram editor (lineShape: orthogonal): a reference for what a person accepted. Several runs are shared by two edges, and 8 edges cross a node or frame."},{"id":"01-center-to-center","n":"01","title":"Center-to-center (today's Layout Edges)","group":"Reference","real":true,"nodes":6,"cross":19,"bends":0,"len":15363,"overlap":0,"ms":2,"cap":"The only algorithm in edge-layouter today. It is the shortest by far, with no bends, but 6 lines pass through other nodes and 31 of 38 edges are diagonal."},{"id":"02-pattern-horizontal","n":"02","title":"Pattern, fixed direction left→right","group":"Patterns (no obstacles)","real":false,"nodes":10,"cross":24,"bends":72,"len":22002,"overlap":9884,"ms":6,"cap":"Like draw.io elbow=horizontal: every edge leaves and enters on a left or right side, as a Z with its middle segment centred. Edges between nodes stacked vertically get long detours, and the other nodes are ignored."},{"id":"03-pattern-vertical","n":"03","title":"Pattern, fixed direction top→bottom","group":"Patterns (no obstacles)","real":false,"nodes":14,"cross":31,"bends":72,"len":23152,"overlap":10647,"ms":5,"cap":"Like draw.io elbow=vertical. This diagram is laid out top-down, but the side-by-side nodes (Productionization steps, Status values) get U-turns."},{"id":"04-pattern-free","n":"04","title":"Pattern, free sides (fewest bends)","group":"Patterns (no obstacles)","real":false,"nodes":19,"cross":15,"bends":43,"len":20146,"overlap":10421,"ms":3,"cap":"Like draw.io orthogonalEdgeStyle or React Flow smoothstep: the side pair with the fewest bends, then the shortest; every end at the centre of a side. It has the fewest crossings of all, because edges go straight through nodes instead of around them."},{"id":"05-pattern-free-spread","n":"05","title":"Pattern, free sides, ports spread and ordered","group":"Patterns (no obstacles)","real":false,"nodes":18,"cross":15,"bends":43,"len":20065,"overlap":1913,"ms":17,"cap":"04 followed by the spreading step: ends on one side are ordered and spaced 12 px apart, and so are segments that share a line. Overlap falls from 10,421 to 1,913 px, but nodes are still crossed."},{"id":"06-pattern-scored","n":"06","title":"Pattern, side pair chosen by score","group":"Patterns (no obstacles)","real":false,"nodes":0,"cross":28,"bends":61,"len":21014,"overlap":493,"ms":42,"cap":"For each edge all 16 side pairs are built as patterns and scored: nodes crossed × 3000 + bends × 50 + length. The cheapest wins, then the ends are spread. No search is needed, and no node is crossed on this diagram. It is a candidate for a first version or for the dragging preview, but on a crowded diagram some edge may have no free pattern."},{"id":"07-grid-manhattan","n":"07","title":"Grid A* (JointJS manhattan style)","group":"Grid search","real":false,"nodes":8,"cross":25,"bends":84,"len":19729,"overlap":9331,"ms":41,"cap":"A* on a 10 px grid around 10 px padded nodes, with a turn penalty of 5. After 2000 loops it gives up and falls back to a pattern (JointJS defaults). 5 edges fell back, and those cause all 8 node crossings. The low turn penalty gives staircase-like routes (84 bends)."},{"id":"08-grid-manhattan-unlimited","n":"08","title":"Grid A*, no loop limit","group":"Grid search","real":false,"nodes":0,"cross":38,"bends":94,"len":19835,"overlap":8278,"ms":33,"cap":"07 without the limit: every edge is searched and none crosses a node. With no nudging, though, edges pile onto the same grid lines (8,278 px of overlap)."},{"id":"09-grid-metro","n":"09","title":"Grid A* octilinear (JointJS metro style)","group":"Grid search","real":false,"nodes":0,"cross":50,"bends":111,"len":17005,"overlap":3034,"ms":109,"cap":"Eight directions, at most 45° per step. It gives the shortest routes after center-to-center, but the diagonals cross each other often (50 crossings)."},{"id":"10-ruler-grid","n":"10","title":"Ruler grid + Dijkstra (jose-mdz style)","group":"Visibility-graph search","real":false,"nodes":0,"cross":33,"bends":72,"len":19763,"overlap":7465,"ms":59,"cap":"Lines along each node's edges plus 10 px margin, and the midlines between them; Dijkstra with a turn penalty prefers the midlines. Edges run in the middle of channels, but one edge at a time and with no nudging, so edges in the same channel share its midline."},{"id":"11-ovg-no-nudging","n":"11","title":"Orthogonal visibility graph + A*, no nudging","group":"Visibility-graph search","real":false,"nodes":0,"cross":30,"bends":72,"len":19763,"overlap":8477,"ms":13,"cap":"The first half of libavoid: lines through all node corners (10 px clearance), A* on length + 40 per bend. Routes hug the nodes at exactly the clearance, so parallel edges lie on top of each other (8,477 px of overlap)."},{"id":"12-ovg-nudged","n":"12","title":"Visibility graph + A* + ordering + nudging","group":"Visibility-graph search","real":false,"nodes":0,"cross":35,"bends":72,"len":19447,"overlap":636,"ms":23,"cap":"11 followed by the second half: segments on a shared line are ordered, spread 12 px apart, and middle segments are centred in their free channel (the Wybrow et al. 2009 recipe). This is the \"patterns first, then visibility graph + nudging\" target of the report's summary. The ordering here is simple: it tries every order of a small group and keeps the one with the fewest crossings."},{"id":"13-ovg-shortest","n":"13","title":"Cost preset: shortest first (lexicographic)","group":"Cost presets (fig. 7)","real":false,"nodes":0,"cross":35,"bends":73,"len":19428,"overlap":636,"ms":19,"cap":"12 with a bend cost close to 0: the shortest path, with bends only breaking ties (Hegemann & Wolff 2023). On this diagram it hardly differs from 12 (one more bend, 19 px shorter), because length already dominates at a bend cost of 40."},{"id":"14-ovg-fewest-bends","n":"14","title":"Cost preset: fewest bends","group":"Cost presets (fig. 7)","real":false,"nodes":0,"cross":21,"bends":47,"len":21222,"overlap":0,"ms":19,"cap":"12 with a bend cost of 400 (like yFiles EDGE_BENDS). Routes take longer detours to save a bend: 47 bends instead of 72 and 21 crossings instead of 35, for about 9 % more length. Of all the sketches, this looks closest to a hand-made diagram."},{"id":"15-ovg-vertical-flow","n":"15","title":"Avoiding obstacles, fixed direction top→bottom","group":"Side choice (fig. 4)","real":false,"nodes":0,"cross":44,"bends":78,"len":23586,"overlap":805,"ms":39,"cap":"12 with ends only on top and bottom sides (a global direction option, figure 4). The side-by-side nodes force long loops, which gives 44 crossings and the greatest length. A fixed direction suits layered diagrams, not this one."},{"id":"16-ovg-ripup","n":"16","title":"Multi-pass: rip up and reroute crossings","group":"Multi-pass","real":false,"nodes":0,"cross":21,"bends":76,"len":19664,"overlap":596,"ms":573,"cap":"12 followed by up to 4 passes: edges with crossings are routed again with a cost of 150 per crossing. A new route is kept only if the whole diagram, nudged, scores better. Crossings fell 35 → 24 → 21, and it took about 25 times as long as 12."},{"id":"17-bundled","n":"17","title":"Bundled trunks (tree style)","group":"Bundling (fig. 5)","real":false,"nodes":0,"cross":24,"bends":73,"len":19815,"overlap":0,"ms":49,"cap":"Edges that share their busier end form a group (11 groups). Group members are routed one after another, and running on a segment another member already uses costs only 25 % of its length. Shared runs are drawn as one line, with a dot where a trunk splits (the \"tree style\" of idea 0001 Q8). See the Status values, the Productionization steps and Engineer. Overlap inside a trunk is intended and is not counted."},{"id":"18-libavoid","n":"18","title":"libavoid-js (real library)","group":"Real libraries","real":true,"nodes":1,"cross":27,"bends":53,"len":21248,"overlap":0,"ms":20,"cap":"libavoid 0.5 as WebAssembly in Node, orthogonal, with 10 px buffer, 12 px nudging distance and segment penalty 50. Each node has a shared pin at the centre of each side, and libavoid picks one. libavoid has no containers, so frames, the grid and its bars are not obstacles, and edges to them end at the side centre facing the other end. That is why one route runs through the grid box. It routes all 38 edges in 20 ms, with full nudging and no overlap."},{"id":"19-libavoid-crossing","n":"19","title":"libavoid-js with crossing penalty 200","group":"Real libraries","real":true,"nodes":1,"cross":18,"bends":58,"len":21603,"overlap":0,"ms":64,"cap":"18 with crossingPenalty = 200 (libavoid marks this experimental). Crossings fall from 27 to 18, and the run takes 64 ms instead of 20."},{"id":"20-msagl","n":"20","title":"MSAGL rectilinear router (real library)","group":"Real libraries","real":true,"nodes":0,"cross":18,"bends":69,"len":21293,"overlap":0,"ms":267,"cap":"@msagl/core 1.1 (TypeScript), with frames and the grid passed as nested clusters, 10 px padding and 12 px edge separation. It is the only router here that understands containers, so it never runs through a frame, and it ties with 19 for the fewest crossings (18). Ends may be anywhere on a border, not only at side centres. It is the slowest single pass here (267 ms)."},{"id":"21-drawing-rounded-jumps","n":"21","title":"Drawing: rounded corners + line jumps","group":"Drawing (figs. 1, 9)","real":false,"nodes":0,"cross":21,"bends":76,"len":19664,"overlap":596,"ms":573,"cap":"The routes of 16, drawn with radius-8 corners and an arc jump on the horizontal edge at each crossing (draw.io rounded=1, jumpStyle=arc). The points are the same; only the drawing differs, which is why the report puts these options in the drawing layer."}];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const $ = (i) => document.getElementById(i);
+const maxCross = Math.max(...D.map((d) => d.cross));
+const byId = new Map(D.map((d) => [d.id, d]));
+let cur = D.find((d) => d.id === location.hash.slice(1))?.id ?? "12-ovg-nudged";
+let other = "";
+
+function list() {
+  let g = "";
+  $("list").innerHTML = D.map((d) => {
+    const head = d.group !== g ? `<div class="grp">${esc((g = d.group))}</div>` : "";
+    return head + `<button id="b-${d.id}" data-id="${d.id}" aria-current="${d.id === cur}"><span class="t">${d.n} · ${esc(d.title)}</span><small>${d.cross} crossings · ${d.nodes} nodes crossed</small><div class="bar"><i class="${d.nodes ? "bad" : ""}" style="width:${(100 * d.cross) / maxCross}%"></i></div></button>`;
+  }).join("");
+}
+function fig(d) {
+  const chips = [["nodes crossed", d.nodes, d.nodes > 0], ["crossings", d.cross], ["bends", d.bends], ["length", d.len], ["overlap px", d.overlap, d.overlap > 0], ["time", d.ms + " ms"]];
+  return `<figure><a href="samples/${d.id}.svg" target="_blank" rel="noopener"><img src="samples/${d.id}.svg" alt="${esc(d.title)}" loading="lazy"></a><figcaption><b>${d.n} · ${esc(d.title)}</b>${d.real ? '<span class="tag">real library</span>' : ""}<div class="chips">${chips.map(([k, v, bad]) => `<span class="${bad ? "bad" : ""}">${k}: ${v}</span>`).join("")}</div><p>${esc(d.cap)}</p></figcaption></figure>`;
+}
+function show() {
+  for (const b of document.querySelectorAll(".list button")) b.setAttribute("aria-current", b.dataset.id === cur);
+  const two = other && other !== cur;
+  $("pics").className = "pics" + (two ? " two" : "");
+  $("pics").innerHTML = fig(byId.get(cur)) + (two ? fig(byId.get(other)) : "");
+  for (const r of document.querySelectorAll("#tbl tbody tr")) r.classList.toggle("sel", r.dataset.id === cur);
+}
+$("cmp").innerHTML += D.map((d) => `<option value="${d.id}">${d.n} · ${esc(d.title)}</option>`).join("");
+$("list").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  cur = b.dataset.id; history.replaceState(null, "", "#" + cur); show();
+});
+$("cmp").addEventListener("change", (e) => { other = e.target.value; show(); });
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (byId.has(h)) { cur = h; show(); } });
+addEventListener("keydown", (e) => {
+  if (e.target.closest("select")) return;
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  if (!e.target.closest(".list")) return;
+  e.preventDefault();
+  const i = D.findIndex((d) => d.id === cur) + (e.key === "ArrowDown" ? 1 : -1);
+  if (i < 0 || i >= D.length) return;
+  cur = D[i].id; history.replaceState(null, "", "#" + cur); show(); $("b-" + cur).focus();
+});
+
+const cols = [["n", "#"], ["title", "Sample"], ["nodes", "Nodes crossed"], ["cross", "Crossings"], ["bends", "Bends"], ["len", "Length"], ["overlap", "Overlap px"], ["ms", "ms"]];
+let sortKey = "n", asc = true;
+const searched = D.filter((d) => d.id !== "21-drawing-rounded-jumps");
+// best among the samples that cross no node (the others win on length and crossings by going through nodes)
+const clean = searched.filter((d) => d.nodes === 0);
+const best = Object.fromEntries(cols.slice(2).map(([k]) => [k, Math.min(...clean.map((d) => d[k]))]));
+function table() {
+  $("tbl").tHead.rows[0].innerHTML = cols.map(([k, l]) => `<th tabindex="0" data-k="${k}" aria-sort="${k === sortKey ? (asc ? "ascending" : "descending") : "none"}">${l}${k === sortKey ? (asc ? " ▲" : " ▼") : ""}</th>`).join("");
+  const rows = [...D].sort((a, b) => (typeof a[sortKey] === "string" ? a[sortKey].localeCompare(b[sortKey]) : a[sortKey] - b[sortKey]) * (asc ? 1 : -1));
+  $("tbl").tBodies[0].innerHTML = rows.map((d) => `<tr data-id="${d.id}">${cols.map(([k]) => `<td class="${k in best && d[k] === best[k] && clean.includes(d) ? "best" : ""}">${k === "title" ? esc(d.title) + (d.real ? ' <span class="tag">real</span>' : "") : esc(d[k])}</td>`).join("")}</tr>`).join("");
+  show();
+}
+$("tbl").tHead.addEventListener("click", (e) => { const th = e.target.closest("th"); if (!th) return; const k = th.dataset.k; asc = k === sortKey ? !asc : true; sortKey = k; table(); });
+$("tbl").tHead.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.target.click(); } });
+$("tbl").tBodies[0].addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (!tr) return; cur = tr.dataset.id; history.replaceState(null, "", "#" + cur); show(); $("pics").scrollIntoView({ behavior: "smooth" }); });
+list(); table();
+}
+</script>
+</body>
+</html>
