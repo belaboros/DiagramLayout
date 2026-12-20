@@ -48,3 +48,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1003](1003-expected-layouts-change-only-through-an-approve-command.md) | Store expected layouts as files that only an approve command may change | accepted | 2026-12-17 |
 | [1004](1004-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted | 2026-12-17 |
 | [1005](1005-run-end-to-end-tests-in-one-separate-workflow.md) | Run end-to-end tests in one separate workflow, for all workspaces | accepted | 2026-12-17 |
+| [1006](1006-give-algorithms-the-routes-around-them.md) | Give layout algorithms the routes of the other edges, and let them route edges with placed ends | accepted | 2026-12-20 |

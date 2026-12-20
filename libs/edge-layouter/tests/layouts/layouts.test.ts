@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { layoutEdges, listAlgorithms } from "../../src/index.ts";
-import { brokenRules } from "../rules.ts";
+import { brokenCentreRules, brokenRules } from "../rules.ts";
 import { changesOf, layOutAll, type LaidOutDiagram } from "./compare.ts";
 import { loadDiagrams } from "./store.ts";
 
@@ -21,6 +21,7 @@ it("cover every kind of diagram of FR-29", () => {
       "nested-containers",
       "ontology-frames",
       "ontology-grid",
+      "ontology-acme-b-l4",
     ]),
   );
   const outlines = diagrams.flatMap(({ input }) =>
@@ -44,23 +45,31 @@ describe.each(laidOut)("$name with $algorithm", (one) => {
 });
 
 describe.each(diagrams)("$name", ({ input, keep }) => {
-  const algorithm = "center-to-center";
+  const kept = new Set(keep);
+  const edges = input.edges.filter(({ id }) => !kept.has(id));
+  const algorithms = listAlgorithms().map(({ id }) => id);
 
-  it("keeps the general rules", () => {
-    const kept = new Set(keep);
-    const edges = input.edges.filter(({ id }) => !kept.has(id));
+  it.each(algorithms)("keeps the general rules with %s", (algorithm) => {
     const routes = layoutEdges(input, { algorithm, keep });
     expect(brokenRules({ ...input, edges }, routes)).toEqual([]);
   });
 
-  it("is laid out the same way twice, and kept edges stay", () => {
-    const before = structuredClone(input);
-    const routes = layoutEdges(input, { algorithm, keep });
-    expect(layoutEdges(input, { algorithm, keep })).toEqual(routes);
-    expect(input).toEqual(before);
-    for (const { id, points } of input.edges)
-      if (keep.includes(id)) expect(routes[id]).toEqual(points);
+  it("keeps the rules of center-to-center", () => {
+    const routes = layoutEdges(input, { algorithm: "center-to-center", keep });
+    expect(brokenCentreRules({ ...input, edges }, routes)).toEqual([]);
   });
+
+  it.each(algorithms)(
+    "is laid out the same way twice, and kept edges stay, with %s",
+    (algorithm) => {
+      const before = structuredClone(input);
+      const routes = layoutEdges(input, { algorithm, keep });
+      expect(layoutEdges(input, { algorithm, keep })).toEqual(routes);
+      expect(input).toEqual(before);
+      for (const { id, points } of input.edges)
+        if (kept.has(id)) expect(routes[id]).toEqual(points);
+    },
+  );
 });
 
 describe("the comparison", () => {

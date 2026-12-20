@@ -10,6 +10,7 @@ import type {
 export type Box = [x: number, y: number, w: number, h: number];
 
 export const ROUTING = { algorithm: "center-to-center" };
+export const IMPROVED = { algorithm: "center-to-center-improved" };
 
 const base = (id: string, [x, y, w, h]: Box, parent?: string) => ({
   id,

@@ -12,6 +12,7 @@ export type {
   PlacedEnd,
   Point,
   RouteContext,
+  RoutedEdge,
   Routes,
   Side,
 } from "./types.ts";

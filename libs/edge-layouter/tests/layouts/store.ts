@@ -20,12 +20,15 @@ interface DiagramFile {
   keep?: string[];
 }
 
-export function loadDiagrams(folder = FOLDER): TestDiagram[] {
-  const files = readdirSync(join(folder, "diagrams"))
+export function loadDiagrams(
+  folder = FOLDER,
+  subfolder = "diagrams",
+): TestDiagram[] {
+  const files = readdirSync(join(folder, subfolder))
     .filter((file) => file.endsWith(".json"))
     .toSorted((a, b) => (a < b ? -1 : 1));
   return files.map((file) => {
-    const text = readFileSync(join(folder, "diagrams", file), "utf8");
+    const text = readFileSync(join(folder, subfolder, file), "utf8");
     const { title, shapes, edges, keep = [] } = JSON.parse(text) as DiagramFile;
     const name = file.replace(/\.json$/, "");
     return { name, title, input: { shapes, edges }, keep };

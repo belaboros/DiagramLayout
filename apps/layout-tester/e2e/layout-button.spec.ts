@@ -86,23 +86,28 @@ test("an edge inside a draw.io container is laid out too (AC-19)", async ({
     ]);
 });
 
-test("choosing an algorithm marks it and lays out in one undo step (AC-20)", async ({
-  page,
-  tester,
-}) => {
-  await openFrameScene(page, tester);
-  const before = await drawn(page);
-  const more = page.getByRole("button", { name: "Choose the algorithm" });
-  const algorithm = page.getByRole("menuitemradio", {
-    name: "Center-to-center",
+const ALGORITHMS = ["Center-to-center", "Center-to-center improved"];
+
+for (const name of ALGORITHMS)
+  test(`choosing "${name}" marks it and lays out in one undo step (AC-20; spec 0002, AC-1)`, async ({
+    page,
+    tester,
+  }) => {
+    await openFrameScene(page, tester);
+    const before = await drawn(page);
+    const more = page.getByRole("button", { name: "Choose the algorithm" });
+    const entries = page.getByRole("menuitemradio");
+    const checked = page.getByRole("menuitemradio", { checked: true });
+    await more.click();
+    await expect(entries).toHaveText(ALGORITHMS);
+    await expect(checked).toHaveText(["Center-to-center"]);
+    await page.getByRole("menu").getByText(name, { exact: true }).click();
+    await expect.poll(() => pointsOf(page, IDS.across)).toHaveLength(2);
+    expect(await pointsOf(page, IDS.inside)).toEqual(INSIDE_ROUTE);
+    await more.click();
+    await expect(checked).toHaveText([name]);
+    await page.keyboard.press("Escape");
+    await undo(page);
+    await expect.poll(() => drawn(page)).toEqual(before);
+    await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
   });
-  await more.click();
-  await algorithm.click();
-  await expect.poll(() => pointsOf(page, IDS.across)).toHaveLength(2);
-  await more.click();
-  await expect(algorithm).toBeChecked();
-  await page.keyboard.press("Escape");
-  await undo(page);
-  await expect.poll(() => drawn(page)).toEqual(before);
-  await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
-});

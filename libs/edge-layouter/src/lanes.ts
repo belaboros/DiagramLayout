@@ -121,6 +121,12 @@ export function directionTo(from: Point, to: Point): Point {
   return length < SAME_CENTRE ? UP : [dx / length, dy / length];
 }
 
+/** How far from the centre a line with this normal still clearly crosses the shape, instead of grazing it. */
+export function usableReach(silhouette: Silhouette, normal: Point): number {
+  const reach = reachOf(silhouette, normal);
+  return reach - Math.min(1, reach / 10);
+}
+
 /** Where each lane passes the centres: evenly spaced, and so close that every lane crosses both shapes. */
 function sidewaysShifts(
   a: Silhouette,
@@ -129,8 +135,7 @@ function sidewaysShifts(
   { count, gap }: Spread,
 ): Point[] {
   const normal: Point = [-dy, dx];
-  const reach = Math.min(reachOf(a, normal), reachOf(b, normal));
-  const usable = reach - Math.min(1, reach / 10);
+  const usable = Math.min(usableReach(a, normal), usableReach(b, normal));
   const step = count > 1 ? Math.min(gap, (2 * usable) / (count - 1)) : 0;
   return Array.from({ length: count }, (_, i): Point => {
     const shift = (i - (count - 1) / 2) * step;

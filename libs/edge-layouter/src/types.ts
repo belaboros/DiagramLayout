@@ -50,10 +50,23 @@ export interface LayoutOptions {
 /** The points of each edge, by edge id, from source to target. */
 export type Routes = Record<string, Point[]>;
 
-/** What an algorithm gets: checked input, and only the edges it has to route. */
+/** An edge whose route is known. */
+export interface RoutedEdge extends LayoutEdge {
+  points: readonly Point[];
+}
+
+/** What an algorithm gets: checked input, the edges it has to route, and the known routes around them (ADR-1006). */
 export interface RouteContext {
   shapes: ReadonlyMap<string, LayoutShape>;
+  /** An algorithm must return a route for each of them. */
   edges: readonly LayoutEdge[];
+  /** Edges that this call doesn't change, as far as their route is known. */
+  fixed: readonly RoutedEdge[];
+  /**
+   * Edges to route that have a placed end, with their default route. An algorithm may return another route that
+   * leaves placed ends where they are; otherwise the default stays.
+   */
+  connected: readonly RoutedEdge[];
   parallelGap: number;
 }
 
