@@ -62,7 +62,7 @@ Commands typed after `!` at the Claude Code prompt run outside the sandbox, with
 | Commit, with all pre-commit hooks | Sandbox | Works | – |
 | Browser checks: the three `npm run` commands above | Outside, through the exceptions | Work. Any other command that starts a browser, such as `npm run e2e -w libs/diagram-editor`, stays in the sandbox and fails | – |
 | `git push` | Outside, through the exception | Works. In the sandbox it can't sign in to GitHub | – |
-| Open and merge a pull request (`gh pr …`) | Outside, through the exception for `gh` | Works, as a call of its own | – |
+| Open and merge a pull request (`gh pr …`) | Outside, through the exception for `gh` | Works, as a call of its own. Put the text of a pull request in a file (`--body-file`): with a long text in the command, `gh pr create` stayed in the sandbox and failed | – |
 | `npm ci`, then `npm test` | Sandbox | Works | – |
 | `tools/bootstrap-github.sh` | You | Fails in the sandbox before it changes anything: `gh`, started by the script, can't read its configuration. Compare the live protection of `main` with `tools/bootstrap-github.sh --print-protection` first | `! tools/bootstrap-github.sh` |
 | `copier update` | You | Fails in the sandbox: copier keeps a copy of the template in `~/Library/Caches/copier`, which is blocked | `! copier update --trust` |
