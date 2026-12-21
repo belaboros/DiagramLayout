@@ -1,6 +1,6 @@
 # 0003 · Reusable diagram editor for applications in other repos
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system
 - **Captured:** 2026-12-20
 - **Spec:** [0003-reusable-diagram-editor](../specs/0003-reusable-diagram-editor/spec.md)
