@@ -3,7 +3,7 @@ import { labelPosition } from "../edits/labels.ts";
 import type { DiagramEdge } from "../model/diagram.ts";
 import { LABEL_BACKGROUND } from "../model/measures.ts";
 import type { Marker, Markers } from "./arrowheads.ts";
-import { CANVAS, edgeAttrs } from "./look.ts";
+import { CANVAS, PAINT, edgeAttrs } from "./look.ts";
 import { TextBlock } from "./text.tsx";
 
 export function MarkerDefs({
@@ -74,7 +74,7 @@ export function EdgeView(props: Readonly<EdgeViewProps>) {
           class="selection-outline"
           d={path}
           fill="none"
-          stroke={CANVAS.selection}
+          style={{ stroke: PAINT.selection }}
           stroke-width={CANVAS.selectionWidth}
           pointer-events="none"
         />

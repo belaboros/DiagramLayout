@@ -17,7 +17,8 @@
     "boundaries": "depcruise apps libs --config .dependency-cruiser.cjs",
     "deadcode": "knip",
     "format": "prettier --write \"**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}\"",
-    "metrics": "node tools/quality/js-ts/metrics.mjs"
+    "metrics": "node tools/quality/js-ts/metrics.mjs",
+    "check:release": "node libs/diagram-editor/tests/package/check.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -50,7 +50,10 @@ export function useGestures(props: DiagramEditorProps) {
   const press = (target: PressTarget, event: PointerEvent) => {
     // Ctrl and a click is the right button of a Mac.
     const isRightClick = isMac() && event.ctrlKey && !event.shiftKey;
-    gestures.press(target, event, space.current || isRightClick);
+    gestures.press(target, event, {
+      pans: space.current,
+      rightClick: isRightClick,
+    });
   };
-  return { feedback, space, press };
+  return { feedback, space, press, interrupt: gestures.interrupt };
 }

@@ -17,6 +17,25 @@ export const CANVAS = {
   edgeBand: 10,
 } as const;
 
+/** A colour the host can set through a CSS custom property; today's colour is the fallback (FR-23). */
+const themed = (name: string, fallback: string) =>
+  `var(--de-${name}, ${fallback})`;
+
+/** The editor's own colours on the canvas, as CSS values: set them in the `style` attribute, not as an SVG attribute. */
+export const PAINT = {
+  minorLine: themed("grid-minor", CANVAS.minorLine),
+  majorLine: themed("grid-major", CANVAS.majorLine),
+  selection: themed("selection", CANVAS.selection),
+  handleFill: themed("handle-fill", CANVAS.handleFill),
+  rubberband: themed("rubberband", CANVAS.rubberband),
+  guide: themed("guide", CANVAS.guide),
+} as const;
+
+/** The custom properties of the canvas, for the documentation and its test. */
+export const CANVAS_PROPERTIES: readonly string[] = Object.values(PAINT).map(
+  (value) => /--de-[\w-]+/.exec(value)?.[0] ?? value,
+);
+
 const strokeAttrs = ({
   stroke,
   strokeWidth,

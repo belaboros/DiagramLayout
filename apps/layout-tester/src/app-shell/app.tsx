@@ -1,13 +1,11 @@
-// The tester around the embedded editor: toolbar, messages and file browser.
+// The tester around the library's editor and its toolbar (spec 0003): messages, file browser and page choice.
 // Adapted from OntologyTools, apps/ontology-diagram-editor/src/ui/shell/App.tsx at 9c1f0ad (Apache 2.0).
-import { DiagramEditor, type Diagram } from "@diagram-layout/diagram-editor";
+import { Editor, type Diagram } from "@diagram-layout/diagram-editor";
 import { useState } from "preact/hooks";
 import type { ApiClient } from "./api-client.ts";
 import { FileBrowser } from "./file-browser.tsx";
 import { Messages } from "./messages.tsx";
 import { PageChoice } from "./page-choice.tsx";
-import { Toolbar } from "./toolbar.tsx";
-import { useGridChoice } from "./use-grid-choice.ts";
 import { usePaste } from "./use-paste.ts";
 import { useTester } from "./use-tester.ts";
 
@@ -18,39 +16,23 @@ export interface AppProps {
 }
 
 export function App({ client, sample }: Readonly<AppProps>) {
-  const tester = useTester(client, sample);
-  const grid = useGridChoice();
   const [isBrowsing, setBrowsing] = useState(!sample);
-  const { session, state, view, algorithm } = tester;
+  const tester = useTester(client, sample, () => {
+    setBrowsing(true);
+  });
   const closeIfShown = (isShown: boolean) => {
     if (isShown) setBrowsing(false);
   };
   usePaste((text) => void tester.paste(text).then(closeIfShown));
+  // The editor's toolbar, the messages and the workspace are the rows of `.app` (styles.css). The workspace lies
+  // exactly over the editor's pane, so it is also the box of the diagram pane.
   return (
     <div class="app">
-      <Toolbar
-        tester={tester}
-        grid={grid}
-        onOpen={() => {
-          setBrowsing(true);
-        }}
-      />
-      <Messages messages={tester.messages} onDismiss={tester.dismiss} />
-      <div class="workspace">
-        <main class="diagram-pane" ref={view.pane}>
-          {state.diagram && (
-            <DiagramEditor
-              diagram={state.diagram}
-              routing={{ algorithm }}
-              showGrid={grid.shown}
-              selection={state.selection}
-              viewport={view.viewport}
-              onSelect={session.select}
-              onEdit={session.edit}
-              onViewport={view.setViewport}
-            />
-          )}
-        </main>
+      <Editor editor={tester.editor} />
+      <div class="messages">
+        <Messages messages={tester.messages} onDismiss={tester.dismiss} />
+      </div>
+      <div class="workspace diagram-pane">
         {isBrowsing && (
           <FileBrowser
             client={client}

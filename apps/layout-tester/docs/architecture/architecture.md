@@ -53,9 +53,9 @@ flowchart TB
 | `server` | Serves the user interface and read-only, sandboxed access to the files under the start folder. | `api-contract` | `src/server/` |
 | `ontology-import` | Converts ontology layout files and their Turtle source into a neutral diagram with messages. | – | `src/ontology-import/` |
 | `drawio-import` | Converts draw.io text into pages and neutral diagrams with messages. | – | `src/drawio-import/` |
-| `app-shell` | Offers the toolbar, file browser, page choice, messages, paste and copy around the embedded editor. | `api-contract`, `ontology-import`, `drawio-import` | `src/app-shell/` |
+| `app-shell` | Offers the file browser, page choice, messages, paste and copy messages around the embedded editor and its toolbar. | `api-contract`, `ontology-import`, `drawio-import` | `src/app-shell/` |
 
-`app-shell` also uses the libraries `diagram-editor` and `edge-layouter`; both importers use the diagram types of `diagram-editor`.
+`app-shell` also uses the library `diagram-editor`: its `<Editor>` draws the toolbar (with the tester's Open… and file name as host items) and the canvas, and its `command` and `error` events become the tester's messages (spec 0003). `edge-layouter` is used by the tests only. Both importers use the diagram types of `diagram-editor`.
 
 ## 4. Coupling and modularity
 
@@ -99,7 +99,7 @@ A draw.io text can hold several pages. `drawio-import` lists them without unpack
 
 **Pasting.** The browser gives `app-shell` the clipboard text, and `drawio-import` converts it like a file. The server takes no part.
 
-**Copying.** `app-shell` gives the selected shapes, or the whole diagram, to `toDrawio` of `diagram-editor` and writes the XML to the clipboard as plain text.
+**Copying.** The editor's Copy for Draw.io puts the selected shapes, or the whole diagram, on the clipboard as draw.io XML; `app-shell` turns the `command` event that tells the outcome into a message.
 
 `src/main.ts` reads the settings and starts `server`, which also serves the built page (`dist/`).
 

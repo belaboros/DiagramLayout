@@ -32,3 +32,6 @@ jobs:
       - run: npm run e2e
       # The package file of edge-layouter, installed outside the repo (spec 0001, AC-8).
       - run: npm run check:package -w libs/edge-layouter
+      # Size of the editor package and both package files used in a blank Preact host (spec 0003, AC-22, AC-1).
+      - run: npm run check:size -w libs/diagram-editor
+      - run: npm run check:release

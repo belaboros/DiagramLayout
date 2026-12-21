@@ -73,6 +73,46 @@ describe("what a press starts", () => {
   });
 });
 
+describe("what a right click starts, when the editor has a context menu", () => {
+  it.each<[string, Partial<Press>, object]>([
+    [
+      "a right click on a shape: pan, or its menu",
+      { button: 2, menu: true, target: onA },
+      { kind: "pan", menu: onA },
+    ],
+    [
+      "a right click on the background: pan, or the canvas menu",
+      { button: 2, menu: true },
+      { kind: "pan", menu: { kind: "background" } },
+    ],
+    [
+      "a right click on a label: the menu of its edge",
+      { button: 0, menu: true, target: { kind: "label", id: "e" } },
+      { kind: "pan", menu: { kind: "edge", id: "e" } },
+    ],
+    [
+      "a right click on an end handle: the menu of its edge",
+      {
+        button: 2,
+        menu: true,
+        target: { kind: "end", id: "e", end: "source" },
+      },
+      { kind: "pan", menu: { kind: "edge", id: "e" } },
+    ],
+    [
+      "a right click on a frame handle: the menu of the frame",
+      {
+        button: 2,
+        menu: true,
+        target: { kind: "resize", id: "f", handle: "se" },
+      },
+      { kind: "pan", menu: { kind: "shape", id: "f" } },
+    ],
+  ])("%s", (_, more, gesture) => {
+    expect(startGesture(press(more))).toEqual(gesture);
+  });
+});
+
 describe("scrolling at the border of the pane", () => {
   const pane = { left: 100, top: 50, width: 800, height: 600 };
   it.each([

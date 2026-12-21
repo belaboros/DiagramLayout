@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { model, vertex } from "../tests/drawio-import/support.ts";
-import { open, test } from "./support.ts";
+import { modOf, open, test } from "./support.ts";
 
 const files = {
   "a.drawio": model(vertex("a")),
@@ -43,10 +43,15 @@ test("Cmd/Ctrl+Shift+G toggles the grid, the tooltip names it (AC-4)", async ({
 }) => {
   await tester.start(files);
   await open(page, "a.drawio");
-  await expect(button(page)).toHaveAttribute("title", /Cmd\/Ctrl\+Shift\+G/);
-  await page.keyboard.press("ControlOrMeta+Shift+G");
+  await expect(button(page)).toHaveAttribute(
+    "title",
+    // The platform's form (spec 0003, FR-17; idea Q23).
+    /Ctrl\+Shift\+G|⌘⇧G/,
+  );
+  const mod = await modOf(page);
+  await page.keyboard.press(`${mod}+Shift+G`);
   await expectGrid(page, false);
-  await page.keyboard.press("ControlOrMeta+Shift+G");
+  await page.keyboard.press(`${mod}+Shift+G`);
   await expectGrid(page, true);
 });
 

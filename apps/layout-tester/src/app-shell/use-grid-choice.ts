@@ -1,10 +1,11 @@
-// Whether the editor draws its grid: remembered in local storage, toggled by Cmd/Ctrl+Shift+G.
-import { useEffect, useState } from "preact/hooks";
+// Whether the editor draws its grid, remembered in local storage. The editor itself toggles it (Grid button and
+// Cmd/Ctrl+Shift+G); the tester only reads the stored choice at the start and stores each change.
+import type { EditorHandle } from "@diagram-layout/diagram-editor";
 
 const KEY = "layout-tester.grid";
 
 /** The stored choice; anything but "hidden", or a storage that throws, means shown. */
-function readShown(): boolean {
+export function readGridShown(): boolean {
   try {
     return localStorage.getItem(KEY) !== "hidden";
   } catch {
@@ -21,50 +22,12 @@ function writeShown(shown: boolean) {
   }
 }
 
-function isTextField(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target.isContentEditable ||
-    target.closest('[contenteditable]:not([contenteditable="false"])') !==
-      null ||
-    ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
-  );
-}
-
-function isGridShortcut(event: KeyboardEvent): boolean {
-  const isCommand = event.metaKey || event.ctrlKey;
-  return (
-    isCommand &&
-    event.shiftKey &&
-    event.key.toLowerCase() === "g" &&
-    !event.repeat &&
-    !isTextField(event.target)
-  );
-}
-
-export interface GridChoice {
-  shown: boolean;
-  toggle: () => void;
-}
-
-export function useGridChoice(): GridChoice {
-  const [shown, setShown] = useState(readShown);
-  const toggle = () => {
-    setShown((was) => {
-      writeShown(!was);
-      return !was;
-    });
-  };
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      if (!isGridShortcut(event)) return;
-      event.preventDefault();
-      toggle();
-    };
-    document.addEventListener("keydown", listener);
-    return () => {
-      document.removeEventListener("keydown", listener);
-    };
-  }, []);
-  return { shown, toggle };
+/** Stores every change of the editor's grid; gives the function that stops it. */
+export function rememberGrid(editor: EditorHandle): () => void {
+  let shown = editor.state().grid;
+  return editor.on("view", ({ grid }) => {
+    if (grid === shown) return;
+    shown = grid;
+    writeShown(grid);
+  });
 }

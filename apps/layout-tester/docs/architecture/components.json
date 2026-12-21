@@ -49,7 +49,7 @@
     },
     {
       "name": "app-shell",
-      "responsibility": "Offers the toolbar, file browser, page choice, messages, paste and copy around the embedded editor.",
+      "responsibility": "Offers the file browser, page choice, messages, paste and copy messages around the embedded editor and its toolbar.",
       "paths": [
         "apps/layout-tester/src/app-shell/**"
       ],

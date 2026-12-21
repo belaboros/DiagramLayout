@@ -18,7 +18,7 @@ export {
   type SessionState,
 } from "./session/session.ts";
 export { DiagramEditor } from "./view/diagram-editor.tsx";
-export type { DiagramEditorProps } from "./view/props.ts";
+export type { ContextMenuTarget, DiagramEditorProps } from "./view/props.ts";
 export {
   contentBounds,
   fitView,
@@ -29,3 +29,22 @@ export {
 } from "./view/viewport.ts";
 export { ZOOM_FACTOR } from "./view/wheel.ts";
 export { toDrawio, type DrawioCopy } from "./drawio/to-drawio.ts";
+export {
+  createEditor,
+  type Editor as EditorHandle,
+  type EditorOptions,
+  type EditorState,
+} from "./controller/create-editor.ts";
+export { Editor, type EditorProps } from "./editor.tsx";
+export { mount, type MountedEditor } from "./mount.ts";
+export type { CopyDetail, EditorEvents } from "./controller/events.ts";
+export type {
+  Chrome,
+  HostContextMenu,
+  HostItem,
+  HostMenu,
+  ItemChoice,
+  ItemContext,
+  ItemKind,
+  Placement,
+} from "./items/types.ts";

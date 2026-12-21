@@ -1,0 +1,158 @@
+# Release both libraries in lockstep (spec 0003, FR-4, AC-3; ADR-1007, ADR-1010). Steps: docs/releasing.md.
+# gate -> verify -> publish: if any job fails, nothing is published.
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Only check: run the gate, build and `npm publish --dry-run` (no publishing)"
+        type: boolean
+        default: true
+      tag:
+        description: "Tag to check, e.g. v0.1.0 (empty: the ref the workflow runs on)"
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Quality gate (pre-commit, e2e, release check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (checksum-verified)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+      - name: Secret scan (full history)
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --exit-code 1 .'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install pre-commit==4.7.0
+      # No npm cache in a release workflow: a poisoned cache must not reach a published package.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Pre-commit hooks (all files)
+        env:
+          SKIP: gitleaks-system   # the full-history scan above covers it
+        run: pre-commit run --all-files --show-diff-on-failure
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run e2e
+      - run: npm run check:package -w libs/edge-layouter
+      - run: npm run check:size -w libs/diagram-editor
+      - run: npm run check:release
+
+  verify:
+    name: Verify tag and versions, build, publish dry run
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+          package-manager-cache: false
+          registry-url: "https://registry.npmjs.org"
+      - run: npm ci --ignore-scripts
+      - name: Versions in lockstep
+        run: node tools/release/check-versions.mjs
+      - name: Tag equals the version of both packages
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          version="$(node -p 'require("./libs/edge-layouter/package.json").version')"
+          if [ "$TAG" != "v${version}" ]; then
+            echo "::error::Tag '${TAG}' does not equal v${version}, the version of both packages."
+            exit 1
+          fi
+          echo "Tag ${TAG} matches both packages."
+      # Neither version on npm: both are published. Only edge-layouter on npm: a re-run after the diagram-editor
+      # publish failed, so only diagram-editor is published (FR-4, idea Q25). Anything else is refused.
+      - name: What is still missing on npm
+        id: plan
+        run: node tools/release/on-npm.mjs
+      # prepack builds each package (diagram-editor builds edge-layouter first).
+      - if: steps.plan.outputs.edge_layouter == 'publish'
+        run: npm publish --dry-run --provenance -w libs/edge-layouter
+      - if: steps.plan.outputs.diagram_editor == 'publish'
+        run: npm publish --dry-run --provenance -w libs/diagram-editor
+
+  publish:
+    name: Publish both packages to npm
+    needs: verify
+    if: github.event_name == 'push' || inputs.dry-run == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write   # npm trusted publishing and provenance (OIDC); only this job has it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.0"
+          package-manager-cache: false
+          registry-url: "https://registry.npmjs.org"
+      - run: npm ci --ignore-scripts
+      - name: Tag is a version tag
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ "$REF_TYPE" != "tag" ] || [ "$TAG" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Publishing runs only on the tag itself (ref ${GITHUB_REF_NAME}, tag ${TAG})."
+            exit 1
+          fi
+      # Asked again here: "Re-run failed jobs" repeats only this job, after a partial publish.
+      - name: What is still missing on npm
+        id: plan
+        run: node tools/release/on-npm.mjs
+      # Trusted publishing (OIDC) needs no token. Only the first release (0.1.0) uses the short-lived
+      # bootstrap token, because npm cannot trust a package that does not exist yet (ADR-1010, idea Q19).
+      # After the bootstrap the secret is deleted, BOOTSTRAP_TOKEN is empty, NODE_AUTH_TOKEN is left alone
+      # and npm uses OIDC alone.
+      - name: Publish edge-layouter
+        if: steps.plan.outputs.edge_layouter == 'publish'
+        env:
+          BOOTSTRAP_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          if [ -n "$BOOTSTRAP_TOKEN" ]; then export NODE_AUTH_TOKEN="$BOOTSTRAP_TOKEN"; fi
+          npm publish --provenance -w libs/edge-layouter
+      - name: Publish diagram-editor
+        if: steps.plan.outputs.diagram_editor == 'publish'
+        env:
+          BOOTSTRAP_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          if [ -n "$BOOTSTRAP_TOKEN" ]; then export NODE_AUTH_TOKEN="$BOOTSTRAP_TOKEN"; fi
+          npm publish --provenance -w libs/diagram-editor

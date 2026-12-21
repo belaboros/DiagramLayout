@@ -18,11 +18,12 @@ type HandleTarget =
   /** A handle of a selected frame or grid. */
   | { kind: "resize"; id: string; handle: FrameHandle };
 
+/** What a context menu is for: a shape, an edge or the empty canvas. */
+export type MenuTarget =
+  { kind: "shape" | "edge"; id: string } | { kind: "background" };
+
 /** What a press in the diagram hits. */
-export type PressTarget =
-  | { kind: "shape" | "edge"; id: string }
-  | { kind: "background" }
-  | HandleTarget;
+export type PressTarget = MenuTarget | HandleTarget;
 
 export interface Press {
   target: PressTarget;
@@ -30,6 +31,8 @@ export interface Press {
   mods: Mods;
   /** A key is held that turns every drag into panning. */
   pans: boolean;
+  /** A right click (or Ctrl and a click on a Mac) while the editor has a context menu. */
+  menu?: boolean;
   selection: Selection;
 }
 
@@ -39,7 +42,9 @@ export interface Choice {
 }
 
 export type Gesture =
-  | { kind: "none" | "pan" }
+  | { kind: "none" }
+  /** `menu` opens if the pointer doesn't move (draw.io's right button). */
+  | { kind: "pan"; menu?: MenuTarget }
   | { kind: "click"; click: Choice }
   /** `click` applies if the pointer doesn't move. */
   | { kind: "rubberband"; toggles: boolean; click?: Choice }
@@ -70,8 +75,17 @@ function onBackground({ mods }: Press): Gesture {
 
 const edgeOf = ({ id }: { id: string }): Selection => ({ kind: "edge", id });
 
+/** A label or an end belongs to its edge, a handle to its frame. */
+function menuTargetOf(target: PressTarget): MenuTarget {
+  if (target.kind === "label" || target.kind === "end")
+    return { kind: "edge", id: target.id };
+  if (target.kind === "resize") return { kind: "shape", id: target.id };
+  return target;
+}
+
 export function startGesture(press: Press): Gesture {
   const { target, button } = press;
+  if (press.menu) return { kind: "pan", menu: menuTargetOf(target) };
   if (press.pans || button === 1 || button === 2) return { kind: "pan" };
   if (button !== 0) return { kind: "none" };
   switch (target.kind) {

@@ -4,15 +4,13 @@ Computes the routes of a diagram's edges from plain shapes and edges, with inter
 
 ## Install
 
-The package isn't on npm. Build the package file in this repo (once `npm ci` has run at its root) and install it in your project:
-
 ```sh
-npm pack -w libs/edge-layouter --pack-destination /tmp
-cd <your project>
-npm install /tmp/diagram-layout-edge-layouter-0.1.0.tgz
+npm install @diagram-layout/edge-layouter
 ```
 
-It is an ES module with type definitions. Inside this repo, list `edge-layouter` in the unit's `mayDependOn` in [components.json](../../docs/architecture/components.json) and `@diagram-layout/edge-layouter` in its `package.json`; no build is needed there.
+It is an ES module with type definitions and no dependencies; it needs no build step of its own. Licence Apache-2.0. It is released together with [@diagram-layout/diagram-editor](https://www.npmjs.com/package/@diagram-layout/diagram-editor), always at the same version. Versions stay below 1.0.0 for now: a change that breaks callers raises the minor version (0.1 → 0.2) and is named in the release notes.
+
+Inside the [DiagramLayout](https://github.com/belaboros/DiagramLayout) repo, list `edge-layouter` in the unit's `mayDependOn` in the root `components.json` and `@diagram-layout/edge-layouter` in its `package.json`; no build is needed there.
 
 ## Use
 
@@ -49,12 +47,12 @@ console.log(JSON.stringify(routes)); // {"a-b":[[100,20],[200,20]]}
 
 - **Options:** `algorithm` (an id), `parallelGap` (distance between edges that connect the same two shapes, 12 by default) and `keep` (ids of edges that must stay as they are; these need `points`).
 - **Placed ends:** an edge's `placed: { source: { side: "top", at: 0.25 } }` fixes that end at a quarter of the top side.
-- **Your own algorithm** gets the checked `shapes`, the `edges` it must route, and two lists of edges with their `points` ([ADR-1006](../../docs/architecture/adr/1006-give-algorithms-the-routes-around-them.md)). `fixed` holds edges that this call doesn't change. `connected` holds edges with a placed end and their default route; return another route for them only if placed ends stay where they are. Both are more complete if you pass the present `points` of all edges to `rerouteEdges`.
+- **Your own algorithm** gets the checked `shapes`, the `edges` it must route, and two lists of edges with their `points` ([ADR-1006](https://github.com/belaboros/DiagramLayout/blob/main/docs/architecture/adr/1006-give-algorithms-the-routes-around-them.md)). `fixed` holds edges that this call doesn't change. `connected` holds edges with a placed end and their default route; return another route for them only if placed ends stay where they are. Both are more complete if you pass the present `points` of all edges to `rerouteEdges`.
 - **Invalid input** throws a `LayoutInputError`, whose `elementId` names the element. You never get a partial result.
 
 ## Work on it
 
-`mayDependOn` is empty: this library uses no other unit of the repo. Every app and library that lists `edge-layouter` in its `mayDependOn` is affected by a change here; a breaking change of the interface needs a root ADR. Decisions: [ADR-1002](../../docs/architecture/adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md) (interface and package), [ADR-1003](../../docs/architecture/adr/1003-expected-layouts-change-only-through-an-approve-command.md) (expected layouts).
+`mayDependOn` is empty: this library uses no other unit of the repo. Every app and library that lists `edge-layouter` in its `mayDependOn` is affected by a change here; a breaking change of the interface needs a root ADR. Decisions: [ADR-1002](https://github.com/belaboros/DiagramLayout/blob/main/docs/architecture/adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md) (interface and package), [ADR-1003](https://github.com/belaboros/DiagramLayout/blob/main/docs/architecture/adr/1003-expected-layouts-change-only-through-an-approve-command.md) (expected layouts).
 
 | Need | Command, from the repo root |
 |------|-----------------------------|

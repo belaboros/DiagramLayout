@@ -63,13 +63,15 @@ test("with two shapes selected only these and their edges are copied (AC-28)", a
   await expect(page.locator(".diagram-editor .route")).toHaveCount(1);
 });
 
-test("an edge alone is not copied, and neither is nothing (AC-28)", async ({
+test("an edge alone is not copied, and with no diagram Copy is off (AC-28)", async ({
   page,
   tester,
 }) => {
   await tester.start({ "a.drawio": diagram });
-  expect(await copy(page)).toBe("nothing");
-  await expect(page.getByRole("alert")).toContainText("there is no diagram");
+  // With no diagram open, the library's Copy for Draw.io is disabled (spec 0003, idea Q21 and Q23).
+  await expect(
+    page.getByRole("button", { name: "Copy for Draw.io" }),
+  ).toBeDisabled();
   await open(page, "a.drawio");
   await page
     .locator('[data-id="p1"] .edge-band')

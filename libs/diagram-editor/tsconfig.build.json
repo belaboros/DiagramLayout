@@ -1,0 +1,15 @@
+{
+  "$comment": "Builds dist/ (ADR-1007). DOM and JSX, no Node types. edge-layouter is used through its built declarations, not its source.",
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "customConditions": [],
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"]
+}

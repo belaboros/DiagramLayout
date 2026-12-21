@@ -100,6 +100,12 @@ repos:
         additional_dependencies: ["jscpd@5.4.3"]
         pass_filenames: false
         files: '\.[cm]?[jt]sx?$|^\.jscpd\.json$'
+      - id: release-versions   # spec 0003, AC-2; ADR-1007
+        name: release versions of edge-layouter and diagram-editor in lockstep
+        entry: node tools/release/check-versions.mjs
+        language: system
+        pass_filenames: false
+        files: '^libs/(edge-layouter|diagram-editor)/package\.json$|^tools/release/'
       - id: js-ts-audit
         name: js-ts dependency audit (npm audit, needs network)
         entry: npm audit --audit-level=high

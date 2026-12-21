@@ -9,7 +9,7 @@
       "ignoreDependencies": ["preact"]
     },
     "{apps,libs}/*": {
-      "entry": ["src/index.ts", "src/main.{ts,tsx}"],
+      "entry": ["src/index.ts", "src/main.{ts,tsx}", "e2e/page/*.{ts,tsx}"],
       "project": ["{src,tests,e2e}/**/*.{ts,tsx}"]
     }
   },

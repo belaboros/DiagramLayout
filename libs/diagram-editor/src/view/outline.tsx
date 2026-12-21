@@ -13,6 +13,7 @@ type Painting = Pick<
   | "stroke"
   | "stroke-dasharray"
   | "stroke-width"
+  | "style"
 >;
 
 type OutlineShapeProps = Painting & {

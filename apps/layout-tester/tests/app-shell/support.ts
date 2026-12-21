@@ -39,3 +39,10 @@ export const clientWith = (answers: Partial<ApiClient> = {}): ApiClient => ({
   file: (path) => Promise.reject(new Error(`No file ${path}`)),
   ...answers,
 });
+
+/** Cmd on macOS, Ctrl elsewhere, as the editor's shortcuts take it. */
+export const MOD: KeyboardEventInit = /Mac|iPhone|iPad/.test(
+  navigator.userAgent,
+)
+  ? { metaKey: true }
+  : { ctrlKey: true };
