@@ -79,7 +79,7 @@ repos:
         entry: node_modules/.bin/vitest run --coverage
         language: system
         pass_filenames: false
-        files: '\.[cm]?[jt]sx?$|package\.json$|^(apps|libs)/[^/]+/tests/'   # fixtures too
+        files: '\.[cm]?[jt]sx?$|package\.json$|^(apps|libs)/[^/]+/tests/|^tools/.*\.sh$'   # fixtures and tested scripts too
       - id: js-ts-boundaries
         name: js-ts boundaries and cycles (dependency-cruiser, from components.json)
         entry: node_modules/.bin/depcruise apps libs --config .dependency-cruiser.cjs

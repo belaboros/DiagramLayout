@@ -134,8 +134,9 @@ if ! grep -q "^$begin" "$doc" || ! grep -q "^$end" "$doc"; then
   echo "system-map: markers '$begin' / '$end' not found in ${doc#"$root"/}" >&2; exit 1
 fi
 
-block="$(mktemp)"; new="$(mktemp)"
-trap 'rm -f "$block" "$new"' EXIT
+# Under TMPDIR: without a path, mktemp ignores it on macOS, and the Claude Code sandbox blocks that (ADR-1011).
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/system-map.XXXXXX")"; trap 'rm -rf "$tmp"' EXIT
+block="$tmp/block" new="$tmp/new"
 render >"$block"
 awk -v b="$begin" -v e="$end" -v f="$block" '
   index($0, b) == 1 { print; while ((getline line < f) > 0) print line; skip = 1; next }

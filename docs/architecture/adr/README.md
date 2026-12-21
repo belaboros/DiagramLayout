@@ -53,3 +53,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1008](1008-release-by-tag-with-trusted-publishing.md) | Release both libraries by pushing a version tag, through GitHub Actions with npm trusted publishing | superseded by [ADR-1010](1010-release-re-run-publishes-only-the-missing-package.md) | 2026-12-21 |
 | [1009](1009-editor-host-api-on-a-framework-neutral-controller.md) | Build the editor's chrome and host API on one framework-neutral controller per editor | accepted | 2026-12-21 |
 | [1010](1010-release-re-run-publishes-only-the-missing-package.md) | Release both libraries by pushing a version tag, with trusted publishing, and let a re-run publish only the missing package | accepted | 2026-12-21 |
+| [1011](1011-run-the-workflow-in-the-sandbox-with-named-exceptions.md) | Run the development workflow in the Claude Code sandbox, with a short list of named exceptions in the user's settings | accepted | 2026-12-21 |

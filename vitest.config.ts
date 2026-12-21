@@ -9,6 +9,7 @@ export default defineConfig({
   test: {
     include: [
       "{apps,libs}/*/{src,tests}/**/*.test.{ts,tsx}",
+      "tools/monorepo/**/*.test.mjs",
       "tools/quality/**/*.test.{ts,mjs}",
       "tools/release/**/*.test.mjs",
     ],

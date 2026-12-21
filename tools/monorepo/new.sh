@@ -45,6 +45,9 @@ case "$kind" in
 esac
 [ ! -e "$root/$target" ] || die "$target already exists"
 
+# Created before anything is copied, so that a bad TMPDIR changes nothing in the repo (path: ADR-1011).
+tmp="$(mktemp "${TMPDIR:-/tmp}/new.XXXXXX")"; trap 'rm -f "$tmp"' EXIT
+
 # Copy the skeleton, replacing placeholders literally (no regex or '&' surprises).
 mkdir -p "$root/$target"
 (cd "$skeletons/$kind" && find . -type f) | while read -r rel; do
@@ -61,7 +64,6 @@ mkdir -p "$root/$target"
 done
 
 # Register it.
-tmp="$(mktemp)"; trap 'rm -f "$tmp"' EXIT
 case "$kind" in
   app) jq --arg n "$name" --arg t "$text" '.components = ((.components // []) + [{
           name: $n, kind: "app", responsibility: $t, paths: ["apps/\($n)/**"],
