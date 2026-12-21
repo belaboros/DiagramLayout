@@ -1,6 +1,6 @@
 # Spec 0005 · Development workflow inside the Claude Code sandbox
 
-- **Status:** approved
+- **Status:** implemented
 - **Scope:** system (repo tooling and documentation)
 - **Idea:** [0005-workflow-inside-the-claude-sandbox](../../ideas/0005-workflow-inside-the-claude-sandbox.md)
 - **Last updated:** 2026-12-21
@@ -41,7 +41,7 @@ Nothing in the repo describes these limits or the settings the workflow needs.
 | FR-3 | **Commit from the sandbox.** Claude can commit a change in `apps/`, `libs/` or `docs/architecture/` in the sandbox with all pre-commit hooks active. | must |
 | FR-4 | **Browser checks.** With the documented settings, Claude can run `npm run e2e`, `npm run check:package -w libs/edge-layouter` and `npm run check:release` on the user's Mac. They run outside the sandbox. The exception is in the user's global settings and needs no extra approval (idea Q3, Q6, Q7). Of npm's commands it names only these three, not `npm` or `npm run` in general. | must |
 | FR-5 | **CI unchanged.** The three browser checks keep running in CI on every pull request, whether or not they ran locally. | must |
-| FR-6 | **Push and pull request.** This change itself is pushed, opened as a pull request and merged after CI passes, by Claude from its sandboxed session (idea Q4). With the documented settings, `git push` runs outside the sandbox (`git push *`, idea Q9). | must |
+| FR-6 | **Push and pull request.** This change itself is pushed, opened as a pull request and merged after CI passes, by Claude from its sandboxed session (idea Q4). With the documented settings, `git push` runs outside the sandbox (`git push *`, idea Q9). In auto mode, the merge also needs the permission rule `Bash(gh pr merge *)` in the user's settings (idea Q14). | must |
 | FR-7 | **Clean install.** `npm ci` is tried in the sandbox, and afterwards the unit tests pass (idea Q4). | must |
 | FR-8 | **GitHub setup script.** `tools/bootstrap-github.sh` is tried from Claude's session (idea Q4). First, the live protection of `main` is compared with what the script would set. If they differ, the user decides before it runs. | must |
 | FR-9 | **Template update.** `copier update` is tried on a throwaway copy of the repo. Its result is not merged (idea Q4). | must |
@@ -58,6 +58,7 @@ Nothing in the repo describes these limits or the settings the workflow needs.
 ## Non-functional requirements
 - **Security:** the browser checks run code that Claude may have just edited, with the user's full access, without a separate approval, and the exception also covers commands with these names in every other project. The user accepted this risk (idea Q3, Q6, Q7); the setup guide states it and says how to remove the exception.
 - **Security of pushing:** `git push *` also covers other remotes and every push option, in every project, and a push runs that repo's push hooks with the user's full access. The user accepted this (idea Q9); the setup guide states it too.
+- **Security of merging:** the permission rule `Bash(gh pr merge *)` lets Claude merge pull requests in every project without asking. The user accepted this (idea Q14, Q16); the setup guide states it and says how to remove the rule.
 - **Portability:** the scripts work on macOS and on the Linux runners of CI.
 
 ## Acceptance criteria

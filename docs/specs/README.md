@@ -12,4 +12,4 @@ This table indexes **every** spec, at both levels.
 | 0002 | [Center-to-center improved edge layouter](0002-center-to-center-improved/spec.md) | system | implemented |
 | 0003 | [Reusable diagram editor for applications in other repos](0003-reusable-diagram-editor/spec.md) | system | implemented |
 | 0004 | [Show / hide grid toggle](0004-show-hide-grid-toggle/spec.md) | system | implemented |
-| 0005 | [Development workflow inside the Claude Code sandbox](0005-workflow-inside-the-claude-sandbox/spec.md) | system | approved, planned |
+| 0005 | [Development workflow inside the Claude Code sandbox](0005-workflow-inside-the-claude-sandbox/spec.md) | system | implemented |
