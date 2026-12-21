@@ -105,3 +105,19 @@ Append one entry per question, oldest first. Never delete entries.
 **Options offered:** Approve · Change something
 **A:** Approve
 **Effect:** Plan 0005 set to `approved`, ADR-1011 to `accepted`, idea to `planned`; the indexes updated.
+
+### 2026-12-21 · implement · Q11
+**Asked by:** Claude
+**Q:** [implement · T3 and T4, user steps] Spec 0005 (development workflow inside the Claude Code sandbox) can't continue without two steps from you. All remaining tasks depend on them: the setup guide (T8) documents their results, and the pull request (T9) needs `git push *` from the settings in step 2. 1) Compare the scripts (T3): type `! bash /private/tmp/claude-501/s/220279171359/scratchpad/compare-0005.sh`; expected last line: `T3: no differences`. 2) Add the settings (T4): merge the block from the plan, section "User settings", into `~/.claude/settings.json`. `npm run e2e` was tried again and the browsers still crashed at launch, so the exceptions are not active in this session. These commands and every `git push` then run with your full access, in every project. Do step 1 first, then restart Claude Code and run `/implement-loop 0005` again. Tell Claude the result of step 1. (Shortened: the settings block was quoted in full.)
+**Options offered:** Do both steps now (Recommended) · Only the comparison now (T4, T8 and T9 stay open) · Settings are already added and Claude Code was restarted (Claude looks into why the exception has no effect) · Pause
+**A:** Do both steps now (Recommended)
+**Effect:** The user does both steps, then restarts Claude Code. No outcome was reported yet, so T3 and T4 stay open; `tasks.md` says what is awaited.
+**Outcome (2026-12-21), step 1:** the user ran the comparison in their own terminal and pasted its output: 14 calls, the same exit codes on `main` and on the branch (`0 1 0 0 0 64 1 0 1 0 1 0 0 0`), "T3: no differences". T3 is done. Nothing was reported about step 2 (settings and restart), so T4 stays open.
+
+### 2026-12-21 · implement · Q12
+**Asked by:** Claude
+**Q:** [implement · T4, user settings] Are the new sandbox settings in your `~/.claude/settings.json`, and did you fully restart Claude Code afterwards? `npm run e2e` was run again at about 19:02, and Chromium still crashed at launch as it does inside the sandbox, so the exception for this command is not active in this session. `gh`, which was already on the exception list, still works. T4, the setup guide (T8) and the pull request (T9, which needs `git push *`) depend on these settings. What to do: merge the block into `~/.claude/settings.json`, adding to existing lists, then quit and restart Claude Code and run `/implement-loop 0005`. These three checks and every `git push` then run with your full access, in every project. (Shortened: the settings block of the plan was quoted in full.)
+**Options offered:** Not yet, I'll add them and restart now (Recommended) · They are in the file, but I haven't restarted · They are in the file and I restarted (Claude looks into why the exception has no effect) · Pause
+**A:** "Create the command to modify my Claude settings."
+**Effect:** Claude gives the user a `jq` command that merges the settings block into the file; the user runs it in their own terminal and then restarts Claude Code. T4 stays open until then.
+**Outcome (2026-12-21):** in the next session the exceptions were active: the three browser checks pass, and `git push --dry-run` signs in. T4 is done.
