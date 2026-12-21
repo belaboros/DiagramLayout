@@ -7,6 +7,7 @@ import { FileBrowser } from "./file-browser.tsx";
 import { Messages } from "./messages.tsx";
 import { PageChoice } from "./page-choice.tsx";
 import { Toolbar } from "./toolbar.tsx";
+import { useGridChoice } from "./use-grid-choice.ts";
 import { usePaste } from "./use-paste.ts";
 import { useTester } from "./use-tester.ts";
 
@@ -18,6 +19,7 @@ export interface AppProps {
 
 export function App({ client, sample }: Readonly<AppProps>) {
   const tester = useTester(client, sample);
+  const grid = useGridChoice();
   const [isBrowsing, setBrowsing] = useState(!sample);
   const { session, state, view, algorithm } = tester;
   const closeIfShown = (isShown: boolean) => {
@@ -28,6 +30,7 @@ export function App({ client, sample }: Readonly<AppProps>) {
     <div class="app">
       <Toolbar
         tester={tester}
+        grid={grid}
         onOpen={() => {
           setBrowsing(true);
         }}
@@ -39,6 +42,7 @@ export function App({ client, sample }: Readonly<AppProps>) {
             <DiagramEditor
               diagram={state.diagram}
               routing={{ algorithm }}
+              showGrid={grid.shown}
               selection={state.selection}
               viewport={view.viewport}
               onSelect={session.select}

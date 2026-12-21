@@ -13,4 +13,9 @@ export interface DiagramEditorProps {
   /** One finished change, which is one undo step: hand it to `session.edit`. */
   onEdit: (change: (diagram: Diagram) => Diagram) => void;
   onViewport: (viewport: Viewport) => void;
+  /**
+   * Whether the grid lines are drawn behind the diagram; drawn when left out. Only the drawing:
+   * shapes snap to the grid either way.
+   */
+  showGrid?: boolean;
 }

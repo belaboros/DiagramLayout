@@ -364,3 +364,66 @@ describe("zoom and pan (AC-27)", () => {
     expect(onEdit).not.toHaveBeenCalled();
   });
 });
+
+describe("grid", () => {
+  const diagram = { shapes: [shape("a", [0, 0, 40, 40])], edges: [] };
+  const viewport = { tx: 0, ty: 0, scale: 1 };
+  const editor = (more: Partial<DiagramEditorProps>) => (
+    <DiagramEditor
+      diagram={diagram}
+      routing={ROUTING}
+      selection={undefined}
+      viewport={viewport}
+      onSelect={ignore}
+      onEdit={ignore}
+      onViewport={ignore}
+      {...more}
+    />
+  );
+
+  it("draws the grid lines when the option is left out", () => {
+    const { one, all } = draw(diagram);
+    expect(all("pattern")).toHaveLength(1);
+    const id = one("pattern").getAttribute("id") ?? "";
+    expect(one(".background").getAttribute("fill")).toBe(`url(#${id})`);
+  });
+
+  it("draws no grid lines when hidden, and draws them again when shown", () => {
+    const { container, rerender } = render(editor({ showGrid: false }));
+    const background = () => container.querySelector(".background");
+    expect(container.querySelectorAll("pattern")).toHaveLength(0);
+    expect(background()?.getAttribute("fill")).toBe("none");
+    expect(background()?.getAttribute("pointer-events")).toBe("all");
+    rerender(editor({ showGrid: true }));
+    const pattern = container.querySelector("pattern");
+    expect(pattern).not.toBeNull();
+    expect(background()?.getAttribute("fill")).toBe(
+      `url(#${pattern?.id ?? ""})`,
+    );
+  });
+
+  it("still takes presses on the background when hidden", () => {
+    const onSelect = vi.fn();
+    const selection = { kind: "shapes", ids: ["a"] } as const;
+    const { container } = render(
+      editor({ showGrid: false, selection, onSelect }),
+    );
+    const background = container.querySelector(".background");
+    if (!background) throw new Error("No background");
+    fireEvent.pointerDown(background, {
+      button: 0,
+      clientX: 200,
+      clientY: 200,
+    });
+    fireEvent.pointerMove(window, { clientX: 260, clientY: 250 });
+    expect(container.querySelector(".rubberband")).not.toBeNull();
+    fireEvent.pointerUp(window, { clientX: 260, clientY: 250 });
+    fireEvent.pointerDown(background, {
+      button: 0,
+      clientX: 300,
+      clientY: 300,
+    });
+    fireEvent.pointerUp(window, { clientX: 300, clientY: 300 });
+    expect(onSelect).toHaveBeenLastCalledWith(undefined);
+  });
+});

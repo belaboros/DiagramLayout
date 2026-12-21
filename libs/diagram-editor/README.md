@@ -36,6 +36,8 @@ function App() {
 }
 ```
 
+`showGrid={false}` hides the grid lines and leaves the canvas in the page's own background colour; left out, they are drawn. It only changes the drawing: shapes snap to the grid either way.
+
 A complete page is in [e2e/page/](e2e/page/). Undo, "Fit" and the like are calls for the application's own buttons:
 
 | Need | Call |

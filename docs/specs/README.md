@@ -10,3 +10,4 @@ This table indexes **every** spec, at both levels.
 |----|------|-------|--------|
 | 0001 | [EdgeLayouter library and LayoutTester application](0001-edge-layouter/spec.md) | system | implemented |
 | 0002 | [Center-to-center improved edge layouter](0002-center-to-center-improved/spec.md) | system | implemented |
+| 0004 | [Show / hide grid toggle](0004-show-hide-grid-toggle/spec.md) | system | implemented |

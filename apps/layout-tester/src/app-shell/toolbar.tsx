@@ -1,14 +1,16 @@
 // Adapted from OntologyTools, apps/ontology-diagram-editor/src/ui/shell/Toolbar.tsx at 9c1f0ad (Apache 2.0).
 import { ZOOM_FACTOR } from "@diagram-layout/diagram-editor";
 import { LayoutButton } from "./layout-button.tsx";
+import type { GridChoice } from "./use-grid-choice.ts";
 import type { Tester } from "./use-tester.ts";
 
 interface ToolbarProps {
   tester: Tester;
+  grid: GridChoice;
   onOpen: () => void;
 }
 
-export function Toolbar({ tester, onOpen }: Readonly<ToolbarProps>) {
+export function Toolbar({ tester, grid, onOpen }: Readonly<ToolbarProps>) {
   const { state, view, algorithm, session } = tester;
   const isEmpty = !state.diagram;
   return (
@@ -62,6 +64,14 @@ export function Toolbar({ tester, onOpen }: Readonly<ToolbarProps>) {
         }}
       >
         +
+      </button>
+      <button
+        type="button"
+        aria-pressed={grid.shown}
+        title="Show or hide the grid (Cmd/Ctrl+Shift+G)"
+        onClick={grid.toggle}
+      >
+        Grid
       </button>
       <button type="button" onClick={() => void tester.copy()}>
         Copy for Draw.io
