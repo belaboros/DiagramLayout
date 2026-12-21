@@ -1,6 +1,6 @@
 # 0005 · Development workflow inside the Claude Code sandbox
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system
 - **Captured:** 2026-12-21
 - **Spec:** [0005-workflow-inside-the-claude-sandbox](../specs/0005-workflow-inside-the-claude-sandbox/spec.md) (approved), [plan](../specs/0005-workflow-inside-the-claude-sandbox/plan.md)
@@ -121,3 +121,33 @@ Append one entry per question, oldest first. Never delete entries.
 **A:** "Create the command to modify my Claude settings."
 **Effect:** Claude gives the user a `jq` command that merges the settings block into the file; the user runs it in their own terminal and then restarts Claude Code. T4 stays open until then.
 **Outcome (2026-12-21):** in the next session the exceptions were active: the three browser checks pass, and `git push --dry-run` signs in. T4 is done.
+
+### 2026-12-21 · implement · Q13
+**Asked by:** Claude
+**Q:** [implement · T9, merge] Pull request #10 for spec 0005 (development workflow inside the Claude Code sandbox) is ready, but Claude's merge was blocked: https://github.com/belaboros/DiagramLayout/pull/10. All CI checks passed on its latest commit, `1e5876c`: pre-commit hooks, secret scan, and the three browser checks. GitHub reports no conflicts. The approved plan says that Claude merges it, but Claude Code's automatic check in auto mode denied the command as "Destructive or Unwanted Actions". The denied command was `gh pr merge 10 --merge --match-head-commit 1e5876c7625aa71337ed31d46655d00d8ca541f8`. It adds the branch to `main` with a merge commit, only if the branch hasn't changed since the checks, and doesn't delete the branch. This is the last task before `/review-spec`. AC-8 of the spec requires the merge to come from Claude's session. How should the pull request be merged?
+**Options offered:** Allow Claude to merge (Recommended) (Claude tries the same command once more; the automatic check may still deny it) · You merge it yourself (AC-8 and the setup guide then change) · Review first, then merge
+**A:** Allow Claude to merge (Recommended)
+**Effect:** Claude runs the same command once more. The spec stays unchanged.
+**Outcome (2026-12-21):** the automatic check denied the same command again, for the same reason. Pull request #10 is still open; the user decides how to go on.
+
+### 2026-12-21 · implement · Q14
+**Asked by:** Claude
+**Q:** [implement · T9, merge denied again] Pull request #10 for spec 0005 (development workflow inside the Claude Code sandbox) is still open: https://github.com/belaboros/DiagramLayout/pull/10. After you approved the merge, Claude ran the same command once more. Claude Code's automatic check in auto mode denied it again, with the same reason: "Destructive or Unwanted Actions". The command was `gh pr merge 10 --merge --match-head-commit 1e5876c7625aa71337ed31d46655d00d8ca541f8`. It adds the branch to `main` with a merge commit and doesn't delete the branch. The pull request is ready: all CI checks passed on its latest commit, `1e5876c`, and there are no conflicts. Claude won't try another way around the check, so either you merge or you add a permission rule. How should it go on?
+**Options offered:** You merge it yourself (Recommended) (AC-8 changes, and the setup guide lists merging as the user's step in auto mode) · Add a permission rule, then Claude merges (`"Bash(gh pr merge *)"` in `permissions.allow` of `~/.claude/settings.json`; untested; in the global settings it lets Claude merge pull requests in all projects without asking; AC-8 stays) · Pause
+**A:** Add a permission rule, then Claude merges
+**Effect:** The user adds the rule by hand and may have to restart Claude Code. Then Claude runs the merge command once. The setup guide gets the rule and its risk in the closing change. T9 stays open until then.
+
+### 2026-12-21 · implement · Q15
+**Asked by:** Claude
+**Q:** [implement · T9, permission rule] Is the rule `"Bash(gh pr merge *)"` now in `permissions.allow` of your `~/.claude/settings.json`, and did you restart Claude Code after adding it? It is needed to merge pull request #10 for spec 0005 (development workflow inside the Claude Code sandbox): https://github.com/belaboros/DiagramLayout/pull/10. Claude Code's automatic check in auto mode denied Claude's merge twice, and you then chose to add this rule so that Claude can merge. Nothing in the repo or in this session's instructions says that the rule is there, and Claude can't read that file in the sandbox, so Claude has not tried the merge again. The pull request is still ready: it is open, all three CI jobs passed on its latest commit `1e5876c`, and GitHub reports it as clean to merge. Once you confirm, Claude runs this command once: `gh pr merge 10 --merge --match-head-commit 1e5876c7625aa71337ed31d46655d00d8ca541f8`. It adds the branch to `main` with a merge commit and doesn't delete the branch. The rule has a risk: in the global settings, it lets Claude merge pull requests in all your projects without asking. It is also untested whether the rule stops the denial.
+**Options offered:** The rule is there and I restarted (Recommended) · Rule there, not restarted (Claude runs the command once in this session; the rule may not be active yet; if the command is denied, restart Claude Code and run `/implement-loop 0005` again) · I'll merge it myself (AC-8 and the setup guide then change) · Not yet, pause
+**A:** "Rule there, not restarted"
+**Effect:** Claude runs the merge command once in this session.
+**Outcome (2026-12-21):** the merge worked at once, without a restart: pull request #10 is merged into `main` as `4542364`. The setup guide has the rule and its risk. T9 is done.
+
+### 2026-12-21 · review · Q16
+**Asked by:** Claude
+**Q:** [review-spec · spec wording] All 12 acceptance criteria of spec 0005 (development workflow inside the Claude Code sandbox) pass. The reviewer found one gap: the permission rule "Bash(gh pr merge *)", which you added so that Claude could merge pull request #10, is described with its risk in docs/setup.md, but not in the spec. The risk is that Claude can merge pull requests in all your projects without asking. The spec is meant to be the source of truth. Should Claude add the rule and its accepted risk to the spec (requirement FR-6 and the security section)?
+**Options offered:** Add it to the spec (Recommended) · Add it, and fix the guide (also say in `docs/setup.md` that the `copier update` fallback was not tried outside the sandbox, and that GitHub does not require the `e2e` check before a merge) · Leave the spec as it is
+**A:** Add it to the spec (Recommended)
+**Effect:** FR-6 and the security section of the spec name the rule and its accepted risk. The setup guide stays as it is.
