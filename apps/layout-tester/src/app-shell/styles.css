@@ -21,6 +21,7 @@ button:disabled { color: #a3b1c2; cursor: default; }
 .toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .toolbar button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
 .toolbar button:hover:enabled { background: var(--hover); }
+.toolbar button[aria-pressed="true"] { background: var(--hover); border-color: var(--muted); }
 .toolbar .file-name { margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .layout-edges { position: relative; display: flex; margin: 0 8px; }

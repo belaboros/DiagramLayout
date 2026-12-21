@@ -18,7 +18,7 @@ const newPrefix = () => {
 };
 
 export function DiagramEditor(props: Readonly<DiagramEditorProps>) {
-  const { selection, viewport, onViewport } = props;
+  const { selection, viewport, onViewport, showGrid = true } = props;
   const [prefix] = useState(newPrefix);
   const svg = useRef<SVGSVGElement>(null);
   const { feedback, space, press } = useGestures(props);
@@ -40,12 +40,15 @@ export function DiagramEditor(props: Readonly<DiagramEditorProps>) {
         event.preventDefault();
       }}
     >
-      <CanvasGrid id={`${prefix}-grid`} viewport={viewport} />
+      {showGrid ? (
+        <CanvasGrid id={`${prefix}-grid`} viewport={viewport} />
+      ) : null}
       <rect
         class="background"
         width="100%"
         height="100%"
-        fill={`url(#${prefix}-grid)`}
+        fill={showGrid ? `url(#${prefix}-grid)` : "none"}
+        pointer-events={showGrid ? undefined : "all"}
         onPointerDown={(event) => {
           press({ kind: "background" }, event);
         }}

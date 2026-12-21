@@ -63,7 +63,10 @@ const diagram: Diagram = {
   ],
 };
 
-function Embedded({ session }: Readonly<{ session: Session }>) {
+function Embedded({
+  session,
+  showGrid,
+}: Readonly<{ session: Session; showGrid?: boolean }>) {
   const [state, setState] = useState(session.state());
   const [viewport, setViewport] = useState<Viewport>({
     tx: 0,
@@ -86,6 +89,7 @@ function Embedded({ session }: Readonly<{ session: Session }>) {
       onSelect={session.select}
       onEdit={session.edit}
       onViewport={setViewport}
+      showGrid={showGrid}
     />
   ) : null;
 }
@@ -97,9 +101,11 @@ const at = ([clientX, clientY]: Point, more: object = {}) => ({
   ...more,
 });
 
-function open() {
+function open(showGrid?: boolean) {
   const session = createSession(diagram);
-  const { container } = render(<Embedded session={session} />);
+  const { container } = render(
+    <Embedded session={session} showGrid={showGrid} />,
+  );
   const find = (selector: string): Element => {
     const element = container.querySelector(selector);
     if (!element) throw new Error(`Nothing drawn for ${selector}`);
@@ -237,35 +243,56 @@ describe("dragging shapes (AC-9, AC-21)", () => {
 });
 
 describe("snapping, keys and scrolling", () => {
-  it("snaps and shows guides, but not with Alt", () => {
-    const { now, press, move, drop, all } = open();
-    press(A, [50, 30]);
-    move([63, 328]);
-    expect(all(".guide").length).toBeGreaterThan(0);
-    move([63, 328], { altKey: true });
-    expect(all(".guide")).toEqual([]);
-    drop([63, 328], { altKey: true });
-    expect(boxOf(now(), "a")).toEqual([13, 298, 100, 60]);
+  // Snapping reads the grid step, never the drawn lines (spec 0004, AC-2).
+  const grids = [
+    ["shown", true],
+    ["hidden", false],
+  ] as const;
+
+  it.each(grids)(
+    "snaps and shows guides, but not with Alt (grid %s)",
+    (_, showGrid) => {
+      const { now, press, move, drop, all } = open(showGrid);
+      press(A, [50, 30]);
+      move([63, 328]);
+      expect(all(".guide").length).toBeGreaterThan(0);
+      move([63, 328], { altKey: true });
+      expect(all(".guide")).toEqual([]);
+      drop([63, 328], { altKey: true });
+      expect(boxOf(now(), "a")).toEqual([13, 298, 100, 60]);
+    },
+  );
+
+  it.each(grids)("snaps to another shape (grid %s)", (_, showGrid) => {
+    const { now, drag } = open(showGrid);
+    drag(A, [50, 30], [63, 328]);
+    expect(boxOf(now(), "a")).toEqual([10, 300, 100, 60]);
   });
 
-  it("doesn't snap a frame to its own members", () => {
-    const { now, drag } = open();
-    drag('[data-id="f"]', [700, 100], [1702, 1101]);
-    expect(boxOf(now(), "f")).toEqual([1600, 1000, 200, 150]);
-    expect(boxOf(now(), "m")).toEqual([1620, 1020, 40, 40]);
-  });
+  it.each(grids)(
+    "doesn't snap a frame to its own members (grid %s)",
+    (_, showGrid) => {
+      const { now, drag } = open(showGrid);
+      drag('[data-id="f"]', [700, 100], [1702, 1101]);
+      expect(boxOf(now(), "f")).toEqual([1600, 1000, 200, 150]);
+      expect(boxOf(now(), "m")).toEqual([1620, 1020, 40, 40]);
+    },
+  );
 
-  it("moves with the arrow keys, each press as one step", () => {
-    const { session, now, click, find } = open();
-    fireEvent.keyDown(find("svg"), { key: "ArrowDown" });
-    expect(now()).toBe(diagram);
-    click(A);
-    fireEvent.keyDown(find("svg"), { key: "ArrowDown", shiftKey: true });
-    fireEvent.keyDown(find("svg"), { key: "ArrowLeft" });
-    expect(boxOf(now(), "a")).toEqual([-1, 10, 100, 60]);
-    session.undo();
-    expect(boxOf(now(), "a")).toEqual([0, 10, 100, 60]);
-  });
+  it.each(grids)(
+    "moves with the arrow keys, each press as one step (grid %s)",
+    (_, showGrid) => {
+      const { session, now, click, find } = open(showGrid);
+      fireEvent.keyDown(find("svg"), { key: "ArrowDown" });
+      expect(now()).toBe(diagram);
+      click(A);
+      fireEvent.keyDown(find("svg"), { key: "ArrowDown", shiftKey: true });
+      fireEvent.keyDown(find("svg"), { key: "ArrowLeft" });
+      expect(boxOf(now(), "a")).toEqual([-1, 10, 100, 60]);
+      session.undo();
+      expect(boxOf(now(), "a")).toEqual([0, 10, 100, 60]);
+    },
+  );
 
   it("scrolls at the border of the pane", () => {
     vi.useFakeTimers();
