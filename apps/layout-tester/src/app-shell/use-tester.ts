@@ -1,69 +1,32 @@
-// The state of the tester and what its buttons do.
+// The tester around the library's editor (spec 0003, FR-25): the editor owns the diagram, the view, the toolbar and
+// its shortcuts; the tester adds Open… and the file name, and shows what happened as messages.
 import {
-  createSession,
-  layOutAll,
+  createEditor,
   type Diagram,
-  type Session,
-  type SessionState,
+  type EditorHandle,
+  type HostItem,
 } from "@diagram-layout/diagram-editor";
-import { listAlgorithms } from "@diagram-layout/edge-layouter";
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import type { ApiClient } from "./api-client.ts";
-import { copyForDrawio } from "./copy.ts";
+import { commandMessages, errorMessage } from "./copy.ts";
 import { problem, reasonOf, type Message } from "./messages.tsx";
 import { readDrawio, readOntology, type Opened } from "./open-file.ts";
+import { readGridShown, rememberGrid } from "./use-grid-choice.ts";
 import { usePageChoice, type Choice } from "./use-page-choice.ts";
-import { useView } from "./use-view.ts";
 
 export interface Tester {
-  session: Session;
-  state: SessionState;
-  view: ReturnType<typeof useView>;
-  /** The id of the chosen algorithm. */
-  algorithm: string;
-  title: string;
+  editor: EditorHandle;
   messages: readonly Message[];
   dismiss: (message: Message) => void;
-  /** Makes this the chosen algorithm and lays out the edges with it, as one undo step. */
-  layOut: (algorithm: string) => void;
   /** Whether the file is open now. If not, a message says why, and the open diagram stays. */
   open: (path: string) => Promise<boolean>;
   /** The same for a text from the clipboard. */
   paste: (text: string) => Promise<boolean>;
-  /** Puts the selected shapes, or the whole diagram, on the clipboard; a message tells the result. */
-  copy: () => Promise<void>;
   /** Set while the user has to choose a page. */
   pageChoice: Choice | undefined;
 }
 
-function useSessionState(session: Session): SessionState {
-  const [state, setState] = useState(session.state);
-  useLayoutEffect(
-    () =>
-      session.subscribe(() => {
-        setState(session.state());
-      }),
-    [session],
-  );
-  return state;
-}
-
-/** Cmd/Ctrl+Z, with Shift to redo. */
-function useUndoKeys({ undo, redo }: Session) {
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      const isCommand = event.metaKey || event.ctrlKey;
-      if (!isCommand || event.key.toLowerCase() !== "z") return;
-      event.preventDefault();
-      if (event.shiftKey) redo();
-      else undo();
-    };
-    document.addEventListener("keydown", listener);
-    return () => {
-      document.removeEventListener("keydown", listener);
-    };
-  }, [undo, redo]);
-}
+type SetMessages = (messages: readonly Message[]) => void;
 
 function useMessages() {
   const [messages, setMessages] = useState<readonly Message[]>([]);
@@ -84,29 +47,52 @@ function useRequests() {
   };
 }
 
-export function useTester(client: ApiClient, sample?: Diagram): Tester {
-  const [session] = useState(() => createSession(sample));
-  const state = useSessionState(session);
-  const view = useView(state.diagram);
-  const [algorithm, setAlgorithm] = useState(
-    () => listAlgorithms()[0]?.id ?? "",
-  );
-  const [title, setTitle] = useState(sample ? "Sample" : "No diagram");
+/** Open… at the start of the toolbar, the file name at its end. */
+const hostItems = (title: string, onOpen: () => void): HostItem[] => [
+  {
+    id: "open",
+    kind: "button",
+    label: "Open…",
+    place: "start",
+    action: onOpen,
+  },
+  { id: "file-name", kind: "status", label: title, className: "file-name" },
+];
+
+/** The editor, with the stored grid choice, telling its outcomes as messages. */
+function useEditor(
+  sample: Diagram | undefined,
+  onOpen: () => void,
+  setMessages: SetMessages,
+): EditorHandle {
+  const [editor] = useState(() => {
+    const created = createEditor({
+      diagram: sample,
+      grid: readGridShown(),
+      items: hostItems(sample ? "Sample" : "No diagram", onOpen),
+    });
+    rememberGrid(created);
+    created.on("command", (event) => {
+      const messages = commandMessages(event);
+      if (messages) setMessages(messages);
+    });
+    created.on("error", (event) => {
+      setMessages([errorMessage(event)]);
+    });
+    return created;
+  });
+  return editor;
+}
+
+export function useTester(
+  client: ApiClient,
+  sample: Diagram | undefined,
+  onOpen: () => void,
+): Tester {
   const { messages, setMessages, dismiss } = useMessages();
+  const editor = useEditor(sample, onOpen, setMessages);
   const pages = usePageChoice();
   const startRequest = useRequests();
-  useUndoKeys(session);
-  useLayoutEffect(view.fit, []);
-
-  const layOut = (chosen: string) => {
-    setAlgorithm(chosen);
-    try {
-      session.edit((diagram) => layOutAll(diagram, { algorithm: chosen }));
-      setMessages([]);
-    } catch (error) {
-      setMessages([problem(`The layout failed: ${reasonOf(error)}`)]);
-    }
-  };
 
   /** Shows what `read` gives; if it fails, a message says why after `failure`, and the open diagram stays. */
   const show = async (
@@ -119,9 +105,10 @@ export function useTester(client: ApiClient, sample?: Diagram): Tester {
     try {
       const opened = await read();
       if (!opened || !isLast()) return false;
-      session.open(opened.diagram);
-      view.show(opened.diagram);
-      setTitle(opened.page === undefined ? name : `${name} · ${opened.page}`);
+      editor.open(opened.diagram);
+      const title =
+        opened.page === undefined ? name : `${name} · ${opened.page}`;
+      editor.setOptions({ items: hostItems(title, onOpen) });
       setMessages(opened.messages);
       return true;
     } catch (error) {
@@ -148,19 +135,11 @@ export function useTester(client: ApiClient, sample?: Diagram): Tester {
   };
 
   return {
-    session,
-    state,
-    view,
-    algorithm,
-    title,
+    editor,
     messages,
     dismiss,
-    layOut,
     open,
     paste,
-    copy: async () => {
-      setMessages([await copyForDrawio(session.state())]);
-    },
     pageChoice: pages.choice,
   };
 }

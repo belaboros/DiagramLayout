@@ -9,5 +9,5 @@ Scope: `system` or the name of one app; decided by `/spec` (until then `TBD`).
 |------|------|-------|--------|------------------|
 | 0001 | [EdgeLayouter library and LayoutTester application](0001-edge-layouter.md) | system | done | [spec 0001](../specs/0001-edge-layouter/spec.md), [plan](../specs/0001-edge-layouter/plan.md), ADR-1000 to 1005 |
 | 0002 | [Center-to-center improved edge layouter](0002-center-to-center-improved.md) | system | done | [spec 0002](../specs/0002-center-to-center-improved/spec.md), [plan](../specs/0002-center-to-center-improved/plan.md), ADR-1006 |
-| 0003 | [Reusable diagram editor for applications in other repos](0003-reusable-diagram-editor.md) | TBD | captured | – |
+| 0003 | [Reusable diagram editor for applications in other repos](0003-reusable-diagram-editor.md) | system | in-progress | [spec 0003](../specs/0003-reusable-diagram-editor/spec.md) |
 | 0004 | [Show / hide grid toggle](0004-show-hide-grid-toggle.md) | system | done | [spec 0004](../specs/0004-show-hide-grid-toggle/spec.md), [plan](../specs/0004-show-hide-grid-toggle/plan.md) |

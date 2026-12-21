@@ -8,6 +8,7 @@ import {
   type DiagramShape,
   type TextLine,
 } from "../src/index.ts";
+import { STYLES, THEME_PROPERTIES } from "../src/chrome/styles.ts";
 import { label, LOOKS } from "./looks.ts";
 import { edge, frame, grid, ROUTING, shape } from "./support.ts";
 
@@ -425,5 +426,70 @@ describe("grid", () => {
     });
     fireEvent.pointerUp(window, { clientX: 300, clientY: 300 });
     expect(onSelect).toHaveBeenLastCalledWith(undefined);
+  });
+});
+
+describe("theme", () => {
+  const strokeOf = (element: Element) =>
+    (element as SVGElement).style.getPropertyValue("stroke");
+
+  it("draws the grid lines in the colours of --de-grid-minor and --de-grid-major, with today's as fallbacks", () => {
+    const { all } = draw({ shapes: [], edges: [] });
+    expect(all("pattern path").map(strokeOf)).toEqual([
+      "var(--de-grid-minor, #ececec)",
+      "var(--de-grid-major, #dcdcdc)",
+    ]);
+  });
+
+  it("draws the selection of shapes and edges, and the handles, in the colour of --de-selection", () => {
+    const selected = "var(--de-selection, #2563eb)";
+    const shapes = draw(
+      { shapes: [shape("a", [0, 0, 40, 40])], edges: [] },
+      { selection: { kind: "shapes", ids: ["a"] } },
+    );
+    expect(strokeOf(shapes.one(".selection-outline"))).toBe(selected);
+    cleanup();
+    const edges = draw(
+      {
+        shapes: [shape("a", [0, 0, 40, 40]), shape("b", [100, 0, 40, 40])],
+        edges: [
+          edge("e", "a", "b", [
+            [40, 20],
+            [100, 20],
+          ]),
+        ],
+      },
+      { selection: { kind: "edge", id: "e" } },
+    );
+    expect(strokeOf(edges.one(".selection-outline"))).toBe(selected);
+    expect(strokeOf(edges.one(".end-handle"))).toBe(selected);
+    expect(
+      (edges.one(".end-handle") as SVGElement).style.getPropertyValue("fill"),
+    ).toBe("var(--de-handle-fill, #ffffff)");
+  });
+
+  it("scopes every rule of the stylesheet to the editor's root, so nothing leaks to the host page", () => {
+    // One rule per line.
+    const selectors = STYLES.split("\n").flatMap(
+      (rule) => rule.split("{")[0]?.split(",") ?? [],
+    );
+    expect(selectors.length).toBeGreaterThan(10);
+    for (const selector of selectors)
+      expect(selector.trim()).toMatch(/^\.de-editor(?![\w-])/);
+    expect(STYLES).not.toMatch(/--de-[\w-]+\s*:/);
+  });
+
+  it("names each --de-* property it reads in THEME_PROPERTIES", () => {
+    const read = new Set(
+      [...STYLES.matchAll(/var\((--de-[\w-]+)/g)].map(([, name]) => name),
+    );
+    for (const name of read) expect(THEME_PROPERTIES).toContain(name);
+    for (const name of [
+      "--de-toolbar-bg",
+      "--de-grid-minor",
+      "--de-grid-major",
+      "--de-selection",
+    ])
+      expect(THEME_PROPERTIES).toContain(name);
   });
 });

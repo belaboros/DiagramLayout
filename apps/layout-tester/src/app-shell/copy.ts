@@ -1,6 +1,7 @@
-// "Copy for Draw.io" (FR-27): the selected shapes with the edges between them, or the whole diagram.
+// The messages of "Copy for Draw.io" (FR-27) and Layout Edges: the editor tells what its built-ins did as `command`
+// and `error` events (spec 0003); the tester shows them as before.
 // Adapted from OntologyTools, apps/ontology-diagram-editor/src/ui/shell/copy.ts at 9c1f0ad (Apache 2.0).
-import { toDrawio, type SessionState } from "@diagram-layout/diagram-editor";
+import type { CopyDetail, EditorEvents } from "@diagram-layout/diagram-editor";
 import { problem, reasonOf, type Message } from "./messages.tsx";
 
 const EDGE_ALONE =
@@ -9,23 +10,36 @@ const EDGE_ALONE =
 const count = (number: number, word: string) =>
   `${String(number)} ${word}${number === 1 ? "" : "s"}`;
 
-/** Copies, and tells how many shapes and edges, or why not. */
-export async function copyForDrawio({
-  diagram,
-  selection,
-}: SessionState): Promise<Message> {
-  if (!diagram) return problem("Nothing was copied: there is no diagram");
-  if (diagram.shapes.length === 0)
-    return problem("Nothing was copied: the diagram is empty");
-  if (selection?.kind === "edge") return problem(EDGE_ALONE);
-  try {
-    const ids = selection?.kind === "shapes" ? selection.ids : undefined;
-    const { xml, shapes, edges } = toDrawio(diagram, ids);
-    // Before anything is awaited: Safari only allows it as a part of the click.
-    await navigator.clipboard.writeText(xml);
-    const text = `Copied ${count(shapes, "shape")} and ${count(edges, "edge")} for Draw.io`;
-    return { kind: "info", text };
-  } catch (error) {
-    return problem(`The diagram can't be copied: ${reasonOf(error)}`);
-  }
+/** How many shapes and edges were copied, or why not. */
+function copyMessage(detail: CopyDetail): Message {
+  if ("refused" in detail)
+    return problem(
+      detail.refused === "empty"
+        ? "Nothing was copied: the diagram is empty"
+        : EDGE_ALONE,
+    );
+  const { shapes, edges } = detail;
+  const text = `Copied ${count(shapes, "shape")} and ${count(edges, "edge")} for Draw.io`;
+  return { kind: "info", text };
+}
+
+/** The messages after an item ran; undefined: the messages stay as they are. */
+export function commandMessages({
+  id,
+  detail,
+}: EditorEvents["command"]): readonly Message[] | undefined {
+  if (id === "layout") return [];
+  if (id === "copy" && detail) return [copyMessage(detail)];
+  return undefined;
+}
+
+const FAILURES: Readonly<Record<string, string>> = {
+  layout: "The layout failed",
+  copy: "The diagram can't be copied",
+};
+
+/** The message when an item threw. */
+export function errorMessage({ id, error }: EditorEvents["error"]): Message {
+  const failure = FAILURES[id] ?? `${id} failed`;
+  return problem(`${failure}: ${reasonOf(error)}`);
 }

@@ -1,9 +1,14 @@
 {
   "name": "@diagram-layout/edge-layouter",
   "version": "0.1.0",
-  "private": true,
   "description": "Computes the routes of a diagram's edges from plain shapes and edges, with interchangeable algorithms.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/belaboros/DiagramLayout.git",
+    "directory": "libs/edge-layouter"
+  },
+  "homepage": "https://github.com/belaboros/DiagramLayout/tree/main/libs/edge-layouter#readme",
   "type": "module",
   "exports": {
     ".": {
@@ -15,6 +20,10 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "npm run build",
@@ -23,6 +32,7 @@
     "check:package": "node tests/package/check.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0"
+    "@playwright/test": "1.66.0",
+    "vite": "8.4.2"
   }
 }

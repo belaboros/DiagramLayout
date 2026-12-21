@@ -13,23 +13,15 @@ html, body, #app { height: 100%; margin: 0; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { color: #a3b1c2; cursor: default; }
 
-.app { display: flex; flex-direction: column; height: 100%; }
-.workspace { position: relative; flex: 1; min-height: 0; }
-.diagram-pane { height: 100%; overflow: hidden; }
-.diagram-pane svg { display: block; }
-
-.toolbar { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
-.toolbar button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); }
-.toolbar button:hover:enabled { background: var(--hover); }
-.toolbar button[aria-pressed="true"] { background: var(--hover); border-color: var(--muted); }
-.toolbar .file-name { margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.layout-edges { position: relative; display: flex; margin: 0 8px; }
-.layout-edges > button:first-child { border-radius: 4px 0 0 4px; }
-.layout-edges > button:nth-child(2) { border-left: 0; border-radius: 0 4px 4px 0; padding: 4px 7px; }
-.algorithms { position: absolute; top: calc(100% + 4px); left: 0; z-index: 10; min-width: 100%; padding: 4px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); box-shadow: 0 10px 30px rgb(15 23 42 / 15%); }
-.toolbar .algorithms button { display: block; width: 100%; padding: 4px 14px 4px 28px; border: 0; border-radius: 0; text-align: left; white-space: nowrap; }
-.algorithms button[aria-checked="true"]::before { content: "✓"; float: left; margin-left: -18px; }
+/* The editor's toolbar, the messages and the workspace share one grid: the file browser and the page choice lie
+   over the editor's pane, never over its toolbar. */
+.app { display: grid; grid-template-rows: auto auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); height: 100%; }
+.app > .de-editor { display: contents; }
+.app .de-toolbar { grid-row: 1; }
+.app .messages { grid-row: 2; }
+.app .de-pane { grid-row: 3; grid-column: 1; }
+.workspace { position: relative; grid-row: 3; grid-column: 1; pointer-events: none; }
+.workspace > * { pointer-events: auto; }
 
 .message { display: flex; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--line); background: #f0fdf4; color: #166534; }
 .message.problem { background: #fef2f2; color: #991b1b; }

@@ -1,7 +1,12 @@
+import type { Point } from "@diagram-layout/edge-layouter";
 import type { Routing } from "../edits/routes.ts";
 import type { Diagram } from "../model/diagram.ts";
 import type { Selection } from "../session/session.ts";
+import type { MenuTarget } from "./press.ts";
 import type { Viewport } from "./viewport.ts";
+
+/** What was right-clicked: a shape, an edge (also its label or an end) or the empty canvas. */
+export type ContextMenuTarget = MenuTarget;
 
 export interface DiagramEditorProps {
   diagram: Diagram;
@@ -18,4 +23,9 @@ export interface DiagramEditorProps {
    * shapes snap to the grid either way.
    */
   showGrid?: boolean;
+  /**
+   * A right click (Ctrl and a click on a Mac) that didn't move, at a point of the pane in pixels; the shape or edge
+   * is selected first unless it already is. Left out, the right button only pans.
+   */
+  onContextMenu?: (target: ContextMenuTarget, at: Point) => void;
 }

@@ -49,3 +49,7 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1004](1004-introduce-js-ts-and-its-quality-gate.md) | Introduce TypeScript/JavaScript and its quality gate | accepted | 2026-12-17 |
 | [1005](1005-run-end-to-end-tests-in-one-separate-workflow.md) | Run end-to-end tests in one separate workflow, for all workspaces | accepted | 2026-12-17 |
 | [1006](1006-give-algorithms-the-routes-around-them.md) | Give layout algorithms the routes of the other edges, and let them route edges with placed ends | accepted | 2026-12-20 |
+| [1007](1007-publish-the-libraries-to-npm-in-lockstep.md) | Publish `edge-layouter` and `diagram-editor` to public npm, built, in lockstep from 0.x, with Preact as a peer | accepted | 2026-12-21 |
+| [1008](1008-release-by-tag-with-trusted-publishing.md) | Release both libraries by pushing a version tag, through GitHub Actions with npm trusted publishing | superseded by [ADR-1010](1010-release-re-run-publishes-only-the-missing-package.md) | 2026-12-21 |
+| [1009](1009-editor-host-api-on-a-framework-neutral-controller.md) | Build the editor's chrome and host API on one framework-neutral controller per editor | accepted | 2026-12-21 |
+| [1010](1010-release-re-run-publishes-only-the-missing-package.md) | Release both libraries by pushing a version tag, with trusted publishing, and let a re-run publish only the missing package | accepted | 2026-12-21 |

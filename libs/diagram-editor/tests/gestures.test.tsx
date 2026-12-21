@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render } from "@testing-library/preact";
+import { act, cleanup, fireEvent, render } from "@testing-library/preact";
 import { useEffect, useState } from "preact/hooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createSession,
   DiagramEditor,
   type Diagram,
+  type DiagramEditorProps,
   type Session,
   type Viewport,
 } from "../src/index.ts";
@@ -23,6 +24,7 @@ import {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 const diagram: Diagram = {
@@ -63,10 +65,17 @@ const diagram: Diagram = {
   ],
 };
 
+type OnMenu = NonNullable<DiagramEditorProps["onContextMenu"]>;
+
 function Embedded({
   session,
   showGrid,
-}: Readonly<{ session: Session; showGrid?: boolean }>) {
+  onContextMenu,
+}: Readonly<{
+  session: Session;
+  showGrid?: boolean;
+  onContextMenu?: OnMenu;
+}>) {
   const [state, setState] = useState(session.state());
   const [viewport, setViewport] = useState<Viewport>({
     tx: 0,
@@ -90,6 +99,7 @@ function Embedded({
       onEdit={session.edit}
       onViewport={setViewport}
       showGrid={showGrid}
+      onContextMenu={onContextMenu}
     />
   ) : null;
 }
@@ -101,10 +111,14 @@ const at = ([clientX, clientY]: Point, more: object = {}) => ({
   ...more,
 });
 
-function open(showGrid?: boolean) {
+function open(showGrid?: boolean, onContextMenu?: OnMenu) {
   const session = createSession(diagram);
   const { container } = render(
-    <Embedded session={session} showGrid={showGrid} />,
+    <Embedded
+      session={session}
+      showGrid={showGrid}
+      onContextMenu={onContextMenu}
+    />,
   );
   const find = (selector: string): Element => {
     const element = container.querySelector(selector);
@@ -179,10 +193,11 @@ describe("selecting", () => {
     expect(selection).toEqual({ kind: "shapes", ids: ["b", "c"] });
   });
 
-  it("selects all shapes and nothing with the keyboard", () => {
-    const { session, find } = open();
+  it("selects nothing with Escape, and leaves Cmd/Ctrl+A to the host (a shortcut)", () => {
+    const { session, click, find } = open();
     fireEvent.keyDown(find("svg"), { key: "a", ctrlKey: true });
-    expect(session.state().selection).toMatchObject({ kind: "shapes" });
+    expect(session.state().selection).toBeUndefined();
+    click(A);
     fireEvent.keyDown(find("svg"), { key: "Escape" });
     expect(session.state().selection).toBeUndefined();
   });
@@ -403,5 +418,85 @@ describe("panning", () => {
     fireEvent.keyUp(window, { key: " " });
     drag(A, [50, 30], [50, 130]);
     expect(session.state().canUndo).toBe(true);
+  });
+});
+
+describe("the context menu (AC-15)", () => {
+  const RIGHT = { button: 2 };
+  const withMenu = () => {
+    const onMenu = vi.fn<OnMenu>();
+    return { onMenu, ...open(undefined, onMenu) };
+  };
+
+  it("opens on a right click without moving, after selecting the shape", () => {
+    const { session, onMenu, press, drop } = withMenu();
+    void act(() => {
+      session.select({ kind: "shapes", ids: ["b"] });
+    });
+    press(A, [50, 30], RIGHT);
+    expect(onMenu).not.toHaveBeenCalled();
+    drop([51, 30], RIGHT);
+    expect(onMenu).toHaveBeenCalledWith({ kind: "shape", id: "a" }, [51, 30]);
+    expect(session.state().selection).toEqual({ kind: "shapes", ids: ["a"] });
+  });
+
+  it("keeps a selection the shape belongs to", () => {
+    const { session, onMenu, click } = withMenu();
+    void act(() => {
+      session.select({ kind: "shapes", ids: ["a", "b"] });
+    });
+    click(A, RIGHT);
+    expect(onMenu).toHaveBeenCalledTimes(1);
+    expect(session.state().selection).toEqual({
+      kind: "shapes",
+      ids: ["a", "b"],
+    });
+  });
+
+  it("selects a right-clicked edge, and keeps the selection on the canvas", () => {
+    const { session, onMenu, click } = withMenu();
+    click('[data-id="other"] .edge-band', RIGHT);
+    expect(onMenu).toHaveBeenLastCalledWith(
+      { kind: "edge", id: "other" },
+      [0, 0],
+    );
+    expect(session.state().selection).toEqual({ kind: "edge", id: "other" });
+    click(".background", RIGHT);
+    expect(onMenu).toHaveBeenLastCalledWith({ kind: "background" }, [0, 0]);
+    expect(session.state().selection).toEqual({ kind: "edge", id: "other" });
+  });
+
+  it("opens on Ctrl and a click on a Mac", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Macintosh");
+    const { onMenu, click } = withMenu();
+    click(A, { ctrlKey: true });
+    expect(onMenu).toHaveBeenCalledWith({ kind: "shape", id: "a" }, [0, 0]);
+  });
+
+  it("does not open after a right drag, which pans", () => {
+    const { session, onMenu, find, drag } = withMenu();
+    drag(A, [50, 30], [80, 20], RIGHT);
+    expect(onMenu).not.toHaveBeenCalled();
+    expect(find(".viewport").getAttribute("transform")).toBe(
+      "translate(30 -10) scale(1)",
+    );
+    expect(session.state().selection).toBeUndefined();
+  });
+
+  it("cancels a drag first, as Escape does", () => {
+    const { session, onMenu, now, press, move, drop, find } = withMenu();
+    press(A, [50, 30]);
+    move([50, 130]);
+    fireEvent.contextMenu(find("svg"));
+    drop([50, 130]);
+    expect(now()).toBe(diagram);
+    expect(session.state().canUndo).toBe(false);
+    press(A, [50, 30]);
+    move([50, 130]);
+    press(A, [50, 130], RIGHT);
+    fireEvent.contextMenu(find("svg"));
+    drop([50, 130], RIGHT);
+    expect(session.state().canUndo).toBe(false);
+    expect(onMenu).toHaveBeenCalledTimes(1);
   });
 });

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Two editors</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+        display: flex;
+        gap: 20px;
+      }
+      [data-editor] {
+        width: 600px;
+        height: 450px;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-editor="one"></div>
+    <div data-editor="two"></div>
+    <script type="module" src="./mount.ts"></script>
+  </body>
+</html>

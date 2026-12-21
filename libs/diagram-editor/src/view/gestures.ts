@@ -11,9 +11,20 @@ import {
   shapesInside,
   type Drag,
 } from "./drag.ts";
-import { startGesture, type Choice, type PressTarget } from "./press.ts";
+import {
+  startGesture,
+  type Choice,
+  type MenuTarget,
+  type PressTarget,
+} from "./press.ts";
 import type { DiagramEditorProps } from "./props.ts";
-import { modsOf, selectionOf, toggled, type Mods } from "./selection.ts";
+import {
+  modsOf,
+  selectedShapes,
+  selectionOf,
+  toggled,
+  type Mods,
+} from "./selection.ts";
 import type { Guide } from "./snap.ts";
 import { pan } from "./viewport.ts";
 
@@ -26,12 +37,22 @@ export interface Feedback {
   guides?: readonly Guide[];
 }
 
+/** How a press is meant, besides its button. */
+interface PressKeys {
+  /** A key is held that turns every drag into panning. */
+  pans: boolean;
+  /** Ctrl and a click on a Mac: a right click. */
+  rightClick: boolean;
+}
+
 export interface Gestures {
-  press: (target: PressTarget, event: PointerEvent, pans: boolean) => void;
+  press: (target: PressTarget, event: PointerEvent, keys: PressKeys) => void;
   move: (event: PointerEvent) => void;
   release: (event: PointerEvent) => void;
   /** Ends the drag without a change; false if there is none. */
   cancel: () => boolean;
+  /** The browser's context menu during a drag: it ends the drag, unless the drag is a right click itself. */
+  interrupt: () => void;
 }
 
 const placeOf = (event: PointerEvent): Point => [event.clientX, event.clientY];
@@ -80,6 +101,54 @@ function finishDrag(drag: Drag, mods: Mods, props: DiagramEditorProps): void {
 const clickOf = ({ gesture }: Drag): Choice | undefined =>
   "click" in gesture ? gesture.click : undefined;
 
+const menuOf = ({ gesture }: Drag): MenuTarget | undefined =>
+  gesture.kind === "pan" ? gesture.menu : undefined;
+
+/** The right-clicked shape or edge becomes the selection, unless it is a part of it already (FR-20). */
+function selectFor(target: MenuTarget, props: DiagramEditorProps): void {
+  if (target.kind === "background") return;
+  const { selection } = props;
+  const { id } = target;
+  if (target.kind === "shape" && !selectedShapes(selection).includes(id))
+    props.onSelect(selectionOf([id]));
+  const isEdge = selection?.kind === "edge" && selection.id === id;
+  if (target.kind === "edge" && !isEdge) props.onSelect({ kind: "edge", id });
+}
+
+function openMenu(drag: Drag, target: MenuTarget, props: DiagramEditorProps) {
+  selectFor(target, props);
+  const { pane, last } = drag;
+  props.onContextMenu?.(target, [last[0] - pane.left, last[1] - pane.top]);
+}
+
+/** What a press starts; a press of the right button opens the context menu, if the editor has one. */
+function gestureOf(
+  target: PressTarget,
+  event: PointerEvent,
+  { pans, rightClick }: PressKeys,
+  { selection, onContextMenu }: DiagramEditorProps,
+) {
+  const { button } = event;
+  const menu = onContextMenu !== undefined && (button === 2 || rightClick);
+  const mods = modsOf(event);
+  const keys = { pans: pans || rightClick, menu };
+  return startGesture({ target, button, mods, ...keys, selection });
+}
+
+/** A drag ends: its change, or the click's selection, or the context menu. */
+function finish(
+  released: Drag,
+  event: PointerEvent,
+  props: DiagramEditorProps,
+) {
+  const click = clickOf(released);
+  const menu = menuOf(released);
+  const isClick = !released.moved || released.gesture.kind === "click";
+  if (!isClick) finishDrag(released, modsOf(event), props);
+  else if (menu) openMenu(released, menu, props);
+  else if (click) props.onSelect(click.selection);
+}
+
 /** `latest` returns the props of the editor as they are now. */
 export function createGestures(
   latest: () => DiagramEditorProps,
@@ -114,11 +183,13 @@ export function createGestures(
 
   return {
     cancel,
-    press: (target, event, pans) => {
-      const { selection, viewport, onSelect } = latest();
-      const { button } = event;
-      const mods = modsOf(event);
-      const gesture = startGesture({ target, button, mods, pans, selection });
+    interrupt: () => {
+      if (drag && !menuOf(drag)) cancel();
+    },
+    press: (target, event, keys) => {
+      const props = latest();
+      const { viewport, onSelect } = props;
+      const gesture = gestureOf(target, event, keys, props);
       if (gesture.kind === "none") return;
       event.stopPropagation();
       event.preventDefault();
@@ -150,10 +221,7 @@ export function createGestures(
       const released = drag;
       released.last = placeOf(event);
       cancel();
-      const click = clickOf(released);
-      const isClick = !released.moved || released.gesture.kind === "click";
-      if (!isClick) finishDrag(released, modsOf(event), latest());
-      else if (click) latest().onSelect(click.selection);
+      finish(released, event, latest());
     },
   };
 }

@@ -4,7 +4,7 @@ import { arrangeGrid } from "../edits/grids.ts";
 import type { Box, DiagramShape } from "../model/diagram.ts";
 import { crossingOf } from "../model/measures.ts";
 import type { ShapeTree } from "../model/tree.ts";
-import { CANVAS, shapeAttrs } from "./look.ts";
+import { CANVAS, PAINT, shapeAttrs } from "./look.ts";
 import { OutlineShape } from "./outline.tsx";
 import { TextBlock, TurnedTextBlock } from "./text.tsx";
 
@@ -47,7 +47,7 @@ export function ShapeView(props: Readonly<ShapeViewProps>) {
           shape={shape}
           class="selection-outline"
           fill="none"
-          stroke={CANVAS.selection}
+          style={{ stroke: PAINT.selection }}
           stroke-width={CANVAS.selectionWidth}
           pointer-events="none"
         />

@@ -16,7 +16,7 @@
     {
       "name": "diagram-editor",
       "kind": "lib",
-      "responsibility": "Draws a neutral diagram as an embeddable component with interactive editing.",
+      "responsibility": "Draws and edits a neutral diagram, with a configurable toolbar or menu bar, for embedding in any web page.",
       "paths": [
         "libs/diagram-editor/**"
       ],

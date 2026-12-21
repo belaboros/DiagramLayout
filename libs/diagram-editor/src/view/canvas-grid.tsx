@@ -1,4 +1,4 @@
-import { CANVAS } from "./look.ts";
+import { CANVAS, PAINT } from "./look.ts";
 import type { Viewport } from "./viewport.ts";
 
 const LINES_PER_TILE = 4;
@@ -33,13 +33,13 @@ export function CanvasGrid({
         {step * scale >= MIN_DISTANCE ? (
           <path
             d={minor.join("")}
-            stroke={CANVAS.minorLine}
+            style={{ stroke: PAINT.minorLine }}
             stroke-width={width}
           />
         ) : null}
         <path
           d={`M0 0V${String(tile)}M0 0H${String(tile)}`}
-          stroke={CANVAS.majorLine}
+          style={{ stroke: PAINT.majorLine }}
           stroke-width={width}
         />
       </pattern>

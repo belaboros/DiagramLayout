@@ -10,6 +10,7 @@ export default defineConfig({
     include: [
       "{apps,libs}/*/{src,tests}/**/*.test.{ts,tsx}",
       "tools/quality/**/*.test.{ts,mjs}",
+      "tools/release/**/*.test.mjs",
     ],
     coverage: {
       provider: "v8",

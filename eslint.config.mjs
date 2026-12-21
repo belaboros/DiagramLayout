@@ -65,9 +65,12 @@ export default defineConfig(
   },
   {
     // Developer commands and tests that read and write only the layout files of this repo, or a copy of them
-    // in a temporary folder (ADR-1003), and the package check, which writes to its own temporary folder.
+    // in a temporary folder (ADR-1003), and the package and release checks, which write to their own temporary folder.
     // Nothing here is shipped.
-    files: ["libs/edge-layouter/tests/{layouts,package}/*.ts"],
+    files: [
+      "libs/edge-layouter/tests/{layouts,package}/*.ts",
+      "libs/diagram-editor/tests/package/*.ts",
+    ],
     rules: { "security/detect-non-literal-fs-filename": "off" },
   },
   {

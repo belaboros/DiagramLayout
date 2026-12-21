@@ -7,11 +7,12 @@ import {
   waitFor,
 } from "@testing-library/preact";
 import { toDrawio } from "@diagram-layout/diagram-editor";
-import { afterEach, expect, test, vi } from "vitest";
+import { registerAlgorithm } from "@diagram-layout/edge-layouter";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import type { ListResponse } from "../../src/api-contract/index.ts";
 import { App } from "../../src/app-shell/app.tsx";
 import { edge, model, pagesFile, vertex } from "../drawio-import/support.ts";
-import { bentDiagram, clientWith } from "./support.ts";
+import { bentDiagram, clientWith, MOD } from "./support.ts";
 
 afterEach(() => {
   cleanup();
@@ -36,6 +37,54 @@ test("without a diagram the file browser is open and the other buttons are off",
   expect(await screen.findByText("diagrams/")).toBeTruthy();
   for (const name of ["Layout Edges", "Undo", "Redo", "Fit", "Zoom in"])
     expect(isDisabled(name)).toBe(true);
+});
+
+test("the toolbar shows Open…, the editor's items and the file name, in this order (AC-20)", () => {
+  render(<App client={clientWith()} sample={bentDiagram} />);
+  const toolbar = screen.getByRole("toolbar");
+  const items = toolbar.querySelectorAll(
+    ":scope > button, :scope > .de-popup > button:first-child, :scope > .file-name",
+  );
+  const names = Array.from(
+    items,
+    (item) => item.getAttribute("aria-label") ?? item.textContent.trim(),
+  );
+  expect(names).toEqual([
+    "Open…",
+    "Layout Edges",
+    "Undo",
+    "Redo",
+    "Fit",
+    "Zoom out",
+    "Zoom in",
+    "Grid",
+    "Copy for Draw.io",
+    "Sample",
+  ]);
+});
+
+test("a layout that fails shows why, and a successful one clears the messages", () => {
+  const remove = registerAlgorithm({
+    id: "broken",
+    name: "Broken",
+    route: () => {
+      throw new Error("no way through");
+    },
+  });
+  onTestFinished(remove);
+  render(<App client={clientWith()} sample={bentDiagram} />);
+  fireEvent.click(screen.getByRole("button", { name: "Choose the algorithm" }));
+  fireEvent.click(screen.getByRole("menuitemradio", { name: "Broken" }));
+  expect(screen.getByRole("alert").textContent).toContain(
+    "The layout failed: no way through",
+  );
+  expect(isDisabled("Undo")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Choose the algorithm" }));
+  fireEvent.click(
+    screen.getByRole("menuitemradio", { name: "Center-to-center" }),
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(isDisabled("Undo")).toBe(false);
 });
 
 test("the file browser goes into folders and back, and never above the start folder", async () => {
@@ -80,9 +129,9 @@ test("Cmd/Ctrl+Z and Shift undo and redo", () => {
   fireEvent.click(screen.getByRole("button", { name: "Layout Edges" }));
   const after = points();
   expect(after).not.toBe(before);
-  fireEvent.keyDown(document.body, { key: "z", metaKey: true });
+  fireEvent.keyDown(document.body, { key: "z", ...MOD });
   expect(points()).toBe(before);
-  fireEvent.keyDown(document.body, { key: "Z", ctrlKey: true, shiftKey: true });
+  fireEvent.keyDown(document.body, { key: "Z", shiftKey: true, ...MOD });
   expect(points()).toBe(after);
   fireEvent.keyDown(document.body, { key: "z" });
   expect(points()).toBe(after);
@@ -233,7 +282,7 @@ test("selected shapes are copied without the others (AC-28)", async () => {
   );
 });
 
-test("an edge alone, no diagram, and an empty one are not copied, and a message says why (AC-28)", async () => {
+test("an edge alone and an empty diagram are not copied, and a message says why; with no diagram Copy is off (AC-28)", async () => {
   const write = clipboardWith(() => Promise.resolve());
   const { container } = render(
     <App client={clientWith()} sample={bentDiagram} />,
@@ -244,8 +293,7 @@ test("an edge alone, no diagram, and an empty one are not copied, and a message 
   expect(await text()).toContain("An edge can't be copied on its own");
   cleanup();
   render(<App client={clientWith({ list })} />);
-  copy();
-  expect(await text()).toContain("there is no diagram");
+  expect(isDisabled("Copy for Draw.io")).toBe(true);
   cleanup();
   render(<App client={clientWith()} sample={{ shapes: [], edges: [] }} />);
   copy();

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Editor by mount</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body {
+        margin: 0;
+      }
+      [data-editor] {
+        width: 800px;
+        height: 500px;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="host-text">
+      <button type="button" id="outside">Outside</button>
+      <input id="field" aria-label="Host field" />
+    </p>
+    <div data-editor="one"></div>
+    <script type="module" src="./mount.ts"></script>
+  </body>
+</html>

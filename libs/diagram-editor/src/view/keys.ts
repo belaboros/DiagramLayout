@@ -1,9 +1,10 @@
-// The keys of the editor while it has the focus. Undo, copy and the like are left to the application.
+// The keys of the editor while it has the focus. Undo, Select all, copy and the like are shortcuts of the items
+// (shortcuts/dispatch.ts), so that a host item can take their keys.
 // Adapted from OntologyTools, apps/ontology-diagram-editor/src/ui/diagram/keys.ts at 9c1f0ad (Apache 2.0).
 import { moveShapes } from "../edits/move-shapes.ts";
 import { CANVAS } from "./look.ts";
 import type { DiagramEditorProps } from "./props.ts";
-import { modsOf, selectedShapes, selectionOf } from "./selection.ts";
+import { modsOf, selectedShapes } from "./selection.ts";
 
 const ARROWS: ReadonlyMap<string, readonly [dx: number, dy: number]> = new Map([
   ["ArrowLeft", [-1, 0]],
@@ -27,10 +28,6 @@ function nudge(event: KeyboardEvent, props: DiagramEditorProps): boolean {
 function command(event: KeyboardEvent, props: DiagramEditorProps): boolean {
   if (event.key === "Escape") {
     props.onSelect(undefined);
-    return true;
-  }
-  if (modsOf(event).toggle && event.key.toLowerCase() === "a") {
-    props.onSelect(selectionOf(props.diagram.shapes.map(({ id }) => id)));
     return true;
   }
   // Space only turns a drag into panning; the page must not scroll.

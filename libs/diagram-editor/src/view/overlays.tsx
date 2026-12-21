@@ -3,7 +3,7 @@
 import type { FrameHandle } from "../edits/resize-frame.ts";
 import type { Box, Diagram, DiagramEdge } from "../model/diagram.ts";
 import type { Selection } from "../session/session.ts";
-import { CANVAS } from "./look.ts";
+import { CANVAS, PAINT } from "./look.ts";
 import type { PressTarget } from "./press.ts";
 import { selectedShapes } from "./selection.ts";
 import type { Guide } from "./snap.ts";
@@ -28,10 +28,10 @@ const HANDLES: readonly [FrameHandle, x: number, y: number, cursor: string][] =
 type OnPress = (target: PressTarget, event: PointerEvent) => void;
 
 const handleAttrs = (scale: number) => ({
-  fill: CANVAS.handleFill,
-  stroke: CANVAS.selection,
   "stroke-width": CANVAS.hairline / scale,
 });
+
+const HANDLE_PAINT = { fill: PAINT.handleFill, stroke: PAINT.selection };
 
 interface EndHandlesProps {
   edge: DiagramEdge;
@@ -50,7 +50,7 @@ function EndHandles({ edge, scale, onPress }: Readonly<EndHandlesProps>) {
         cx={point?.[0]}
         cy={point?.[1]}
         r={END_RADIUS / scale}
-        style={{ cursor: "move" }}
+        style={{ ...HANDLE_PAINT, cursor: "move" }}
         onPointerDown={(event) => {
           onPress({ kind: "end", id: edge.id, end }, event);
         }}
@@ -78,7 +78,7 @@ function ResizeHandles(props: Readonly<ResizeHandlesProps>) {
       y={shape.y + shape.h * y - size / 2}
       width={size}
       height={size}
-      style={{ cursor }}
+      style={{ ...HANDLE_PAINT, cursor }}
       onPointerDown={(event) => {
         onPress({ kind: "resize", id: shape.id, handle }, event);
       }}
@@ -120,7 +120,7 @@ export function Overlays(props: Readonly<OverlaysProps>) {
         <line
           key={i}
           class="guide"
-          stroke={CANVAS.guide}
+          style={{ stroke: PAINT.guide }}
           stroke-width={CANVAS.hairline / scale}
           stroke-dasharray={String(GUIDE_DASH / scale)}
           pointer-events="none"
@@ -140,9 +140,8 @@ export function Rubberband({ box }: Readonly<{ box: Box | undefined }>) {
       y={box.y}
       width={box.w}
       height={box.h}
-      fill={CANVAS.rubberband}
       fill-opacity={0.15}
-      stroke={CANVAS.rubberband}
+      style={{ fill: PAINT.rubberband, stroke: PAINT.rubberband }}
     />
   );
 }

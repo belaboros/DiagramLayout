@@ -1,14 +1,14 @@
 # DiagramLayout · System architecture
 
-- **Last updated:** 2026-12-20
-- **Reflects:** [spec 0001](../specs/0001-edge-layouter/plan.md) and [spec 0002](../specs/0002-center-to-center-improved/plan.md) as built: `edge-layouter`, `diagram-editor` and `layout-tester`
+- **Last updated:** 2026-12-21
+- **Reflects:** [spec 0001](../specs/0001-edge-layouter/plan.md), [spec 0002](../specs/0002-center-to-center-improved/plan.md) and [spec 0003](../specs/0003-reusable-diagram-editor/plan.md) as built: `edge-layouter`, `diagram-editor` and `layout-tester`
 - **Decisions:** [root ADR index](adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
 > **How to maintain this document.** This is the **system level** of a two-level architecture (ADR-0011): which applications exist, what they share (code and data), and the rules that hold across all of them. Each app's insides are described in `apps/<app>/docs/architecture/architecture.md`; don't repeat them here, link to them. It shows the *current* state; the ADRs explain how it got here. The system map in section 3 is generated from [components.json](components.json) by `tools/monorepo/system-map.sh`, and the coupling diagram in section 5 by `/arch-metrics`. Don't edit either by hand.
 
 ## 1. Purpose and scope
 
-DiagramLayout lays out the edges of diagrams such as trees, graphs and ontologies. The library `edge-layouter` computes the routes and can be used by any TypeScript application; `diagram-editor` is an embeddable component that draws and edits a diagram; the app `layout-tester` lets an algorithm developer open real diagrams, apply a layout, adjust it by hand and judge the result ([ADR-1000](adr/1000-two-libraries-and-one-app-for-edge-layout.md)). The repo contains no automatic placement of shapes, and does not write to the diagrams it opens.
+DiagramLayout lays out the edges of diagrams such as trees, graphs and ontologies. The library `edge-layouter` computes the routes and can be used by any TypeScript application; `diagram-editor` is an embeddable component that draws and edits a diagram, with a configurable toolbar or menu bar, for any web page; both are published to npm in lockstep ([ADR-1007](adr/1007-publish-the-libraries-to-npm-in-lockstep.md)); the app `layout-tester` lets an algorithm developer open real diagrams, apply a layout, adjust it by hand and judge the result ([ADR-1000](adr/1000-two-libraries-and-one-app-for-edge-layout.md)). The repo contains no automatic placement of shapes, and does not write to the diagrams it opens.
 
 ## 2. System context
 
@@ -18,11 +18,15 @@ Who uses the applications, and which external systems they depend on.
 flowchart LR
     dev(["👤 Algorithm developer"])
     sys["<b>DiagramLayout</b><br/><i>layout-tester and its libraries</i>"]
-    other["Other TypeScript applications"]
+    other["Other web and TypeScript applications<br/><i>in other repos, e.g. OntologyTools</i>"]
+    npm[("npm registry")]
+    gh["GitHub Actions"]
     drawio["draw.io"]
     files[("Local diagram files<br/><i>draw.io, ontology layouts with Turtle</i>")]
 
     dev -- "opens and edits diagrams" --> sys
+    gh -- "publishes both libraries<br/>on a version tag" --> npm
+    npm -- "npm install" --> other
     other -- "call edge-layouter,<br/>embed diagram-editor" --> sys
     drawio <-- "copy and paste" --> sys
     sys -- "reads" --> files
@@ -30,13 +34,15 @@ flowchart LR
     classDef system fill:#1f6feb,color:#fff,stroke:#1f6feb
     classDef external fill:#eee,color:#333,stroke:#999,stroke-dasharray:4
     class sys system
-    class other,drawio,files external
+    class other,drawio,files,npm,gh external
 ```
 
 | Actor / external system | Kind | Which apps it touches | Protocol / interface |
 |-------------------------|------|-----------------------|----------------------|
 | Algorithm developer | person | `layout-tester` | Browser (Chrome, Safari) on the same computer |
-| Other TypeScript applications | software | – (they use the libraries) | Package `edge-layouter`, in Node or a browser |
+| Other web and TypeScript applications | software | – (they use the libraries) | Packages `@diagram-layout/edge-layouter` (Node or a browser) and `@diagram-layout/diagram-editor` (a browser: Preact component or framework-neutral `mount`), installed from npm |
+| npm registry | software | – (the libraries) | Public packages with provenance, published only by the release workflow |
+| GitHub Actions | software | – (the libraries) | [release.yml](../../.github/workflows/release.yml) on a tag `vX.Y.Z`, with npm trusted publishing ([ADR-1010](adr/1010-release-re-run-publishes-only-the-missing-package.md), [releasing](../releasing.md)) |
 | draw.io | software | `layout-tester` | Clipboard and `.drawio` / `.xml` files |
 | Ontology diagram editor (OntologyTools) | software | `layout-tester` | Its layout files, versions 1 to 7, with the `.ttl` beside them; read only |
 
@@ -52,7 +58,7 @@ flowchart LR
     end
     subgraph libs [Libraries]
         lib_edge_layouter["<b>edge-layouter</b><br/><i>Computes the routes of a diagram's edges from plain shapes and edges, with interchangeable algorithms.</i>"]
-        lib_diagram_editor["<b>diagram-editor</b><br/><i>Draws a neutral diagram as an embeddable component with interactive editing.</i>"]
+        lib_diagram_editor["<b>diagram-editor</b><br/><i>Draws and edits a neutral diagram, with a configurable toolbar or menu bar, for embedding in any web page.</i>"]
     end
     lib_diagram_editor -- uses --> lib_edge_layouter
     app_layout_tester -- uses --> lib_edge_layouter
@@ -71,7 +77,7 @@ flowchart LR
 | Library | Responsibility | Uses | Used by |
 |---------|----------------|------|---------|
 | **edge-layouter** | Computes the routes of a diagram's edges from plain shapes and edges, with interchangeable algorithms. | — | diagram-editor, layout-tester |
-| **diagram-editor** | Draws a neutral diagram as an embeddable component with interactive editing. | edge-layouter | layout-tester |
+| **diagram-editor** | Draws and edits a neutral diagram, with a configurable toolbar or menu bar, for embedding in any web page. | edge-layouter | layout-tester |
 <!-- system-map:end -->
 
 ## 4. Rules that hold across all applications
@@ -93,9 +99,9 @@ flowchart LR
     edge_layouter["edge-layouter<br/>2·0·0"]
     diagram_editor["diagram-editor<br/>1·1·0.5"]
     layout_tester["layout-tester<br/>0·2·1"]
-    layout_tester -->|25| diagram_editor
-    layout_tester -->|14| edge_layouter
-    diagram_editor -->|16| edge_layouter
+    layout_tester -->|24| diagram_editor
+    layout_tester -->|12| edge_layouter
+    diagram_editor -->|21| edge_layouter
 ```
 
 _Node label: name, then Ca·Ce·I. Edge label: number of references. Red: boundary violation or cycle._
@@ -120,4 +126,5 @@ Opening, pasting and copying are described in the [architecture of layout-tester
 | Error handling | `edge-layouter` rejects invalid input with a `LayoutInputError` that names the element, never with a partial result. `layout-tester` shows a message and keeps the open diagram | [ADR-1002](adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md) |
 | Logging and observability | `LOG_LEVEL` from the base `.env`; not used by `layout-tester`, which prints only its address and start errors | |
 | Security and privacy | `layout-tester` is reachable only from the same computer, reads only under its start folder, writes nothing and loads nothing from the internet ([details](../../apps/layout-tester/docs/architecture/architecture.md#7-safety)) | – |
+| Releases | Both libraries carry one version below 1.0.0 (`tools/release/check-versions.mjs`); a tag runs gate, verify and publish, with no stored npm token; `check:release` tries the packed files in a blank Preact host | [ADR-1007](adr/1007-publish-the-libraries-to-npm-in-lockstep.md), [ADR-1010](adr/1010-release-re-run-publishes-only-the-missing-package.md) |
 | Testing strategy | Test-first, per acceptance criterion; contract tests for every dataset reader. Expected layouts change only after the user approved their pictures; end-to-end tests run in Chromium and WebKit, in their own workflow | [ADR-0002](adr/0002-specification-driven-development.md), [ADR-0013](adr/0013-shared-data-through-owned-datasets-and-contracts.md), [ADR-1003](adr/1003-expected-layouts-change-only-through-an-approve-command.md), [ADR-1005](adr/1005-run-end-to-end-tests-in-one-separate-workflow.md) |

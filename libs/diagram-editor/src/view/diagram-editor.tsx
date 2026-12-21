@@ -21,7 +21,7 @@ export function DiagramEditor(props: Readonly<DiagramEditorProps>) {
   const { selection, viewport, onViewport, showGrid = true } = props;
   const [prefix] = useState(newPrefix);
   const svg = useRef<SVGSVGElement>(null);
-  const { feedback, space, press } = useGestures(props);
+  const { feedback, space, press, interrupt } = useGestures(props);
   useWheel({ svg, viewport, onViewport, space });
   const diagram = feedback.preview ?? props.diagram;
   return (
@@ -38,6 +38,8 @@ export function DiagramEditor(props: Readonly<DiagramEditorProps>) {
       }}
       onContextMenu={(event) => {
         event.preventDefault();
+        // During a drag, as Escape; a right click opens the editor's own menu when it is released.
+        interrupt();
       }}
     >
       {showGrid ? (

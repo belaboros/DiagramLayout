@@ -1,12 +1,12 @@
 {
   "date": "2026-12-21",
-  "commit": "afa6ee80fa7ebd482450b90bbf7e942f11f8e82c",
+  "commit": "0220e01e4839d170af94ce53a0b5fc7b375e94e6",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 2328,
-    "ccAvg": 1.85,
+    "count": 2881,
+    "ccAvg": 1.82,
     "ccMax": 15,
     "overWarn": [
       {
@@ -37,28 +37,30 @@
       "ca": 2,
       "ce": 0,
       "instability": 0,
-      "relationalCohesion": 3.16,
+      "relationalCohesion": 3.11,
       "abstractness": 0.69,
       "distance": 0.31,
       "externalDeps": [
-        "@playwright/test"
+        "@playwright/test",
+        "vite"
       ],
-      "modules": 44
+      "modules": 45
     },
     {
       "name": "diagram-editor",
       "ca": 1,
       "ce": 1,
       "instability": 0.5,
-      "relationalCohesion": 2.94,
-      "abstractness": 0.73,
-      "distance": 0.23,
+      "relationalCohesion": 2.79,
+      "abstractness": 0.69,
+      "distance": 0.19,
       "externalDeps": [
         "@playwright/test",
         "@testing-library/preact",
-        "preact"
+        "preact",
+        "vite"
       ],
-      "modules": 65
+      "modules": 106
     },
     {
       "name": "layout-tester",
@@ -66,32 +68,32 @@
       "ce": 2,
       "instability": 1,
       "relationalCohesion": 2.15,
-      "abstractness": 0.72,
-      "distance": 0.72,
+      "abstractness": 0.69,
+      "distance": 0.69,
       "externalDeps": [
         "@playwright/test",
         "@testing-library/preact",
         "n3",
         "preact"
       ],
-      "modules": 95
+      "modules": 91
     }
   ],
   "dependencies": [
     {
       "from": "layout-tester",
       "to": "diagram-editor",
-      "count": 25
+      "count": 24
     },
     {
       "from": "layout-tester",
       "to": "edge-layouter",
-      "count": 14
+      "count": 12
     },
     {
       "from": "diagram-editor",
       "to": "edge-layouter",
-      "count": 16
+      "count": 21
     }
   ],
   "cycles": [],

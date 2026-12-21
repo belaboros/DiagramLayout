@@ -14,6 +14,17 @@ export async function open(page: Page, name: string) {
   await browser.getByRole("button", { name, exact: true }).click();
 }
 
+/**
+ * Cmd or Ctrl, as the editor's shortcuts take it: by the page's user agent. Playwright's "Desktop Chrome" claims
+ * Windows and "Desktop Safari" macOS, whatever the computer is, so "ControlOrMeta" would not always match.
+ */
+export async function modOf(page: Page): Promise<"Meta" | "Control"> {
+  const isMac = await page.evaluate(() =>
+    /Mac|iPhone|iPad/.test(navigator.userAgent),
+  );
+  return isMac ? "Meta" : "Control";
+}
+
 /** What the browser does at Cmd/Ctrl+V, without the clipboard of the computer. */
 export const paste = (page: Page, plain: string, html = "") =>
   page.evaluate(
