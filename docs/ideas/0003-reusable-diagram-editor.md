@@ -228,3 +228,10 @@ Recommended: 1 with B, trying it first with a package file in one real applicati
 **Options offered:** Merge now, then do the runs (Recommended); Leave F4 open and wrap up without it; Drop the runs (AC-3 checked locally only)
 **A:** "Merge now, then runs (Recommended)"
 **Effect:** F4 stays open. The coordinator runs /review-spec 0003 and merges the work (/bb-git-workflow:finish, pr-auto-merge). The user then starts both `workflow_dispatch` runs of `release.yml` and sends their links; a later session records them in the table at the end of `docs/releasing.md` and ticks F4.
+
+### 2026-12-21 · implement · Q28
+**Asked by:** Claude
+**Q:** "Pull request #8 failed its end-to-end check on GitHub: `npm run check:release` installs Preact with `npm install --offline`, which needs the registry metadata for preact in the npm cache; it was cached locally, not on the CI runner (`ENOTCACHED`). Should I make that fix on this branch?"
+**Options offered:** Fix it on this branch (drop `--offline`, or seed the npm cache before the step in `e2e.yml` and `release.yml`); leave it
+**A:** "yes, fix the check:release offline install on this branch"
+**Effect:** Follow-up task F5: `check:release` installs with `--prefer-offline` (cache when present, registry otherwise); `plan.md` notes the cause. Checked against an empty npm cache.

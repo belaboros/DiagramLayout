@@ -47,7 +47,11 @@ function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-/** Packs both libraries into the host folder and installs them there with Preact, offline. */
+/**
+ * Packs both libraries into the host folder and installs them there with Preact. `--prefer-offline`,
+ * not `--offline`: `npm ci` caches only tarballs, not the registry metadata that resolving
+ * `preact@<version>` needs, so a fresh CI runner has to fetch it once.
+ */
 function installPackages(host: string): void {
   const { version, devDependencies } = readJson(
     join(LIBRARY, "package.json"),
@@ -60,7 +64,7 @@ function installPackages(host: string): void {
   const files = [LAYOUTER, EDITOR].map(
     (name) => `./${name.slice(1).replace("/", "-")}-${version}.tgz`,
   );
-  run(host, ["install", "--offline", "--no-audit", preact, ...files]);
+  run(host, ["install", "--prefer-offline", "--no-audit", preact, ...files]);
 }
 
 /** Exactly one copy of Preact, used by the host and the editor alike. */

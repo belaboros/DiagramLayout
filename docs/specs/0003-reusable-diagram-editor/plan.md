@@ -64,7 +64,7 @@ Unit tests are under `libs/diagram-editor/tests/` (`npx vitest run libs/diagram-
 
 | Acceptance criterion | How it is verified (test name / command) |
 |----------------------|------------------------------------------|
-| AC-1 | `npm run check:release`: packs both, installs them offline into a temp Preact host, runs `tsc`, `npm ls preact` shows exactly one, and drags a shape in Chromium and WebKit |
+| AC-1 | `npm run check:release`: packs both, installs them (`--prefer-offline`) into a temp Preact host, runs `tsc`, `npm ls preact` shows exactly one, and drags a shape in Chromium and WebKit |
 | AC-2 | `tools/release/check-versions.test.mjs` (equal, < 1.0.0, exact pin; each wrong case fails) and the `release-versions` pre-commit hook |
 | AC-3 | `release.yml` run by `workflow_dispatch` with dry-run on a matching version, and once with a wrong tag (verify job fails, publish skipped); `grep -L NPM_TOKEN`; zizmor hook. Recorded in `docs/releasing.md` |
 | AC-4 | `tests/readme.test.ts`: every exported built-in id, item kind, command, event and `--de-*` name appears in the README; `check:release` compiles the README example |
@@ -91,7 +91,7 @@ Unit tests are under `libs/diagram-editor/tests/` (`npx vitest run libs/diagram-
 - **The tester's e2e tests rely on the old markup** (names, `.file-name`, `menuitemradio`) → built-ins keep the labels, and host items accept `className`. T12 runs the tester's e2e suite before T13 deletes anything.
 - **Right-click menu fights panning** → open it on release without moving, and test both in e2e.
 - **Browser keeps Cmd+S or Cmd+Shift+G** → spec edge case; the button still works; e2e documents it per browser.
-- **The packed check needs Preact offline** → it runs after `npm ci`, so Preact is in the cache.
+- **The packed check needs Preact** → it installs with `--prefer-offline`: the tarball comes from the cache `npm ci` filled, but the registry metadata for `preact@<version>` is not cached by `npm ci`, so a fresh CI runner fetches it (found in CI on 2026-12-21, idea Q28).
 - **The second publish fails after the first** → dry-run both first; recovery in `docs/releasing.md` (ADR-1008).
 - **Complexity limits in the chrome** → small components per item kind; `npm run lint` per task.
 
