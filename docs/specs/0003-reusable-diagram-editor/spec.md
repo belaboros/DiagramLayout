@@ -1,6 +1,6 @@
 # Spec 0003 · Reusable diagram editor for applications in other repos
 
-- **Status:** approved
+- **Status:** implemented
 - **Scope:** system (libraries `diagram-editor` and `edge-layouter`, app `layout-tester`, repo tooling for releases)
 - **Idea:** [0003-reusable-diagram-editor](../../ideas/0003-reusable-diagram-editor.md)
 - **Last updated:** 2026-12-21

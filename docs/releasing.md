@@ -76,5 +76,5 @@ Record the two run links here once they have passed:
 
 | Check | Run | Date |
 |-------|-----|------|
-| Dry run, matching tag | — | — |
-| Dry run, wrong tag | — | — |
+| Dry run, matching tag (v0.1.0: verify passed, publish skipped) | [run 50831221263](https://github.com/belaboros/DiagramLayout/actions/runs/50831221263) | 2026-12-21 |
+| Dry run, wrong tag (v9.9.9: verify failed on the tag check, publish skipped) | [run 50832384340](https://github.com/belaboros/DiagramLayout/actions/runs/50832384340) | 2026-12-21 |
