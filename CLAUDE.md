@@ -50,5 +50,6 @@ No code gets written until there is an approved spec for it: `/idea` → `/spec`
 - Never edit `.copier-answers.yml` by hand.
 - Names of apps, libraries and datasets are kebab-case. Dates are absolute (`YYYY-MM-DD`). Diagrams are Mermaid in Markdown (ADR-0004).
 - Setup after cloning, GitHub protection, template updates: [docs/setup.md](docs/setup.md).
+- In the Claude Code sandbox some steps fail, run outside it or need the user: read [Working in the Claude Code sandbox](docs/setup.md#working-in-the-claude-code-sandbox) before you treat such a failure as a defect.
 - Commands: one line per language here (install, lint, test), added by `/add-language`; details in `.claude/rules/<language>.md`, per-app commands in `apps/<app>/CLAUDE.md`.
   - JS/TS: install `npm ci`, lint `npm run lint`, test `npm test`; rules in `.claude/rules/js-ts.md`.
