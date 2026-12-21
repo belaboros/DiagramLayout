@@ -8,11 +8,14 @@ Write the result of every trial (T3 to T7) under its task, because T8 documents 
 
 **Scripts**
 - [x] T1 · Write the tests, see them fail, then fix `system-map.sh` and `new.sh`; extend `vitest.config.ts` and the `js-ts-tests` hook — covers AC-1, AC-2, AC-3 — read: "Components and files", "The tests" — check: `npx vitest run monorepo-scripts` and `tools/monorepo/system-map.sh --check`
-- [ ] T2 · Create the branch `feat/0005-sandbox-workflow`, add the row about the sandbox to section 7 of `architecture.md`, and commit everything so far in the sandbox, with all hooks — covers AC-5 — read: "Components and files" — check: the commit output shows the system-map hook as `Passed`
+- [x] T2 · Create the branch `feat/0005-sandbox-workflow`, add the row about the sandbox to section 7 of `architecture.md`, and commit everything so far in the sandbox, with all hooks — covers AC-5 — read: "Components and files" — check: the commit output shows the system-map hook as `Passed`
+  - Result (2026-12-21): committed in the sandbox as `f9d9077` with all hooks; `system map … Passed`. The case without `TMPDIR` is skipped in the sandbox and runs in CI.
 
 **Trials that need the user** (ask for both in one message)
 - [ ] T3 · Give the user one command to type after `!`, which compares the scripts of `main` and of the branch outside the sandbox — covers AC-4 (first half) — read: "Verification map" — check: no differences in files, output and exit codes
+  - Waiting for the user: the comparison script (14 calls on two copies: files, output, exit codes) is ready, and was given to the user on 2026-12-21. It is not in the repo. In the sandbox it reports differences, as expected, because the scripts of `main` fail there. Only the name and time of the temporary file in the header of `diff -u` are masked.
 - [ ] T4 · Give the user the settings block; after the restart, run each browser check as a call of its own, then the one that must stay in the sandbox — covers AC-6 — read: "User settings", "Risks and mitigations" — check: the three commands pass, and `npm run e2e -w libs/diagram-editor` can't start a browser
+  - Waiting for the user: the settings block was given to the user on 2026-12-21. Start the checks after the restart.
 
 **Trials by Claude**
 - [ ] T5 · `npm ci` in the sandbox — covers AC-9 — read: "Risks and mitigations" — check: `npm test`
