@@ -1,6 +1,6 @@
 // Right-angled routes around the shapes (spec 0008, ADR-1014). Each edge takes the cheapest way over a grid of
 // lines beside and between the shapes; then stretches that run side by side move apart.
-import { boxAround, type Box } from "../box.ts";
+import { boxAround } from "../box.ts";
 import { isInside } from "../overlap.ts";
 import { pointOfEnd } from "../placed-end.ts";
 import { silhouetteOf } from "../silhouette.ts";
@@ -14,15 +14,9 @@ import type {
   Routes,
 } from "../types.ts";
 import { fitEnd } from "./ends.ts";
-import {
-  stretchesOf,
-  withoutNeedless,
-  type Job,
-  type Site,
-  type Stretch,
-} from "./job.ts";
+import { groupByPair, withoutNeedless, type Job, type Site } from "./job.ts";
 import { obstaclesAmong } from "./obstacle.ts";
-import { narrowPartsFor } from "./narrow.ts";
+import { withNarrowParts } from "./narrow.ts";
 import {
   anyLoop,
   countOwnCrossed,
@@ -30,11 +24,8 @@ import {
   isVisible,
   loopsOf,
 } from "./loops.ts";
-import { searchFor } from "./search.ts";
-import { spread, type Way } from "./spread.ts";
+import { findRoutes } from "./routes.ts";
 
-/** Later rounds know the routes of all other edges. */
-const ROUNDS = 2;
 /** Room for ways around all shapes. */
 const MARGIN = 60;
 
@@ -45,42 +36,28 @@ export const orthogonal: Algorithm = {
   route,
 };
 
-interface Routed {
-  job: Job;
-  points: Point[];
-  stretches: Stretch[];
-}
-
 function route(context: RouteContext): Routes {
   const { shapes, edges, connected, fixed, parallelGap } = context;
   const sites = new Map([...shapes].map(([id, shape]) => [id, siteOf(shape)]));
   const obstaclesOf = obstaclesAmong([...sites.values()]);
-  const narrowPartOf = narrowPartsFor(
-    [...edges, ...connected, ...fixed],
-    parallelGap,
-  );
   const jobs = [
     ...edges.map((edge) => ({ ...edge, placed: undefined })),
     ...connected,
   ]
-    .flatMap((edge) => jobFor(edge, sites, { obstaclesOf, narrowPartOf }) ?? [])
+    .flatMap((edge) => jobFor(edge, sites, obstaclesOf) ?? [])
     .toSorted(byLength);
   const { loops, others } = splitLoops(jobs, parallelGap);
   const staying = [...fixed.map(({ points }) => points), ...loops.values()];
-  const known = staying.flatMap(stretchesOf);
   const everywhere = boxAround(
     [...sites.values()].map(({ silhouette }) => silhouette),
     MARGIN,
   );
-  const routed = findWays(others, known, everywhere, parallelGap);
-  const ways: Way[] = [
-    ...staying.map((points) => ({
-      points: points.map(([x, y]): Point => [x, y]),
-      job: undefined,
-    })),
-    ...routed,
-  ];
-  spread(ways, parallelGap);
+  const area = { everywhere, gap: parallelGap };
+  const routed = findRoutes(
+    withNarrowParts(others, fixed, area),
+    staying,
+    area,
+  );
   return Object.fromEntries([
     ...[...loops].map(
       ([job, points]) => [job.edge.id, orBetter(job, points)] as const,
@@ -97,15 +74,10 @@ function siteOf(shape: LayoutShape): Site {
   return { shape, silhouette, box: boxAround([silhouette]) };
 }
 
-interface Surroundings {
-  obstaclesOf: ReturnType<typeof obstaclesAmong>;
-  narrowPartOf: ReturnType<typeof narrowPartsFor>;
-}
-
 function jobFor(
   edge: LayoutEdge,
   sites: ReadonlyMap<string, Site>,
-  { obstaclesOf, narrowPartOf }: Surroundings,
+  obstaclesOf: ReturnType<typeof obstaclesAmong>,
 ): Job | undefined {
   const endOf = (id: string, placed: PlacedEnd | undefined) => {
     const site = sites.get(id);
@@ -124,8 +96,8 @@ function jobFor(
     { inner: own[0], around: target },
     { inner: own[1], around: source },
   ].find(({ inner, around }) => isInside(inner, around.silhouette))?.around;
-  const narrow = narrowPartOf(edge, source, target);
-  return { edge, source, target, outer, narrow, obstacles: obstaclesOf(own) };
+  const obstacles = obstaclesOf(own);
+  return { edge, source, target, outer, narrow: undefined, obstacles };
 }
 
 /** Short edges first, because long ones have more ways to choose from. */
@@ -138,18 +110,8 @@ function byLength(a: Job, b: Job): number {
 
 /** The loops, which don't depend on other edges, and the edges that need a way. */
 function splitLoops(jobs: readonly Job[], gap: number) {
-  const groups = new Map<string, Job[]>();
-  const others: Job[] = [];
-  for (const job of jobs) {
-    const { source, target } = job.edge;
-    if (!isLoop(job)) others.push(job);
-    else {
-      const key = JSON.stringify(
-        source < target ? [source, target] : [target, source],
-      );
-      groups.set(key, [...(groups.get(key) ?? []), job]);
-    }
-  }
+  const others = jobs.filter((job) => !isLoop(job));
+  const groups = groupByPair(jobs.filter(isLoop), ({ edge }) => edge);
   const loops = new Map<Job, Point[]>();
   for (const group of groups.values())
     for (const [i, points] of loopsOf(group, gap).entries()) {
@@ -162,27 +124,6 @@ function splitLoops(jobs: readonly Job[], gap: number) {
 const isLoop = ({ edge, source, target, outer }: Job) =>
   edge.source === edge.target ||
   (outer !== undefined && isTight(outer === target ? source : target, outer));
-
-function findWays(
-  jobs: readonly Job[],
-  known: readonly Stretch[],
-  everywhere: Box,
-  gap: number,
-): Routed[] {
-  const found = new Map<Job, Routed>();
-  const searches = new Map(
-    jobs.map((job) => [job, searchFor(job, everywhere)]),
-  );
-  for (let round = 0; round < ROUNDS; round++)
-    for (const [job, search] of searches) {
-      const others = [...found.values()].filter((one) => one.job !== job);
-      const around = [...known, ...others.flatMap((one) => one.stretches)];
-      const points =
-        search(around, round + 1 < ROUNDS) ?? loopsOf([job], gap)[0] ?? [];
-      found.set(job, { job, points, stretches: stretchesOf(points) });
-    }
-  return [...found.values()];
-}
 
 /** The final route. Where a way runs through its own shapes, because these overlap in an odd way, a loop is better. */
 function finish(job: Job, points: readonly Point[], gap: number): Point[] {

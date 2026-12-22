@@ -19,8 +19,8 @@ export const BESIDE = 10;
 const CLOSE_COST = 500;
 /** Crossing an edge. */
 const EDGE_COST = 120;
-/** Going straight where edges have no room side by side, which is worse than two bends. */
-const NARROW_COST = 400;
+/** Going straight where edges have no room side by side, which is worse than a way around one of the shapes. */
+const NARROW_COST = 1000;
 /** Running through a shape. A limit of this much forbids it. */
 export const SHAPE_COST = 10_000;
 /** Running through one of the edge's own shapes is always forbidden. */

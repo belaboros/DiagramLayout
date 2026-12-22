@@ -21,8 +21,8 @@ const samePoint = (a: Point, b: Point | undefined) =>
 /**
  * Puts one end of an edge at a place on the outline of its shape (FR-23). The other end and the bend points
  * stay, unless the algorithm is right-angled: then the edge gets a new route between its ends, and no other edge
- * changes (spec 0008, FR-9). Returns the same diagram if the end is there already, or if the edge would have no length or a loop
- * both ends in one place.
+ * changes (spec 0008, FR-9). Returns the same diagram if the end is there already, if the edge would have no length,
+ * or if both ends of a loop would be in one place.
  */
 export function moveEnd(
   diagram: Diagram,

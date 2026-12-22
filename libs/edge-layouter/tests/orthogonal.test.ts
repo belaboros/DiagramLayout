@@ -86,7 +86,7 @@ describe("500 random diagrams", { timeout: LONG }, () => {
     const problems = collect(randomDiagram, (input) => {
       const ids = input.shapes.map(({ id }) => id);
       const routes = rerouteEdges(input, ids, options);
-      // A placed end can lie inside the other shape; then no way is free.
+      // A placed end often lies inside the other shape, where no way is free.
       const edges = input.edges.filter(({ placed }) => !placed);
       return [
         ...misplacedEnds(input, routes),
@@ -247,20 +247,29 @@ describe("stretches side by side", () => {
     },
   );
 
-  it.each([2, 3, 5])(
-    "%d edges bend where the shapes hardly face each other (AC-6)",
-    (count) => {
-      const a = shapeAt("a", [0, 0], [100, 100]);
-      for (let offset = 0; offset <= 100; offset += 2)
-        for (const centre of [
-          [300, offset],
-          [offset, -300],
-        ] as Point[]) {
-          const shapes = [a, shapeAt("b", centre, [100, 100])];
+  /** The size of both shapes, and distances for 2, 3 and 5 edges; low shapes have less room. */
+  it.each<[size: Point, apart: Point, five: number]>([
+    [[100, 100], [11, 11], 11],
+    [[160, 80], [11, 11], 11],
+    [[120, 50], [11, 11], 6],
+    [[80, 40], [11, 6], 3],
+    [[80, 30], [6, 3], 1],
+  ])(
+    "edges bend where shapes of %j hardly face each other (AC-6)",
+    ([w, h], [two, three], five) => {
+      const a = shapeAt("a", [0, 0], [w, h]);
+      for (const [count, apart] of [
+        [2, two],
+        [3, three],
+        [5, five],
+      ] as const)
+        for (let offset = 0; offset <= h + 20; offset++) {
+          const shapes = [a, shapeAt("b", [w + 220, offset], [w, h])];
           const input = { shapes, edges: parallel(count) };
           const routes = layoutEdges(input, options);
-          expect(closeStretches(input.edges, routes, 11)).toEqual([]);
+          expect(closeStretches(input.edges, routes, apart)).toEqual([]);
           expect(crossedEdges(input.edges, routes)).toEqual([]);
+          expect(brokenOrthogonalRules(input, routes)).toEqual([]);
         }
     },
   );

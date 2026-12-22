@@ -64,6 +64,24 @@ export interface Stretch {
   to: number;
 }
 
+/** The same for all edges between two shapes. */
+export const pairOf = ({ source, target }: LayoutEdge) =>
+  JSON.stringify(source < target ? [source, target] : [target, source]);
+
+export function groupByPair<T>(
+  items: readonly T[],
+  edgeOf: (item: T) => LayoutEdge,
+): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const pair = pairOf(edgeOf(item));
+    const group = groups.get(pair);
+    if (group) group.push(item);
+    else groups.set(pair, [item]);
+  }
+  return groups;
+}
+
 export const otherAxis = (axis: Axis): Axis => (axis === 0 ? 1 : 0);
 
 /** The stretches of a route. Slanted parts, which only routes of other algorithms have, are left out. */
