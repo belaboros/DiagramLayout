@@ -11,6 +11,7 @@ import { registerAlgorithm } from "@diagram-layout/edge-layouter";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import type { ListResponse } from "../../src/api-contract/index.ts";
 import { App } from "../../src/app-shell/app.tsx";
+import { commandMessages } from "../../src/app-shell/copy.ts";
 import { edge, model, pagesFile, vertex } from "../drawio-import/support.ts";
 import { bentDiagram, clientWith, MOD } from "./support.ts";
 
@@ -59,6 +60,7 @@ test("the toolbar shows Open…, the editor's items and the file name, in this o
     "Zoom in",
     "Grid",
     "Copy for Draw.io",
+    "Export SVG",
     "Sample",
   ]);
 });
@@ -308,4 +310,14 @@ test("a clipboard that refuses the copy is reported", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain(
     "The diagram can't be copied: Not allowed",
   );
+});
+
+test("a successful export shows no message (AC-11)", () => {
+  expect(
+    commandMessages({
+      id: "export-svg",
+      ok: true,
+      svg: { text: "<svg/>", fileName: "tree.svg" },
+    }),
+  ).toBeUndefined();
 });

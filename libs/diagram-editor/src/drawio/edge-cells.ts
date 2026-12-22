@@ -9,7 +9,7 @@ import {
   writeStyle,
   type Style,
 } from "./styles.ts";
-import type { XmlElement } from "./xml.ts";
+import type { XmlElement } from "../xml/write-xml.ts";
 
 /** A shape an edge is connected to: its cell and its box. */
 export interface Terminal {

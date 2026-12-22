@@ -4,6 +4,7 @@ import type { HostItem, MenuEntry, ShownMenu } from "../src/items/types.ts";
 
 const STATE: ItemState = {
   hasDiagram: true,
+  hasShapes: true,
   canUndo: true,
   canRedo: false,
   grid: true,
@@ -41,10 +42,28 @@ describe("states of the built-ins (AC-8)", () => {
     const disabled = (id: string) => toolbar.find((i) => i.id === id)?.disabled;
     expect(disabled("undo")).toBe(false);
     expect(disabled("redo")).toBe(true);
-    const empty = resolveItems({}, { ...STATE, hasDiagram: false }).toolbar;
-    for (const id of ["layout", "fit", "zoom-in", "zoom-out", "copy"])
+    const empty = resolveItems(
+      {},
+      { ...STATE, hasDiagram: false, hasShapes: false },
+    ).toolbar;
+    for (const id of [
+      "layout",
+      "fit",
+      "zoom-in",
+      "zoom-out",
+      "copy",
+      "export-svg",
+    ])
       expect(empty.find((i) => i.id === id)?.disabled).toBe(true);
     expect(empty.find((i) => i.id === "grid")?.disabled).toBe(false);
+  });
+
+  it("export-svg is disabled without shapes (spec 0006, AC-2)", () => {
+    const disabled = (state: ItemState) =>
+      resolveItems({}, state).toolbar.find((i) => i.id === "export-svg")
+        ?.disabled;
+    expect(disabled({ ...STATE, hasShapes: false })).toBe(true);
+    expect(disabled(STATE)).toBe(false);
   });
 
   it("presses Grid when it is shown and offers the algorithms on Layout", () => {
@@ -80,7 +99,7 @@ describe("hide (AC-9)", () => {
       { chrome: "menubar", hide: ["view"] },
       STATE,
     );
-    expect(ids(menus)).toEqual(["edit", "layout"]);
+    expect(ids(menus)).toEqual(["file", "edit", "layout"]);
   });
 
   it("drops separators that would be first, last or doubled", () => {
@@ -128,6 +147,7 @@ describe("placement (AC-11)", () => {
       "zoom-in",
       "grid",
       "copy",
+      "export-svg",
       "last",
     ]);
   });
@@ -136,7 +156,6 @@ describe("placement (AC-11)", () => {
     const { menus, bar } = resolveItems(
       {
         chrome: "menubar",
-        menus: [{ id: "file", label: "File" }],
         items: [
           button("open", { menu: "file", shortcut: "Mod+O" }),
           button("save", { menu: "file" }),
@@ -148,6 +167,7 @@ describe("placement (AC-11)", () => {
     );
     expect(ids(menus)).toEqual(["file", "edit", "view", "layout"]);
     expect(entryIds(menu(menus, "file")?.entries ?? [])).toEqual([
+      "export-svg",
       "open",
       "save",
     ]);
@@ -179,7 +199,14 @@ describe("placement of menus and bar items (AC-11, FR-16)", () => {
       },
       STATE,
     );
-    expect(ids(menus)).toEqual(["edit", "view", "tools", "layout", "help"]);
+    expect(ids(menus)).toEqual([
+      "file",
+      "edit",
+      "view",
+      "tools",
+      "layout",
+      "help",
+    ]);
   });
 
   it("sends an item next to an unknown or hidden id to the end, with a warning", () => {
@@ -247,6 +274,12 @@ describe("duplicate ids (edge case)", () => {
       resolveItems({ menus: [{ id: "edit", label: "Mine" }] }, STATE),
     ).toThrow(/"edit"/);
     expect(() =>
+      resolveItems({ menus: [{ id: "file", label: "Mine" }] }, STATE),
+    ).toThrow(/"file"/);
+    expect(() =>
+      resolveItems({ items: [button("export-svg")] }, STATE),
+    ).toThrow(/"export-svg"/);
+    expect(() =>
       resolveItems(
         { contextMenu: { canvas: [button("c"), button("c")] } },
         STATE,
@@ -263,6 +296,7 @@ describe("empty chrome (edge case)", () => {
       "redo",
       "select-all",
       "copy",
+      "export-svg",
       "fit",
       "zoom-in",
       "zoom-out",
@@ -280,6 +314,39 @@ describe("empty chrome (edge case)", () => {
     expect(result.toolbar).toEqual([]);
     expect(result.menus).toEqual([]);
     expect(ids(result.active)).toContain("undo");
+  });
+});
+
+describe("Export SVG and the File menu (spec 0006, AC-1)", () => {
+  it("follows Copy for Draw.io in the toolbar", () => {
+    expect(ids(resolveItems({}, STATE).toolbar).slice(-2)).toEqual([
+      "copy",
+      "export-svg",
+    ]);
+  });
+
+  it("is in the File menu, the first built-in menu, and in no context menu", () => {
+    const { menus, context } = resolveItems({ chrome: "menubar" }, STATE);
+    expect(ids(menus)[0]).toBe("file");
+    expect(entryIds(menu(menus, "file")?.entries ?? [])).toEqual([
+      "export-svg",
+    ]);
+    for (const items of Object.values(context))
+      expect(ids(items)).not.toContain("export-svg");
+  });
+
+  it("is gone with hide export-svg, and the File menu with hide file", () => {
+    expect(
+      ids(resolveItems({ hide: ["export-svg"] }, STATE).toolbar),
+    ).not.toContain("export-svg");
+    const hidden = resolveItems(
+      { chrome: "menubar", hide: ["export-svg"] },
+      STATE,
+    );
+    expect(ids(hidden.menus)).not.toContain("file");
+    const noFile = resolveItems({ chrome: "menubar", hide: ["file"] }, STATE);
+    expect(ids(noFile.menus)).toEqual(["edit", "view", "layout"]);
+    expect(ids(noFile.active)).toContain("export-svg");
   });
 });
 

@@ -24,6 +24,7 @@ const BEFORE_0003 = [
 ] as const;
 
 const ADDED_IN_0003 = ["createEditor", "Editor", "mount"] as const;
+const ADDED_IN_0006 = ["toSvg"] as const;
 
 describe("public entry point (AC-6)", () => {
   it.each(BEFORE_0003)("still exports %s", (name) => {
@@ -31,6 +32,10 @@ describe("public entry point (AC-6)", () => {
   });
 
   it.each(ADDED_IN_0003)("exports %s", (name) => {
+    expect(library[name]).toBeDefined();
+  });
+
+  it.each(ADDED_IN_0006)("exports %s (spec 0006)", (name) => {
     expect(library[name]).toBeDefined();
   });
 });

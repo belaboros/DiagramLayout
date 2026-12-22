@@ -7,6 +7,7 @@ export const BUILT_INS: readonly BuiltInItem[] = [
   { id: "redo", kind: "button", label: "Redo", shortcut: "Mod+Shift+Z" },
   { id: "select-all", kind: "button", label: "Select all", shortcut: "Mod+A" },
   { id: "copy", kind: "button", label: "Copy for Draw.io" },
+  { id: "export-svg", kind: "button", label: "Export SVG" },
   { id: "fit", kind: "button", label: "Fit" },
   { id: "zoom-in", kind: "button", label: "Zoom in", icon: "+" },
   { id: "zoom-out", kind: "button", label: "Zoom out", icon: "−" },
@@ -31,10 +32,15 @@ export const TOOLBAR_ORDER: readonly string[] = [
   "zoom-in",
   "grid",
   "copy",
+  "export-svg",
 ];
 
-/** The Layout menu shows the algorithms of the item `layout`, one entry each. */
+/**
+ * The File menu comes first (spec 0006, FR-1); host items with `menu: "file"` follow Export SVG. The Layout menu
+ * shows the algorithms of the item `layout`, one entry each.
+ */
 export const BUILT_IN_MENUS: readonly BuiltInMenu[] = [
+  { id: "file", label: "File", entries: ["export-svg"] },
   {
     id: "edit",
     label: "Edit",

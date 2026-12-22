@@ -37,6 +37,8 @@ export interface EditorOptions extends ItemOptions {
   grid?: boolean;
   /** The id of the algorithm Layout Edges uses; left out, the first registered one. */
   algorithm?: string;
+  /** The name of the file Export SVG downloads; left out, `diagram.svg`. `.svg` is added if it is missing. */
+  svgFileName?: string;
 }
 
 /** What `<Editor>` draws. The same object until something changes. */
@@ -97,6 +99,7 @@ function itemStateOf(
 ): ItemState {
   return {
     hasDiagram: session.diagram !== undefined,
+    hasShapes: (session.diagram?.shapes.length ?? 0) > 0,
     canUndo: session.canUndo,
     canRedo: session.canRedo,
     grid,

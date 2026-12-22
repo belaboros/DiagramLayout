@@ -1,8 +1,11 @@
+// Writes XML for the copy for draw.io and the SVG export.
 // Adapted from OntologyTools, apps/ontology-diagram-editor/src/drawio/xml.ts at 9c1f0ad (Apache 2.0).
 
 export interface XmlElement {
   tag: string;
   attrs?: Readonly<Record<string, string | number>>;
+  /** Content before the children, escaped like the values of attributes. */
+  text?: string;
   children?: readonly XmlElement[];
 }
 
@@ -29,12 +32,14 @@ function escaped(value: string): string {
 export function writeXml({
   tag,
   attrs = {},
+  text = "",
   children = [],
 }: XmlElement): string {
   const pairs = Object.entries(attrs).map(
     ([name, value]) => ` ${name}="${escaped(String(value))}"`,
   );
   const start = `<${tag}${pairs.join("")}`;
-  if (children.length === 0) return `${start}/>`;
-  return `${start}>${children.map(writeXml).join("")}</${tag}>`;
+  if (text === "" && children.length === 0) return `${start}/>`;
+  const content = escaped(text) + children.map(writeXml).join("");
+  return `${start}>${content}</${tag}>`;
 }

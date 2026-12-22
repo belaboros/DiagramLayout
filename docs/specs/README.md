@@ -13,3 +13,4 @@ This table indexes **every** spec, at both levels.
 | 0003 | [Reusable diagram editor for applications in other repos](0003-reusable-diagram-editor/spec.md) | system | implemented |
 | 0004 | [Show / hide grid toggle](0004-show-hide-grid-toggle/spec.md) | system | implemented |
 | 0005 | [Development workflow inside the Claude Code sandbox](0005-workflow-inside-the-claude-sandbox/spec.md) | system | implemented |
+| 0006 | [Export SVG toolbar button / menu item](0006-export-svg/spec.md) | system | implemented |

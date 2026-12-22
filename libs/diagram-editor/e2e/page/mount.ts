@@ -1,5 +1,6 @@
-// A host page without Preact in its own code (AC-5): `mount` for each `[data-editor]` element, with host items, a
-// File menu, context menu items and a log of the events. `?chrome=menubar` shows a menu bar, `?bare` no editor.
+// A host page without Preact in its own code (AC-5): `mount` for each `[data-editor]` element, with host items in
+// the built-in File menu, context menu items and a log of the events. `?chrome=menubar` shows a menu bar, `?bare`
+// no editor, `?big` a diagram of 500 shapes and 800 edges.
 import {
   mount,
   type Chrome,
@@ -7,7 +8,7 @@ import {
   type ItemContext,
   type MountedEditor,
 } from "@diagram-layout/diagram-editor";
-import { diagram } from "./diagram.ts";
+import { bigDiagram, diagram } from "./diagram.ts";
 
 /** One line of the log: an event of the editor, or an action of a host item. */
 interface Entry {
@@ -36,9 +37,8 @@ function optionsFor(name: string): EditorOptions {
     record(name, "action", { id, context });
   };
   return {
-    diagram,
+    diagram: params.has("big") ? bigDiagram() : diagram,
     chrome: (params.get("chrome") ?? "toolbar") as Chrome,
-    menus: [{ id: "file", label: "File" }],
     items: [
       {
         id: "open",

@@ -80,6 +80,7 @@ describe("chrome (AC-7)", () => {
         "zoom-in",
         "grid",
         "copy",
+        "export-svg",
       ],
     });
     expect(screen.queryByRole("toolbar")).toBeNull();
@@ -106,6 +107,7 @@ describe("toolbar (FR-11)", () => {
       "Zoom in",
       "Grid",
       "Copy for Draw.io",
+      "Export SVG",
     ]);
     expect(screen.getByRole("button", { name: "Zoom in" }).textContent).toBe(
       "+",
@@ -246,6 +248,7 @@ describe("host items (AC-10, AC-11)", () => {
       "Zoom in",
       "Grid",
       "Copy for Draw.io",
+      "Export SVG",
       "Export",
       "Level",
       "a.drawio",
@@ -378,7 +381,6 @@ describe("keyboard in the toolbar (AC-21)", () => {
 
 const FILE_MENU: EditorOptions = {
   chrome: "menubar",
-  menus: [{ id: "file", label: "File" }],
   items: [
     { id: "open", kind: "button", label: "Open…", menu: "file" },
     {
@@ -444,7 +446,11 @@ describe("menu bar (AC-12)", () => {
       /^(Meta|Control)\+Z$/,
     );
     fireEvent.keyDown(focused(), { key: "Escape" });
-    openMenu("File");
+    expect(entryNames(openMenu("File"))).toEqual([
+      "Export SVG",
+      "Open…",
+      "Save…",
+    ]);
     const save = screen.getByRole("menuitem", { name: "Save…" });
     expect(save.querySelector(".de-shortcut")?.textContent).toMatch(
       /^(⌘S|Ctrl\+S)$/,
@@ -522,7 +528,7 @@ describe("menu bar entries (AC-12)", () => {
     show({ ...FILE_MENU, hide: ["view"] });
     expect(menuNames()).toEqual(["File", "Edit", "Layout"]);
     cleanup();
-    show({ chrome: "menubar", hide: ["edit", "view", "layout"] });
+    show({ chrome: "menubar", hide: ["file", "edit", "view", "layout"] });
     expect(screen.queryByRole("menubar")).toBeNull();
   });
 });
@@ -535,6 +541,10 @@ describe("keyboard in the menu bar (AC-21)", () => {
     file.focus();
     fireEvent.keyDown(focused(), { key: "ArrowDown" });
     expect(file.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(
+      screen.getByRole("menuitem", { name: "Export SVG" }),
+    );
+    fireEvent.keyDown(focused(), { key: "ArrowDown" });
     expect(document.activeElement).toBe(
       screen.getByRole("menuitem", { name: "Open…" }),
     );

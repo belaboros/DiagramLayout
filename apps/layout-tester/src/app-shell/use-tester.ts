@@ -9,6 +9,7 @@ import {
 import { useRef, useState } from "preact/hooks";
 import type { ApiClient } from "./api-client.ts";
 import { commandMessages, errorMessage } from "./copy.ts";
+import { exportName } from "./export-name.ts";
 import { problem, reasonOf, type Message } from "./messages.tsx";
 import { readDrawio, readOntology, type Opened } from "./open-file.ts";
 import { readGridShown, rememberGrid } from "./use-grid-choice.ts";
@@ -70,6 +71,7 @@ function useEditor(
       diagram: sample,
       grid: readGridShown(),
       items: hostItems(sample ? "Sample" : "No diagram", onOpen),
+      svgFileName: exportName(undefined, undefined),
     });
     rememberGrid(created);
     created.on("command", (event) => {
@@ -94,11 +96,15 @@ export function useTester(
   const pages = usePageChoice();
   const startRequest = useRequests();
 
-  /** Shows what `read` gives; if it fails, a message says why after `failure`, and the open diagram stays. */
+  /**
+   * Shows what `read` gives; if it fails, a message says why after `failure`, and the open diagram stays.
+   * `path` is the opened file, which names the export; undefined for a pasted text.
+   */
   const show = async (
     name: string,
     failure: string,
     read: () => Promise<Opened | undefined>,
+    path?: string,
   ) => {
     pages.cancel();
     const isLast = startRequest();
@@ -108,7 +114,10 @@ export function useTester(
       editor.open(opened.diagram);
       const title =
         opened.page === undefined ? name : `${name} · ${opened.page}`;
-      editor.setOptions({ items: hostItems(title, onOpen) });
+      editor.setOptions({
+        items: hostItems(title, onOpen),
+        svgFileName: exportName(path, opened.page),
+      });
       setMessages(opened.messages);
       return true;
     } catch (error) {
@@ -118,12 +127,17 @@ export function useTester(
   };
 
   const open = (path: string) =>
-    show(path, `${path} can't be opened`, async () => {
-      const file = await client.file(path);
-      return file.kind === "ontology"
-        ? readOntology(file)
-        : readDrawio(file.text, pages.ask);
-    });
+    show(
+      path,
+      `${path} can't be opened`,
+      async () => {
+        const file = await client.file(path);
+        return file.kind === "ontology"
+          ? readOntology(file)
+          : readDrawio(file.text, pages.ask);
+      },
+      path,
+    );
 
   const paste = async (text: string) => {
     if (text.trim())

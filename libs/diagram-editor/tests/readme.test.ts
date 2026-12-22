@@ -55,6 +55,7 @@ const OPTIONS = [
   "contextMenu",
   "grid",
   "algorithm",
+  "svgFileName",
 ];
 
 describe("diagram-editor README", () => {
@@ -79,6 +80,12 @@ describe("diagram-editor README", () => {
     ["CSS custom property", THEME_PROPERTIES],
   ])("names every %s", (_, names) => {
     expect(names.filter((name) => !named(name))).toEqual([]);
+  });
+
+  it("tells hosts that the ids file and export-svg are taken, and the svg field (spec 0006)", () => {
+    expect(text).toMatch(/`file` and `export-svg` are taken/);
+    expect(text).toContain("`{ id, ok, detail?, svg? }`");
+    expect(text).not.toContain('menus: [{ id: "file"');
   });
 
   it("names the classes a host may rely on", () => {

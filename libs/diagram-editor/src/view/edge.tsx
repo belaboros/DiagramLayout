@@ -3,6 +3,7 @@ import { labelPosition } from "../edits/labels.ts";
 import type { DiagramEdge } from "../model/diagram.ts";
 import { LABEL_BACKGROUND } from "../model/measures.ts";
 import type { Marker, Markers } from "./arrowheads.ts";
+import { routePath } from "./drawn.ts";
 import { CANVAS, PAINT, edgeAttrs } from "./look.ts";
 import { TextBlock } from "./text.tsx";
 
@@ -48,7 +49,7 @@ interface EdgeViewProps {
 export function EdgeView(props: Readonly<EdgeViewProps>) {
   const { edge, urlOf, selected, onPointerDown, onLabelPointerDown } = props;
   const { points, look, label } = edge;
-  const path = `M${points.map((point) => point.join(" ")).join(" L")}`;
+  const path = routePath(points);
   const [x, y] = labelPosition(edge);
   return (
     <g class="edge" data-id={edge.id}>

@@ -5,8 +5,11 @@ import {
   layOutAll,
   zoomAt,
   ZOOM_FACTOR,
+  toSvg,
   type Diagram,
+  type SvgFile,
 } from "../src/index.ts";
+import { svgFileName } from "../src/svg/file-name.ts";
 import { edge, IMPROVED, shape } from "./support.ts";
 
 const DIAGRAM: Diagram = {
@@ -150,6 +153,155 @@ describe("copy (AC-8)", () => {
     await settle();
     expect(commands).toEqual([]);
     expect(errors).toEqual([{ id: "copy", error: new Error("denied") }]);
+  });
+});
+
+/** A page with a document whose links record what they would download. */
+function stubDownload() {
+  const links: { href: string; download: string; clicked: boolean }[] = [];
+  const blobs = new Map<string, Blob>();
+  vi.spyOn(URL, "createObjectURL").mockImplementation((blob) => {
+    const url = `blob:${String(blobs.size + 1)}`;
+    blobs.set(url, blob as Blob);
+    return url;
+  });
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+  const createElement = () => {
+    const link = { href: "", download: "", clicked: false, style: {} };
+    links.push(link);
+    return {
+      ...link,
+      set href(value: string) {
+        link.href = value;
+      },
+      set download(value: string) {
+        link.download = value;
+      },
+      style: link.style,
+      click: () => {
+        link.clicked = true;
+      },
+      remove: () => undefined,
+    };
+  };
+  vi.stubGlobal("document", {
+    createElement,
+    body: { appendChild: () => undefined },
+  });
+  /** The clicked downloads: file name, type and text. */
+  const downloads = () =>
+    Promise.all(
+      links
+        .filter(({ clicked }) => clicked)
+        .map(async ({ href, download }) => {
+          const blob = blobs.get(href);
+          return {
+            fileName: download,
+            type: blob?.type,
+            text: await blob?.text(),
+          };
+        }),
+    );
+  return downloads;
+}
+
+describe("the file name (spec 0006, FR-8)", () => {
+  it("is diagram.svg when left out or blank, and ends in .svg", () => {
+    expect(svgFileName(undefined)).toBe("diagram.svg");
+    expect(svgFileName("  ")).toBe("diagram.svg");
+    expect(svgFileName("report")).toBe("report.svg");
+    expect(svgFileName("report.svg")).toBe("report.svg");
+    expect(svgFileName("Report.SVG")).toBe("Report.SVG");
+    expect(svgFileName("tree.drawio")).toBe("tree.drawio.svg");
+  });
+});
+
+describe("export-svg (spec 0006)", () => {
+  it("downloads diagram.svg of type image/svg+xml (AC-7)", async () => {
+    const downloads = stubDownload();
+    const { editor } = opened();
+    expect(editor.run("export-svg")).toBe(true);
+    expect(await downloads()).toEqual([
+      {
+        fileName: "diagram.svg",
+        type: "image/svg+xml",
+        text: toSvg(DIAGRAM),
+      },
+    ]);
+  });
+
+  it("names the file from the option, with .svg added once (AC-7)", async () => {
+    const downloads = stubDownload();
+    const { editor } = opened();
+    editor.setOptions({ svgFileName: "report" });
+    editor.run("export-svg");
+    editor.setOptions({ svgFileName: "report.svg" });
+    editor.run("export-svg");
+    expect((await downloads()).map(({ fileName }) => fileName)).toEqual([
+      "report.svg",
+      "report.svg",
+    ]);
+  });
+
+  it("tells the SVG: the text and name of the download (AC-8)", async () => {
+    const downloads = stubDownload();
+    const { editor, commands } = opened();
+    editor.setOptions({ svgFileName: "report" });
+    editor.run("export-svg");
+    const [download] = await downloads();
+    const svg: SvgFile = { text: download?.text ?? "", fileName: "report.svg" };
+    expect(commands).toEqual([{ id: "export-svg", ok: true, svg }]);
+  });
+});
+
+describe("export-svg without a page, empty or zoomed (spec 0006)", () => {
+  it("still tells the SVG when there is no page to download in", () => {
+    const { editor, commands } = opened();
+    editor.run("export-svg");
+    expect(commands).toEqual([
+      {
+        id: "export-svg",
+        ok: true,
+        svg: { text: toSvg(DIAGRAM), fileName: "diagram.svg" },
+      },
+    ]);
+  });
+
+  it("is disabled on an empty diagram, enabled with one shape (AC-2)", () => {
+    const editor = createEditor({ diagram: { shapes: [], edges: [] } });
+    expect(editor.run("export-svg")).toBe(false);
+    editor.open({ shapes: [shape("a", [0, 0, 40, 40])], edges: [] });
+    expect(editor.run("export-svg")).toBe(true);
+  });
+
+  it("gives the same text at any zoom and pan (AC-5)", () => {
+    const { editor, commands } = opened();
+    editor.run("export-svg");
+    editor.setViewport({ tx: -130, ty: 75, scale: 0.5 });
+    editor.run("export-svg");
+    const texts = (commands as { svg?: SvgFile }[]).map(({ svg }) => svg?.text);
+    expect(texts).toHaveLength(2);
+    expect(texts[1]).toBe(texts[0]);
+  });
+
+  it("changes nothing: diagram, selection, viewport and history (AC-9)", () => {
+    const { editor } = opened();
+    editor.setViewport({ tx: 10, ty: 20, scale: 0.5 });
+    editor.select(["a"]);
+    editor.session.edit((diagram) => ({
+      ...diagram,
+      shapes: diagram.shapes.map((one) =>
+        one.id === "a" ? { ...one, x: one.x + 20 } : one,
+      ),
+    }));
+    const before = editor.state();
+    editor.run("export-svg");
+    const after = editor.state();
+    expect(after.session.diagram).toBe(before.session.diagram);
+    expect(after.session.selection).toBe(before.session.selection);
+    expect(after.viewport).toBe(before.viewport);
+    editor.run("undo");
+    expect(editor.diagram()).toBe(DIAGRAM);
   });
 });
 

@@ -12,3 +12,4 @@ Scope: `system` or the name of one app; decided by `/spec` (until then `TBD`).
 | 0003 | [Reusable diagram editor for applications in other repos](0003-reusable-diagram-editor.md) | system | done | [spec 0003](../specs/0003-reusable-diagram-editor/spec.md) |
 | 0004 | [Show / hide grid toggle](0004-show-hide-grid-toggle.md) | system | done | [spec 0004](../specs/0004-show-hide-grid-toggle/spec.md), [plan](../specs/0004-show-hide-grid-toggle/plan.md) |
 | 0005 | [Development workflow inside the Claude Code sandbox](0005-workflow-inside-the-claude-sandbox.md) | system | done | [spec 0005](../specs/0005-workflow-inside-the-claude-sandbox/spec.md), [plan](../specs/0005-workflow-inside-the-claude-sandbox/plan.md), ADR-1011 |
+| 0006 | [Export SVG toolbar button / menu item](0006-export-svg.md) | system | done | [spec 0006](../specs/0006-export-svg/spec.md), [plan](../specs/0006-export-svg/plan.md), ADR-1012 |
