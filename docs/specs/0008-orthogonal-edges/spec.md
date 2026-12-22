@@ -1,6 +1,6 @@
 # Spec 0008 · Orthogonal option for Layout Edges
 
-- **Status:** draft
+- **Status:** approved
 - **Scope:** system (libraries `edge-layouter` and `diagram-editor`, app `layout-tester`)
 - **Idea:** [0008-orthogonal-edges](../../ideas/0008-orthogonal-edges.md)
 - **Last updated:** 2026-12-22
@@ -84,4 +84,4 @@ The terms of [spec 0001](../0001-edge-layouter/spec.md#terms) and [spec 0002](..
 - **Ends placed by hand on a side that faces away:** the route leaves the shape on that side and goes around it.
 
 ## Open questions
-- Should "Layout Nodes" make "Orthogonal" the chosen algorithm (FR-10)? Drafted as yes; otherwise the user has to choose it first, which re-routes all edges.
+- None. "Layout Nodes" makes "Orthogonal" the chosen algorithm (idea Q2); the plan chooses how the routes are computed.

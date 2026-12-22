@@ -1,9 +1,9 @@
 # 0008 · Orthogonal option for Layout Edges
 
-- **Status:** specifying
+- **Status:** specified
 - **Scope:** system
 - **Captured:** 2026-12-22
-- **Spec:** [0008-orthogonal-edges](../specs/0008-orthogonal-edges/spec.md) (draft)
+- **Spec:** [0008-orthogonal-edges](../specs/0008-orthogonal-edges/spec.md) (approved)
 
 ## Original idea
 
@@ -31,3 +31,24 @@ Append one entry per question, oldest first. Never delete entries.
 **Options offered:** none
 **A:** Confirmed for elkjs 0.12.2, by running each of its 12 algorithms on a small diagram. Those that give right-angled routes around shapes move the shapes, also with all interactive options on; "stress" with fixed shapes keeps them but draws slanted lines; "fixed" needs the routes as input. ELK for Java has Libavoid, which routes edges only, but elkjs reports it as not found. `libavoid-js` is a separate package with the same router (not tried).
 **Effect:** The spec names the check, and `libavoid-js` as the alternative to an algorithm of our own.
+
+### 2026-12-22 · spec · Q2
+**Asked by:** Claude
+**Q:** [spec · clarifying question] After "Layout Nodes", should "Orthogonal" become the ticked option in "Layout Edges"? I recommend yes.
+**Options offered:** free text (recommended: yes)
+**A:** yes, I accept 1, 2, and 3. compare libavoid-js to our own algorithm.
+**Effect:** FR-10 stays as drafted; the open question is closed.
+
+### 2026-12-22 · spec · Q3
+**Asked by:** Claude
+**Q:** [spec · approval] Do you approve how "Orthogonal" should behave? The choice of algorithm stays open until the comparison.
+**Options offered:** free text
+**A:** yes, I accept 1, 2, and 3. compare libavoid-js to our own algorithm.
+**Effect:** Spec 0008 approved; idea set to specified. The plan chooses the algorithm after the comparison.
+
+### 2026-12-22 · spec · Q4
+**Asked by:** Claude
+**Q:** [Claude] May I download libavoid-js 0.5.0 from npm (about 1 MB) into a temporary folder outside the repository, to compare it with a first version of our own?
+**Options offered:** free text
+**A:** yes, I accept 1, 2, and 3. compare libavoid-js to our own algorithm.
+**Effect:** Both are compared on the ACME diagrams, outside the repository.

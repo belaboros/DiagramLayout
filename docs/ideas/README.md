@@ -14,4 +14,4 @@ Scope: `system` or the name of one app; decided by `/spec` (until then `TBD`).
 | 0005 | [Development workflow inside the Claude Code sandbox](0005-workflow-inside-the-claude-sandbox.md) | system | done | [spec 0005](../specs/0005-workflow-inside-the-claude-sandbox/spec.md), [plan](../specs/0005-workflow-inside-the-claude-sandbox/plan.md), ADR-1011 |
 | 0006 | [Export SVG toolbar button / menu item](0006-export-svg.md) | system | done | [spec 0006](../specs/0006-export-svg/spec.md), [plan](../specs/0006-export-svg/plan.md), ADR-1012 |
 | 0007 | [Layout Nodes button](0007-layout-nodes.md) | system | done | [spec 0007](../specs/0007-layout-nodes/spec.md), [plan](../specs/0007-layout-nodes/plan.md), ADR-1013 |
-| 0008 | [Orthogonal option for Layout Edges](0008-orthogonal-edges.md) | system | specifying | [spec 0008](../specs/0008-orthogonal-edges/spec.md) |
+| 0008 | [Orthogonal option for Layout Edges](0008-orthogonal-edges.md) | system | specified | [spec 0008](../specs/0008-orthogonal-edges/spec.md) |
