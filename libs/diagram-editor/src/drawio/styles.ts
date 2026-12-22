@@ -151,12 +151,16 @@ const ARROWS: Record<Arrowhead, [name: string, isFilled: 0 | 1]> = {
   "hollow-circle": ["oval", 0],
 };
 
+/** For edges, draw.io uses half of `arcSize` as the radius. */
+const bendStyle = ({ bendRadius = 0 }: EdgeLook): Style =>
+  bendRadius > 0 ? { rounded: 1, arcSize: 2 * bendRadius } : { rounded: 0 };
+
 export function edgeStyle(look: EdgeLook): Style {
   const [start, end] = [ARROWS[look.start], ARROWS[look.end]];
   const size = arrowSize(look);
   return {
     edgeStyle: "none",
-    rounded: 0,
+    ...bendStyle(look),
     html: 0,
     strokeColor: look.stroke,
     strokeWidth: look.strokeWidth,

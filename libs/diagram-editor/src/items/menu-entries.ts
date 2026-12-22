@@ -14,7 +14,7 @@ export type Slot =
 export function toEntries(slot: Slot): MenuEntry[] {
   if ("separator" in slot) return [{ type: "separator" }];
   const { item } = slot;
-  if (item.kind !== "split") return [{ type: "item", item }];
+  if (item.kind !== "split" || item.options) return [{ type: "item", item }];
   return (item.choices ?? []).map((choice) => ({
     type: "choice",
     item,

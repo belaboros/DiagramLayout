@@ -20,7 +20,16 @@ export type PopupEntry =
       /** For `aria-keyshortcuts`, such as "Meta+Z". */
       keys?: string;
       className?: string;
+      /** The menu stays open after the choice. */
+      staysOpen?: boolean;
       onChoose: () => void;
+    }
+  /** Entries under a heading in the same menu. */
+  | {
+      type: "group";
+      key: string;
+      label: string;
+      entries: readonly PopupEntry[];
     }
   | {
       type: "submenu";
@@ -48,7 +57,7 @@ const VERTICAL = ["ArrowUp", "ArrowDown"] as const;
 const itemsOf = (menu: HTMLElement) =>
   [
     ...menu.querySelectorAll<HTMLButtonElement>(
-      ":scope > .de-menu-entry > button",
+      ":scope > .de-menu-entry > button, :scope > .de-menu-group > .de-menu-entry > button",
     ),
   ].filter((button) => !button.disabled);
 
@@ -110,6 +119,17 @@ function Entry({ entry, onClose }: Readonly<EntryProps>) {
   if (entry.type === "separator") return <div role="separator" />;
   if (entry.type === "submenu")
     return <Submenu entry={entry} onClose={onClose} />;
+  if (entry.type === "group")
+    return (
+      <div class="de-menu-group" role="group" aria-label={entry.label}>
+        <div class="de-menu-heading" aria-hidden="true">
+          {entry.label}
+        </div>
+        {entry.entries.map((one) => (
+          <Entry key={one.key} entry={one} onClose={onClose} />
+        ))}
+      </div>
+    );
   const checked = entry.role === "menuitem" ? undefined : !!entry.checked;
   return (
     <div class="de-menu-entry" role="none">
@@ -122,7 +142,7 @@ function Entry({ entry, onClose }: Readonly<EntryProps>) {
         aria-checked={checked}
         aria-keyshortcuts={entry.keys}
         onClick={() => {
-          onClose("chosen");
+          if (!entry.staysOpen) onClose("chosen");
           entry.onChoose();
         }}
       >

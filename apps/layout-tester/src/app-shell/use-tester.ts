@@ -6,6 +6,7 @@ import {
   type EditorHandle,
   type HostItem,
 } from "@diagram-layout/diagram-editor";
+import { elkLayouter } from "@diagram-layout/diagram-editor/elk";
 import { useRef, useState } from "preact/hooks";
 import type { ApiClient } from "./api-client.ts";
 import { commandMessages, errorMessage } from "./copy.ts";
@@ -72,6 +73,7 @@ function useEditor(
       grid: readGridShown(),
       items: hostItems(sample ? "Sample" : "No diagram", onOpen),
       svgFileName: exportName(undefined, undefined),
+      nodeLayouter: elkLayouter(),
     });
     rememberGrid(created);
     created.on("command", (event) => {

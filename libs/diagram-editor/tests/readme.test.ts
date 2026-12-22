@@ -9,6 +9,7 @@ import type {
 } from "@diagram-layout/diagram-editor";
 import { THEME_PROPERTIES } from "../src/chrome/styles.ts";
 import { BUILT_IN_IDS, BUILT_IN_MENU_IDS } from "../src/items/built-ins.ts";
+import { LAYOUT_NODES_IDS } from "../src/items/layout-nodes.ts";
 import editorReadme from "../README.md?raw";
 
 // `satisfies` makes the type check fail when a kind, command or event is added and not listed here.
@@ -56,6 +57,7 @@ const OPTIONS = [
   "grid",
   "algorithm",
   "svgFileName",
+  "nodeLayouter",
 ];
 
 describe("diagram-editor README", () => {
@@ -72,6 +74,7 @@ describe("diagram-editor README", () => {
 
   it.each([
     ["built-in item", BUILT_IN_IDS],
+    ["item of Layout Nodes", LAYOUT_NODES_IDS],
     ["built-in menu", BUILT_IN_MENU_IDS],
     ["item kind", Object.keys(KINDS)],
     ["command", Object.keys(COMMANDS)],

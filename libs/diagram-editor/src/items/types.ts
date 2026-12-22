@@ -1,5 +1,6 @@
 // The items of the toolbar, menu bar and context menus (spec 0003, FR-11 to FR-16, FR-20).
 import type { Point } from "@diagram-layout/edge-layouter";
+import type { NodeLayouter } from "../node-layout/types.ts";
 
 /** The kinds a host item can have (FR-13). */
 export type ItemKind = "button" | "toggle" | "dropdown" | "picker" | "status";
@@ -64,8 +65,8 @@ export interface HostContextMenu {
   canvas?: readonly HostItem[];
 }
 
-/** A built-in item kind; "split" is Layout Edges: a button and a list of the algorithms. */
-type BuiltInKind = "button" | "toggle" | "split";
+/** A built-in item kind; "split" is a button with a list beside it: of algorithms, or of the options of Layout Nodes. */
+type BuiltInKind = "button" | "toggle" | "split" | "picker";
 
 /** A built-in item as the library defines it, before its state is known. */
 export interface BuiltInItem {
@@ -95,6 +96,8 @@ export interface ShownItem {
   pressed?: boolean;
   choices?: readonly ItemChoice[];
   value?: string;
+  /** Layout Nodes only: pickers shown as groups in its list. */
+  options?: readonly ShownItem[];
   shortcut?: string;
   className?: string;
   /** Whether the library defines it. */
@@ -134,4 +137,6 @@ export interface ItemOptions {
   items?: readonly HostItem[];
   menus?: readonly HostMenu[];
   contextMenu?: HostContextMenu;
+  /** Places the nodes for Layout Nodes, for example `elkLayouter()`. Left out, there is no such item (ADR-1013). */
+  nodeLayouter?: NodeLayouter;
 }

@@ -1,11 +1,10 @@
 // What the importers make of a file or a pasted text.
-import type { Diagram } from "@diagram-layout/diagram-editor";
+import { createMeasurer, type Diagram } from "@diagram-layout/diagram-editor";
 import { importPage, readPages } from "../drawio-import/index.ts";
 import {
   readOntologyLayout,
   type OntologyFiles,
 } from "../ontology-import/index.ts";
-import { createMeasurer } from "./measure.ts";
 import { problem, type Message } from "./messages.tsx";
 
 export interface Opened {

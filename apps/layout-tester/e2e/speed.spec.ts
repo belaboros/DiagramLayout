@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { edge, model, vertex } from "../tests/drawio-import/support.ts";
+import { largeModel } from "./large.ts";
 import { hold, open, test } from "./support.ts";
 
 /** AC-33; CI machines are slower and shared. */
@@ -8,23 +8,12 @@ const STEPS = 40;
 
 const [COLUMNS, SHAPES, EDGES] = [20, 200, 300];
 /** Shape 0 has 20 edges, the others have 2 or 3. */
-const large = model(
-  [
-    ...Array.from({ length: SHAPES }, (_, i) =>
-      vertex(`s${String(i)}`, {
-        value: `Shape ${String(i)}`,
-        at: [(i % COLUMNS) * 160, Math.floor(i / COLUMNS) * 120, 100, 50],
-      }),
-    ),
-    ...Array.from({ length: EDGES }, (_, i) => {
-      const source = i < 20 ? 0 : i % SHAPES;
-      const target = (source + 1 + ((i * 37) % (SHAPES - 1))) % SHAPES;
-      return edge(`e${String(i)}`, `s${String(source)} s${String(target)}`, {
-        value: `Edge ${String(i)}`,
-      });
-    }),
-  ].join(""),
-);
+const large = largeModel({
+  columns: COLUMNS,
+  shapes: SHAPES,
+  edges: EDGES,
+  sourceOf: (i) => (i < 20 ? 0 : i % SHAPES),
+});
 
 /**
  * The time in ms of the next step of the drag that is going on, with drawing. It starts in a frame, so it doesn't

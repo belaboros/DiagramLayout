@@ -49,7 +49,7 @@ interface EdgeViewProps {
 export function EdgeView(props: Readonly<EdgeViewProps>) {
   const { edge, urlOf, selected, onPointerDown, onLabelPointerDown } = props;
   const { points, look, label } = edge;
-  const path = routePath(points);
+  const path = routePath(points, look.bendRadius);
   const [x, y] = labelPosition(edge);
   return (
     <g class="edge" data-id={edge.id}>

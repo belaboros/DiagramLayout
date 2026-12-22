@@ -82,6 +82,23 @@ export function choiceEntries(
   }));
 }
 
+/** The options of Layout Nodes: a group of radio entries for each, in a list that stays open. */
+const optionGroups = (options: readonly ShownItem[], run: Run): PopupEntry[] =>
+  options.map((option) => ({
+    type: "group",
+    key: option.id,
+    label: option.label,
+    entries: choiceEntries(option, ({ value }) => {
+      run(option.id, value);
+    }).map((entry) => ({ ...entry, staysOpen: true })),
+  }));
+
+/** The names of the "▾" of a split button and of its list. */
+const splitNames = ({ options, label }: ShownItem) =>
+  options
+    ? { button: `${label}: options`, list: `${label}: options` }
+    : { button: "Choose the algorithm", list: "Algorithms" };
+
 interface PopupButtonProps extends ItemProps {
   /** Split: the button beside the main one, with only "▾". */
   isSplit: boolean;
@@ -93,10 +110,12 @@ interface PopupButtonProps extends ItemProps {
 function PopupButton(props: Readonly<PopupButtonProps>) {
   const { item, run, isSplit, trigger } = props;
   const { isOpen, setOpen, close } = props.popup;
-  const entries = choiceEntries(item, ({ value }) => {
-    run(item.id, value);
-  });
-  const name = isSplit ? "Choose the algorithm" : nameOf(item);
+  const entries = item.options
+    ? optionGroups(item.options, run)
+    : choiceEntries(item, ({ value }) => {
+        run(item.id, value);
+      });
+  const name = isSplit ? splitNames(item).button : nameOf(item);
   return (
     <>
       <button
@@ -122,7 +141,7 @@ function PopupButton(props: Readonly<PopupButtonProps>) {
       {isOpen ? (
         <Menu
           entries={entries}
-          label={isSplit ? "Algorithms" : item.label}
+          label={isSplit ? splitNames(item).list : item.label}
           onClose={close}
         />
       ) : null}
@@ -144,7 +163,14 @@ function Popup({ item, run }: Readonly<ItemProps>) {
       }}
     >
       {isSplit ? (
-        <ItemButton item={{ ...item, kind: "button" }} run={run} />
+        <ItemButton
+          item={{ ...item, kind: "button" }}
+          run={(id) => {
+            // The list of options stays open after a choice; it would cover the new layout.
+            if (item.options) popup.close("tab");
+            run(id);
+          }}
+        />
       ) : null}
       <PopupButton
         item={item}

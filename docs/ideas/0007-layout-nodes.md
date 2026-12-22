@@ -1,9 +1,9 @@
 # 0007 · Layout Nodes button
 
-- **Status:** specified
+- **Status:** in-progress
 - **Scope:** system
 - **Captured:** 2026-12-22
-- **Spec:** [0007-layout-nodes](../specs/0007-layout-nodes/spec.md) (approved)
+- **Spec:** [0007-layout-nodes](../specs/0007-layout-nodes/spec.md) (approved) · [plan](../specs/0007-layout-nodes/plan.md) (approved), ADR-1013
 
 ## Original idea
 
@@ -47,3 +47,10 @@ Append one entry per question, oldest first. Never delete entries.
 **Options offered:** free text
 **A:** yes, I approve point 1 and 2.
 **Effect:** Spec 0007 approved; idea set to specified.
+
+### 2026-12-22 · plan · Q3
+**Asked by:** Claude
+**Q:** [plan · plan approval] Do you approve plan 0007 with its 10 tasks and ADR-1013, including adding elkjs from npm? After your yes I'll build all 10 tasks on the branch `claude/project-thread-zqackf`, without publishing a release.
+**Options offered:** free text
+**A:** I approve it.
+**Effect:** Plan 0007 approved; ADR-1013 accepted; implementation started.

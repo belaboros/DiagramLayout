@@ -1,5 +1,6 @@
 // Checks the host's items before anything is shown (spec 0003, edge case "an id that already exists").
-import { BUILT_IN_IDS, BUILT_IN_MENU_IDS } from "./built-ins.ts";
+import { BUILT_IN_MENU_IDS } from "./built-ins.ts";
+import { builtInsOf } from "./layout-nodes.ts";
 import type { ItemOptions } from "./types.ts";
 
 function checkUnique(
@@ -18,14 +19,12 @@ function checkUnique(
 }
 
 /** Throws an error naming the id if a host item or menu has an id that is already taken. */
-export function validateItems({
-  items = [],
-  menus = [],
-  contextMenu = {},
-}: ItemOptions): void {
+export function validateItems(options: ItemOptions): void {
+  const { items = [], menus = [], contextMenu = {} } = options;
+  const builtInIds = builtInsOf(options).ids;
   checkUnique(
     items.map(({ id }) => id),
-    BUILT_IN_IDS,
+    builtInIds,
     "item",
   );
   checkUnique(
@@ -36,7 +35,7 @@ export function validateItems({
   for (const list of [contextMenu.shape, contextMenu.edge, contextMenu.canvas])
     checkUnique(
       (list ?? []).map(({ id }) => id),
-      BUILT_IN_IDS,
+      builtInIds,
       "context menu item",
     );
 }

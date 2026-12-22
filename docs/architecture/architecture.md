@@ -111,6 +111,7 @@ _Node label: name, then Ca·Ce·I. Edge label: number of references. Red: bounda
 
 None yet: there is one app and no shared dataset. How the units work together:
 
+- **Layout engines stay outside.** "Layout Nodes" calls a function that the host passes to the editor. The one for elkjs has its own entry point, `@diagram-layout/diagram-editor/elk`, so hosts without the button don't install or load elkjs ([ADR-1013](adr/1013-lay-out-nodes-through-a-function-the-host-passes.md)).
 - **One model.** `layout-tester` converts every input into the neutral diagram of `diagram-editor`, in which each element carries its own look. The editor never knows where a diagram came from ([ADR-1001](adr/1001-neutral-diagram-model-with-resolved-looks.md)).
 - **One source of routes.** Every edge that the editor or the tester draws anew is routed by `edge-layouter`, which gets plain shapes and edges and returns points. A new algorithm is registered there and then appears in the tester's menu ([ADR-1002](adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md)). It also sees the known routes of the other edges, and may re-route edges with placed ends ([ADR-1006](adr/1006-give-algorithms-the-routes-around-them.md)).
 

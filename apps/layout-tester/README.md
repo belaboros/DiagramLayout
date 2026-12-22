@@ -30,6 +30,7 @@ This builds the page, starts a server that only this computer can reach, and ope
 
 - **Open…** lists the draw.io files (`.drawio`, `.xml`) and ontology layouts (`*.owl.ttl.L1.json` to `L4.json`) under the start folder. Names and colours of an ontology come from the `.ttl` beside the layout.
 - **Cmd/Ctrl+V** shows shapes copied in draw.io, or draw.io XML, instead of the open diagram.
+- **Layout Nodes** arranges all shapes in layers with ELK and routes the edges with right angles; **▾** chooses the direction, the bends, and whether the content of frames and grids is arranged too.
 - **Layout Edges** lays out all edges except those inside a frame; **▾** chooses the algorithm. Opening a diagram changes no edge.
 - **Copy for Draw.io** copies the selected shapes and the edges between them, or the whole diagram if nothing is selected.
 - Mouse and keys in the diagram: [README of diagram-editor](../../libs/diagram-editor/README.md#mouse-and-keys).

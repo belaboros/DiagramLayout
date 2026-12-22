@@ -1,6 +1,6 @@
 # ADR-1013: Lay out nodes through a function the host passes, and ship the ELK one behind its own entry point
 
-- **Status:** proposed
+- **Status:** accepted
 - **Scope:** system (public interface of the library `diagram-editor`, app `layout-tester`)
 - **Date:** 2026-12-22
 - **Related:** [spec 0007](../../specs/0007-layout-nodes/spec.md) (FR-2, FR-14, FR-15), [ADR-1002](1002-edge-layouter-as-plain-data-functions-with-a-registry.md), [ADR-1007](1007-publish-the-libraries-to-npm-in-lockstep.md), [ADR-1009](1009-editor-host-api-on-a-framework-neutral-controller.md)

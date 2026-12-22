@@ -11,7 +11,7 @@ import { registerAlgorithm } from "@diagram-layout/edge-layouter";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import type { ListResponse } from "../../src/api-contract/index.ts";
 import { App } from "../../src/app-shell/app.tsx";
-import { commandMessages } from "../../src/app-shell/copy.ts";
+import { commandMessages, errorMessage } from "../../src/app-shell/copy.ts";
 import { edge, model, pagesFile, vertex } from "../drawio-import/support.ts";
 import { bentDiagram, clientWith, MOD } from "./support.ts";
 
@@ -52,6 +52,7 @@ test("the toolbar shows Open…, the editor's items and the file name, in this o
   );
   expect(names).toEqual([
     "Open…",
+    "Layout Nodes",
     "Layout Edges",
     "Undo",
     "Redo",
@@ -320,4 +321,12 @@ test("a successful export shows no message (AC-11)", () => {
       svg: { text: "<svg/>", fileName: "tree.svg" },
     }),
   ).toBeUndefined();
+});
+
+test("a node layout that fails says why, and a successful one clears the messages (spec 0007)", () => {
+  const error = new Error("no way through");
+  expect(errorMessage({ id: "layout-nodes", error }).text).toBe(
+    "The nodes can't be laid out: no way through",
+  );
+  expect(commandMessages({ id: "layout-nodes", ok: true })).toEqual([]);
 });

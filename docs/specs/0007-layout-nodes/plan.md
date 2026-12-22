@@ -1,6 +1,6 @@
 # Plan 0007 · Layout Nodes button
 
-- **Status:** draft
+- **Status:** approved
 - **Spec:** [spec.md](spec.md)
 - **Last updated:** 2026-12-22
 
@@ -44,7 +44,7 @@ All paths are in `libs/diagram-editor/` unless they start with `apps/`.
 
 ### Blocks and ports
 - A frame, container or grid whose content doesn't change is one block. An edge with both ends in the same block, the block itself included, moves with it.
-- An edge to a member of a block goes through a fixed port at the middle of the member, on the side the direction asks for: outgoing on the side the layers run to, incoming on the opposite one. The stretch from the port to the member is added afterwards.
+- An edge to a member of a block goes through a fixed port at the middle of the member, on the side the direction asks for: outgoing on the side the layers run to, incoming on the opposite one. If another member is in the way there, it is the nearest side with a free way; otherwise the lines to members in a row would all run through each other. The stretch from the port to the member is added afterwards.
 - Ports of a column are at the bottom of the grid and ports of a row at its right, so that edges don't cross the names and headings at the top and left.
 
 ### Grid re-layout
