@@ -48,7 +48,7 @@ The terms of [spec 0001](../0001-edge-layouter/spec.md#terms) and [spec 0002](..
 | FR-11 | **One step.** Choosing "Orthogonal" or pressing "Layout Edges" with it is one step in the undo history. Like the other algorithms, it ignores placed ends and leaves edges inside frames as they are. | must |
 
 ## Apps and shared data affected
-- **Library `edge-layouter`:** gets the algorithm, its tests and approved layouts. It stays free of dependencies: ELK can't route edges around shapes that must not move, so the algorithm is our own.
+- **Library `edge-layouter`:** gets the algorithm, its tests and approved layouts. elkjs can't do this: its algorithms either move the shapes or don't give right-angled routes around them, and ELK's router for fixed shapes (Libavoid) isn't in elkjs 0.12.2 (idea Q1). The plan chooses between an algorithm of our own (recommended: synchronous, no dependency) and `libavoid-js` 0.5.0 (the same kind of router as WebAssembly, about 0.5 MB, LGPL-2.1-or-later, loaded asynchronously).
 - **Library `diagram-editor`:** bend radius for routes of the new algorithm, moving an end, and the choice after "Layout Nodes".
 - **App `layout-tester`:** gets the menu entry from the library; its tests expect three algorithms.
 - **Library interface:** additive only. The plan decides how the editor learns that an algorithm wants rounded bends, with a root ADR.
