@@ -1,18 +1,28 @@
 {
   "date": "2026-12-22",
-  "commit": "54c6a8f2c2996dcec68146d701a7c0f97538a4eb",
+  "commit": "c6a430b3a3dd11d512bbbbed17060116766396cd",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 3302,
-    "ccAvg": 1.82,
+    "count": 3620,
+    "ccAvg": 1.86,
     "ccMax": 15,
     "overWarn": [
       {
         "file": "apps/layout-tester/tests/drawio-import/round-trip.test.ts",
         "function": "Function 'expectSameEdges':83",
         "cc": 15
+      },
+      {
+        "file": "libs/edge-layouter/src/orthogonal/find-way.ts",
+        "function": "Arrow function:66",
+        "cc": 13
+      },
+      {
+        "file": "libs/edge-layouter/src/orthogonal/find-way.ts",
+        "function": "Function 'findWay':37",
+        "cc": 12
       },
       {
         "file": "libs/diagram-editor/src/node-layout/to-graph.ts",
@@ -22,6 +32,11 @@
       {
         "file": "libs/edge-layouter/src/input.ts",
         "function": "Function 'checkEdge':48",
+        "cc": 11
+      },
+      {
+        "file": "libs/edge-layouter/src/orthogonal/order.ts",
+        "function": "Function 'partingSide':48",
         "cc": 11
       },
       {
@@ -42,21 +57,21 @@
       "ca": 2,
       "ce": 0,
       "instability": 0,
-      "relationalCohesion": 3.11,
-      "abstractness": 0.69,
-      "distance": 0.31,
+      "relationalCohesion": 3.62,
+      "abstractness": 0.72,
+      "distance": 0.28,
       "externalDeps": [
         "@playwright/test",
         "vite"
       ],
-      "modules": 45
+      "modules": 60
     },
     {
       "name": "diagram-editor",
       "ca": 1,
       "ce": 1,
       "instability": 0.5,
-      "relationalCohesion": 3.11,
+      "relationalCohesion": 3.15,
       "abstractness": 0.69,
       "distance": 0.19,
       "externalDeps": [
@@ -66,7 +81,7 @@
         "preact",
         "vite"
       ],
-      "modules": 131
+      "modules": 132
     },
     {
       "name": "layout-tester",
@@ -99,7 +114,7 @@
     {
       "from": "diagram-editor",
       "to": "edge-layouter",
-      "count": 33
+      "count": 36
     }
   ],
   "cycles": [],

@@ -1,6 +1,6 @@
 # 0008 · Orthogonal option for Layout Edges
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system
 - **Captured:** 2026-12-22
 - **Spec:** [0008-orthogonal-edges](../specs/0008-orthogonal-edges/spec.md) (approved) · [plan](../specs/0008-orthogonal-edges/plan.md) (approved), ADR-1014

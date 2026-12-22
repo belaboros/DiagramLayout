@@ -1,6 +1,6 @@
 # Spec 0008 · Orthogonal option for Layout Edges
 
-- **Status:** approved
+- **Status:** implemented
 - **Scope:** system (libraries `edge-layouter` and `diagram-editor`, app `layout-tester`)
 - **Idea:** [0008-orthogonal-edges](../../ideas/0008-orthogonal-edges.md)
 - **Last updated:** 2026-12-22
@@ -60,21 +60,21 @@ The terms of [spec 0001](../0001-edge-layouter/spec.md#terms) and [spec 0002](..
 - **Size:** both libraries stay within their size budgets.
 
 ## Acceptance criteria
-- [ ] AC-1 (FR-1): Given the library, then its algorithms are "Center-to-center", "Center-to-center improved" and "Orthogonal", in this order, and all approved layouts of the first two are unchanged. The tester's "▾" shows the three, with "Center-to-center" marked at the start.
-- [ ] AC-2 (FR-2): Given any test or random diagram, for each outline (rectangle, rounded rectangle, pill, ellipse, diamond), then every stretch is horizontal or vertical, both ends lie on the outlines, and no route runs through its own shapes.
-- [ ] AC-3 (FR-3): Given a shape between two others, then the edge goes around it. Given any random diagram whose shapes are at least 24 units apart, then no edge crosses a shape.
-- [ ] AC-4 (FR-3): Given each level of ACME B v2.0 and ACME v4.0, then the number of crossed shapes is at most the limit that the plan sets from a first measurement, and never higher than with "Center-to-center improved".
-- [ ] AC-5 (FR-4): Given two shapes that face each other with nothing between them, then the edge is one straight stretch. Given two shapes placed diagonally with nothing around them, then it has at most two bends.
-- [ ] AC-6 (FR-5): Given 2, 3 and 5 edges between the same two shapes, and three edges from different shapes to one side of a shape, each with enough room, then no stretches lie on top of each other, and parallel stretches and ends are at least 12 units apart (within 1 unit).
-- [ ] AC-7 (FR-6): Given the test diagrams with self-loops and overlapping shapes, then each loop is right-angled and visible outside its shapes.
-- [ ] AC-8 (FR-7): Given a route with bends, then the canvas and the exported SVG draw arcs of radius 8 at long stretches, and the draw.io copy marks the edge as rounded. With sharp bends chosen in "Layout Nodes", none of them does. After choosing another algorithm, no edge outside a frame is rounded.
-- [ ] AC-9 (FR-8): Given "Orthogonal" and a shape that is dragged, then its edges are right-angled at every step, placed ends keep their relative places, and edges of other shapes don't change.
-- [ ] AC-10 (FR-9): Given "Orthogonal" and an end dragged to another side of its shape, then the edge is right-angled and the end is where it was dropped.
-- [ ] AC-11 (FR-10): Given "Layout Nodes", then "Orthogonal" is marked in the menu and the routes are those of ELK. When a shape is then dragged, its edges are right-angled. Given a failed or dropped layout, then the choice is unchanged.
-- [ ] AC-12 (FR-11): Given a diagram with placed ends and edges inside frames, when "Orthogonal" is chosen, then edges inside frames are unchanged, no other edge has a placed end, and one Undo restores the diagram.
-- [ ] AC-13 (Speed, Repeatable): Given 200 shapes and 300 edges, then the two time limits hold, two layouts are identical and the input is unchanged.
-- [ ] AC-14 (FR-2 to FR-6): Given a changed result for a test diagram, then the layout test fails and names it. The user approved the stored layouts from pictures.
-- [ ] AC-15 (Size): the size checks of both libraries pass.
+- [x] AC-1 (FR-1): Given the library, then its algorithms are "Center-to-center", "Center-to-center improved" and "Orthogonal", in this order, and all approved layouts of the first two are unchanged. The tester's "▾" shows the three, with "Center-to-center" marked at the start.
+- [x] AC-2 (FR-2): Given any test or random diagram, for each outline (rectangle, rounded rectangle, pill, ellipse, diamond), then every stretch is horizontal or vertical, both ends lie on the outlines, and no route runs through its own shapes.
+- [x] AC-3 (FR-3): Given a shape between two others, then the edge goes around it. Given any random diagram whose shapes are at least 24 units apart, then no edge crosses a shape.
+- [x] AC-4 (FR-3): Given each level of ACME B v2.0 and ACME v4.0, then the number of crossed shapes is at most the limit that the plan sets from a first measurement, and never higher than with "Center-to-center improved".
+- [x] AC-5 (FR-4): Given two shapes that face each other with nothing between them, then the edge is one straight stretch. Given two shapes placed diagonally with nothing around them, then it has at most two bends.
+- [x] AC-6 (FR-5): Given 2, 3 and 5 edges between the same two shapes, and three edges from different shapes to one side of a shape, each with enough room, then no stretches lie on top of each other, and parallel stretches and ends are at least 12 units apart (within 1 unit).
+- [x] AC-7 (FR-6): Given the test diagrams with self-loops and overlapping shapes, then each loop is right-angled and visible outside its shapes.
+- [x] AC-8 (FR-7): Given a route with bends, then the canvas and the exported SVG draw arcs of radius 8 at long stretches, and the draw.io copy marks the edge as rounded. With sharp bends chosen in "Layout Nodes", none of them does. After choosing another algorithm, no edge outside a frame is rounded.
+- [x] AC-9 (FR-8): Given "Orthogonal" and a shape that is dragged, then its edges are right-angled at every step, placed ends keep their relative places, and edges of other shapes don't change.
+- [x] AC-10 (FR-9): Given "Orthogonal" and an end dragged to another side of its shape, then the edge is right-angled and the end is where it was dropped.
+- [x] AC-11 (FR-10): Given "Layout Nodes", then "Orthogonal" is marked in the menu and the routes are those of ELK. When a shape is then dragged, its edges are right-angled. Given a failed or dropped layout, then the choice is unchanged.
+- [x] AC-12 (FR-11): Given a diagram with placed ends and edges inside frames, when "Orthogonal" is chosen, then edges inside frames are unchanged, no other edge has a placed end, and one Undo restores the diagram.
+- [x] AC-13 (Speed, Repeatable): Given 200 shapes and 300 edges, then the two time limits hold, two layouts are identical and the input is unchanged.
+- [x] AC-14 (FR-2 to FR-6): Given a changed result for a test diagram, then the layout test fails and names it. The user approved the stored layouts from pictures.
+- [x] AC-15 (Size): the size checks of both libraries pass.
 
 ## Edge cases and failure modes
 - **Shapes so close together that there is no free way:** the edge still gets a right-angled route, closer than 5 units to a shape or through one; no message is shown.
