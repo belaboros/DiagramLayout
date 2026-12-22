@@ -1,6 +1,6 @@
 # 0007 · Layout Nodes button
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system
 - **Captured:** 2026-12-22
 - **Spec:** [0007-layout-nodes](../specs/0007-layout-nodes/spec.md) (approved) · [plan](../specs/0007-layout-nodes/plan.md) (approved), ADR-1013

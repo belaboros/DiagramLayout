@@ -69,7 +69,7 @@ flowchart LR
     app_shell["app-shell<br/>0·3·1"]
     app_shell -->|2| api_contract
     app_shell -->|1| drawio_import
-    app_shell -->|2| ontology_import
+    app_shell -->|1| ontology_import
     server -->|3| api_contract
 ```
 

@@ -14,4 +14,4 @@ This table indexes **every** spec, at both levels.
 | 0004 | [Show / hide grid toggle](0004-show-hide-grid-toggle/spec.md) | system | implemented |
 | 0005 | [Development workflow inside the Claude Code sandbox](0005-workflow-inside-the-claude-sandbox/spec.md) | system | implemented |
 | 0006 | [Export SVG toolbar button / menu item](0006-export-svg/spec.md) | system | implemented |
-| 0007 | [Layout Nodes button](0007-layout-nodes/spec.md) | system | approved |
+| 0007 | [Layout Nodes button](0007-layout-nodes/spec.md) | system | implemented |

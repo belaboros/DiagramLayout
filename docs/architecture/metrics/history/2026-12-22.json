@@ -1,18 +1,23 @@
 {
   "date": "2026-12-22",
-  "commit": "060043b21c1d155294211adb213a2ac830140896",
+  "commit": "54c6a8f2c2996dcec68146d701a7c0f97538a4eb",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 3020,
-    "ccAvg": 1.8,
+    "count": 3302,
+    "ccAvg": 1.82,
     "ccMax": 15,
     "overWarn": [
       {
         "file": "apps/layout-tester/tests/drawio-import/round-trip.test.ts",
         "function": "Function 'expectSameEdges':83",
         "cc": 15
+      },
+      {
+        "file": "libs/diagram-editor/src/node-layout/to-graph.ts",
+        "function": "Function 'portsOf':73",
+        "cc": 12
       },
       {
         "file": "libs/edge-layouter/src/input.ts",
@@ -51,16 +56,17 @@
       "ca": 1,
       "ce": 1,
       "instability": 0.5,
-      "relationalCohesion": 2.86,
+      "relationalCohesion": 3.11,
       "abstractness": 0.69,
       "distance": 0.19,
       "externalDeps": [
         "@playwright/test",
         "@testing-library/preact",
+        "elkjs",
         "preact",
         "vite"
       ],
-      "modules": 113
+      "modules": 131
     },
     {
       "name": "layout-tester",
@@ -68,22 +74,22 @@
       "ce": 2,
       "instability": 1,
       "relationalCohesion": 2.14,
-      "abstractness": 0.69,
-      "distance": 0.69,
+      "abstractness": 0.7,
+      "distance": 0.7,
       "externalDeps": [
         "@playwright/test",
         "@testing-library/preact",
         "n3",
         "preact"
       ],
-      "modules": 94
+      "modules": 95
     }
   ],
   "dependencies": [
     {
       "from": "layout-tester",
       "to": "diagram-editor",
-      "count": 24
+      "count": 25
     },
     {
       "from": "layout-tester",
@@ -93,7 +99,7 @@
     {
       "from": "diagram-editor",
       "to": "edge-layouter",
-      "count": 22
+      "count": 33
     }
   ],
   "cycles": [],

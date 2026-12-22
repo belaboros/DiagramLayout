@@ -1,6 +1,6 @@
 # Spec 0007 · Layout Nodes button
 
-- **Status:** approved
+- **Status:** implemented
 - **Scope:** system (library `diagram-editor`, app `layout-tester`, and the code that runs ELK)
 - **Idea:** [0007-layout-nodes](../../ideas/0007-layout-nodes.md)
 - **Last updated:** 2026-12-22
@@ -64,24 +64,24 @@ Algorithm `layered`; ELK's default node placement (Brandes-Köpf) and right-angl
 - **Size:** `diagram-editor` stays within its size budget without elkjs.
 
 ## Acceptance criteria
-- [ ] AC-1 (FR-1): Given the tester, then its toolbar starts with "Open…", "Layout Nodes", its "▾" and "Layout Edges". With an empty diagram "Layout Nodes" is disabled.
-- [ ] AC-2 (FR-2): Given a chain A → B → C with overlapping shapes and direction Down, when laid out, then no shapes overlap, B is below A, C is below B, and at least 46 units are between the layers.
-- [ ] AC-3 (FR-2, FR-5): Given a diagram without frames, when laid out, then every stretch of every edge is horizontal or vertical, and every edge starts and ends on the outline of its shapes.
-- [ ] AC-4 (FR-3): Given the open menu, when an option is chosen, then it is checked, the menu stays open and the diagram is unchanged. "Layout Nodes" then uses it.
-- [ ] AC-5 (FR-4): Given A → B, then B is below, right of, above or left of A for Down, Right, Up and Left. With Automatic, B is right of A in a pane of 1800 × 1000 and below A in one of 1600 × 1000.
-- [ ] AC-6 (FR-5): Given rounded bends, then the canvas and the exported SVG draw an arc of radius 8 at a bend with long stretches and a smaller one at a short stretch, and the draw.io copy marks the edge as rounded. With sharp bends none of them does.
-- [ ] AC-7 (FR-6, FR-8): Given a frame with members and inner edges and a grid, and the default options, when laid out, then their sizes, the relative places of everything in them, and the inner routes are unchanged.
-- [ ] AC-8 (FR-7): Given a frame with overlapping members and "re-layout", then its members don't overlap and all lie inside the frame's padding.
-- [ ] AC-9 (FR-9): Given a grid whose rows are linked to shapes in the opposite order, and "re-layout", then the edges to the rows no longer cross, the grid has its smallest size, and its set of columns, set of rows and dots per pair are the same.
-- [ ] AC-10 (FR-10): Given a grid inside a frame, then each of the four combinations of the two options behaves as FR-10 says.
-- [ ] AC-11 (FR-11): Given an edge from an outer shape to a member of an unchanged frame, when laid out, then it ends on the outline of that member.
-- [ ] AC-12 (FR-12): Given labelled edges between two layers, when laid out, then no label overlaps a shape or another label.
-- [ ] AC-13 (FR-13): Given a layout, then one Undo restores the diagram exactly, and after the layout all of the diagram is visible.
-- [ ] AC-14 (FR-14): Given an ELK that fails, then the diagram is unchanged and a message is shown. Given an edit while ELK works, then the edit stays and the result is dropped.
-- [ ] AC-15 (FR-15): Given a host that doesn't enable the button, then the existing tests of the library's items and menus pass unchanged and a bundle of the host contains no elkjs. Given a host with the button in menu-bar mode, then the Layout menu holds it and its options.
-- [ ] AC-16 (Speed, Repeatable): Given a generated diagram of 100 shapes and 150 edges, then two layouts are equal and each takes less than 2 seconds in Chromium.
-- [ ] AC-17 (Accessibility): Given only the keyboard, then an option can be chosen and the layout run.
-- [ ] AC-18 (Size): `npm run check:size -w libs/diagram-editor` passes.
+- [x] AC-1 (FR-1): Given the tester, then its toolbar starts with "Open…", "Layout Nodes", its "▾" and "Layout Edges". With an empty diagram "Layout Nodes" is disabled.
+- [x] AC-2 (FR-2): Given a chain A → B → C with overlapping shapes and direction Down, when laid out, then no shapes overlap, B is below A, C is below B, and at least 46 units are between the layers.
+- [x] AC-3 (FR-2, FR-5): Given a diagram without frames, when laid out, then every stretch of every edge is horizontal or vertical, and every edge starts and ends on the outline of its shapes.
+- [x] AC-4 (FR-3): Given the open menu, when an option is chosen, then it is checked, the menu stays open and the diagram is unchanged. "Layout Nodes" then uses it.
+- [x] AC-5 (FR-4): Given A → B, then B is below, right of, above or left of A for Down, Right, Up and Left. With Automatic, B is right of A in a pane of 1800 × 1000 and below A in one of 1600 × 1000.
+- [x] AC-6 (FR-5): Given rounded bends, then the canvas and the exported SVG draw an arc of radius 8 at a bend with long stretches and a smaller one at a short stretch, and the draw.io copy marks the edge as rounded. With sharp bends none of them does.
+- [x] AC-7 (FR-6, FR-8): Given a frame with members and inner edges and a grid, and the default options, when laid out, then their sizes, the relative places of everything in them, and the inner routes are unchanged.
+- [x] AC-8 (FR-7): Given a frame with overlapping members and "re-layout", then its members don't overlap and all lie inside the frame's padding.
+- [x] AC-9 (FR-9): Given a grid whose rows are linked to shapes in the opposite order, and "re-layout", then the edges to the rows no longer cross, the grid has its smallest size, and its set of columns, set of rows and dots per pair are the same.
+- [x] AC-10 (FR-10): Given a grid inside a frame, then each of the four combinations of the two options behaves as FR-10 says.
+- [x] AC-11 (FR-11): Given an edge from an outer shape to a member of an unchanged frame, when laid out, then it ends on the outline of that member.
+- [x] AC-12 (FR-12): Given labelled edges between two layers, when laid out, then no label overlaps a shape or another label.
+- [x] AC-13 (FR-13): Given a layout, then one Undo restores the diagram exactly, and after the layout all of the diagram is visible.
+- [x] AC-14 (FR-14): Given an ELK that fails, then the diagram is unchanged and a message is shown. Given an edit while ELK works, then the edit stays and the result is dropped.
+- [x] AC-15 (FR-15): Given a host that doesn't enable the button, then the existing tests of the library's items and menus pass unchanged and a bundle of the host contains no elkjs. Given a host with the button in menu-bar mode, then the Layout menu holds it and its options.
+- [x] AC-16 (Speed, Repeatable): Given a generated diagram of 100 shapes and 150 edges, then two layouts are equal and each takes less than 2 seconds in Chromium.
+- [x] AC-17 (Accessibility): Given only the keyboard, then an option can be chosen and the layout run.
+- [x] AC-18 (Size): `npm run check:size -w libs/diagram-editor` passes.
 
 ## Edge cases and failure modes
 - **Edges into an unchanged frame:** ELK sees the frame as one block, so the part of the edge inside the frame can cross other members.

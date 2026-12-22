@@ -1,11 +1,11 @@
 {
   "date": "2026-12-22",
-  "commit": "060043b21c1d155294211adb213a2ac830140896",
+  "commit": "54c6a8f2c2996dcec68146d701a7c0f97538a4eb",
   "languages": [
     "js-ts"
   ],
   "functions": {
-    "count": 427,
+    "count": 425,
     "ccAvg": 2.49,
     "ccMax": 11,
     "overWarn": [
@@ -68,13 +68,13 @@
       "ca": 0,
       "ce": 3,
       "instability": 1,
-      "relationalCohesion": 1.64,
+      "relationalCohesion": 1.69,
       "abstractness": 0.75,
       "distance": 0.75,
       "externalDeps": [
         "preact"
       ],
-      "modules": 14
+      "modules": 13
     }
   ],
   "dependencies": [
@@ -91,7 +91,7 @@
     {
       "from": "app-shell",
       "to": "ontology-import",
-      "count": 2
+      "count": 1
     },
     {
       "from": "server",

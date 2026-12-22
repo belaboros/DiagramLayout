@@ -99,9 +99,9 @@ flowchart LR
     edge_layouter["edge-layouter<br/>2·0·0"]
     diagram_editor["diagram-editor<br/>1·1·0.5"]
     layout_tester["layout-tester<br/>0·2·1"]
-    layout_tester -->|24| diagram_editor
+    layout_tester -->|25| diagram_editor
     layout_tester -->|12| edge_layouter
-    diagram_editor -->|22| edge_layouter
+    diagram_editor -->|33| edge_layouter
 ```
 
 _Node label: name, then Ca·Ce·I. Edge label: number of references. Red: boundary violation or cycle._
