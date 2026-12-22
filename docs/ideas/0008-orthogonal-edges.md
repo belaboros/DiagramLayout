@@ -1,9 +1,9 @@
 # 0008 · Orthogonal option for Layout Edges
 
-- **Status:** specified
+- **Status:** in-progress
 - **Scope:** system
 - **Captured:** 2026-12-22
-- **Spec:** [0008-orthogonal-edges](../specs/0008-orthogonal-edges/spec.md) (approved)
+- **Spec:** [0008-orthogonal-edges](../specs/0008-orthogonal-edges/spec.md) (approved) · [plan](../specs/0008-orthogonal-edges/plan.md) (approved), ADR-1014
 
 ## Original idea
 
@@ -52,3 +52,10 @@ Append one entry per question, oldest first. Never delete entries.
 **Options offered:** free text
 **A:** yes, I accept 1, 2, and 3. compare libavoid-js to our own algorithm.
 **Effect:** Both are compared on the ACME diagrams, outside the repository.
+
+### 2026-12-22 · plan · Q5
+**Asked by:** Claude
+**Q:** [plan · plan approval] Do you approve plan 0008 with our own algorithm, its 9 tasks and ADR-1014? After your yes I'll build it on the branch `claude/project-thread-zqackf`, without publishing a release.
+**Options offered:** free text (with a comparison of our own algorithm and libavoid-js)
+**A:** I approve the plan
+**Effect:** Plan 0008 approved; ADR-1014 accepted; implementation started.

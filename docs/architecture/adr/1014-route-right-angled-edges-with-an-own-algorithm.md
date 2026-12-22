@@ -1,6 +1,6 @@
 # ADR-1014: Route right-angled edges with an algorithm of our own, and let algorithms say that their routes are right-angled
 
-- **Status:** proposed
+- **Status:** accepted
 - **Scope:** system (public interface of the library `edge-layouter`, used by `diagram-editor`)
 - **Date:** 2026-12-22
 - **Related:** [spec 0008](../../specs/0008-orthogonal-edges/spec.md), [ADR-1002](1002-edge-layouter-as-plain-data-functions-with-a-registry.md), [ADR-1006](1006-give-algorithms-the-routes-around-them.md), [ADR-1013](1013-lay-out-nodes-through-a-function-the-host-passes.md)

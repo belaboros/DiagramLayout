@@ -1,6 +1,6 @@
 # Plan 0008 · Orthogonal option for Layout Edges
 
-- **Status:** draft
+- **Status:** approved
 - **Spec:** [spec.md](spec.md)
 - **Last updated:** 2026-12-22
 
@@ -32,7 +32,10 @@ libavoid-js has one set of obstacles for all edges, while the spec's *crossed sh
 | `libs/edge-layouter/src/orthogonal/index.ts` | new | The algorithm: order of the edges, two rounds, loops, result |
 | `…/orthogonal/lines.ts` | new | The grid lines around an edge, and the cost of each step on them |
 | `…/orthogonal/find-way.ts` | new | The cheapest way from one shape to the other (A*) |
+| `…/orthogonal/search.ts`, `obstacle.ts` | new | Where to search (near, everywhere, through shapes), and the shapes in the way there |
 | `…/orthogonal/spread.ts` | new | Moves parallel stretches and ends apart |
+| `…/orthogonal/order.ts`, `job.ts` | new | The order of stretches side by side; the types that the steps share |
+| `libs/edge-layouter/src/box.ts` | new | Boxes around outlines, shared with `loop-around.ts` |
 | `…/orthogonal/ends.ts` | new | Places where a route may start, placed ends, fitting to the outline |
 | `…/orthogonal/loops.ts` | new | Right-angled loops |
 | `libs/edge-layouter/src/types.ts`, `registry.ts` | changed | `Algorithm.rightAngled?`, also in `listAlgorithms()` |
