@@ -26,7 +26,7 @@ Each job needs the one before, so a failing gate or a wrong tag publishes nothin
 
 ## A normal release
 
-1. On a branch, set the same new version in `libs/edge-layouter/package.json` and `libs/diagram-editor/package.json`, and the same version in diagram-editor's dependency on edge-layouter. A change that breaks a host bumps the minor version (0.1.x → 0.2.0) and is named in the release notes. Run `npm install` so that `package-lock.json` follows, then `node tools/release/check-versions.mjs` (also a pre-commit hook).
+1. On a branch, set the same new version in `libs/edge-layouter/package.json` and `libs/diagram-editor/package.json`, and the same version in diagram-editor's dependency on edge-layouter and in layout-tester's dependencies on both (`apps/layout-tester/package.json`; with the old version there, npm installs the published copy instead of the workspace one). A change that breaks a host bumps the minor version (0.1.x → 0.2.0) and is named in the release notes. Run `npm install` so that `package-lock.json` follows, then `node tools/release/check-versions.mjs` (also a pre-commit hook).
 2. Merge the branch to `main`.
 3. Optional dry run: in GitHub, Actions → release → Run workflow, on `main`, with `dry-run` ticked and `tag` set to `vX.Y.Z`. It runs gate and verify and publishes nothing.
 4. Tag the merge commit on `main` and push the tag:
