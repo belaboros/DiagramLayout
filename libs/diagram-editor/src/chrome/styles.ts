@@ -63,6 +63,8 @@ export const STYLES = [
   `${R} .de-menu button:hover:enabled, ${R} .de-menu button:focus { background: ${v("hover")}; outline: none; }`,
   `${R} .de-menu button[aria-checked="true"]::before { content: "✓"; position: absolute; left: 10px; }`,
   `${R} .de-menu [role="separator"] { height: 1px; margin: 4px 0; background: ${v("menuBorder")}; }`,
+  `${R} .de-menu-group + .de-menu-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid ${v("menuBorder")}; }`,
+  `${R} .de-menu-heading { padding: 4px 14px 2px 10px; color: ${v("muted")}; white-space: nowrap; }`,
   `${R} .de-shortcut, ${R} .de-more { color: ${v("muted")}; }`,
   `${R} .de-menubar > .de-popup > button { padding: 4px 8px; border: 0; border-radius: ${v("radius")}; background: none; font: inherit; color: inherit; cursor: pointer; }`,
   `${R} .de-menubar > .de-popup > button[aria-expanded="true"], ${R} .de-menubar > .de-popup > button:hover { background: ${v("hover")}; }`,

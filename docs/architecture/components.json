@@ -24,7 +24,8 @@
         "edge-layouter"
       ],
       "public": [
-        "libs/diagram-editor/src/index.ts"
+        "libs/diagram-editor/src/index.ts",
+        "libs/diagram-editor/src/elk/index.ts"
       ]
     },
     {

@@ -75,6 +75,12 @@ function checkOnePreact(host: string): void {
   equal(new Set(copies).size, 1, `Preact copies: ${copies.join(", ")}`);
 }
 
+/** A host that doesn't use Layout Nodes doesn't get elkjs (spec 0007, AC-15). */
+function checkNoElk(host: string): void {
+  const installed = run(host, ["ls", "--all", "--parseable"]);
+  ok(!installed.includes("elkjs"), "elkjs was installed without being used");
+}
+
 /** The TypeScript examples of the README as npm shows it (AC-4), as files of the host. */
 function readmeExamples(host: string): Record<string, string> {
   const readme = readFileSync(
@@ -218,6 +224,7 @@ try {
   installPackages(host);
   console.log("Both package files installed outside the repo");
   checkOnePreact(host);
+  checkNoElk(host);
   console.log("One copy of Preact");
   compileHost(host);
   console.log(

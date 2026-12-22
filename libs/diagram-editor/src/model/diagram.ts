@@ -57,6 +57,8 @@ export interface EdgeLook {
   dash?: readonly number[];
   start: Arrowhead;
   end: Arrowhead;
+  /** Of the rounded corners of the route, less where a stretch is short; absent: sharp corners. */
+  bendRadius?: number;
 }
 
 export type TextPosition = "middle" | "top" | "top-left" | "bottom-left";

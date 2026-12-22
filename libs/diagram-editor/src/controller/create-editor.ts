@@ -9,6 +9,10 @@ import {
 import type { ItemOptions } from "../items/types.ts";
 import type { Diagram, Size } from "../model/diagram.ts";
 import {
+  DEFAULT_NODE_LAYOUT,
+  type NodeLayoutOptions,
+} from "../node-layout/types.ts";
+import {
   createSession,
   type Selection,
   type Session,
@@ -92,11 +96,9 @@ const sameIds = (a: readonly string[], b: readonly string[]) =>
 const algorithmChoices = () =>
   listAlgorithms().map(({ id, name }) => ({ value: id, label: name }));
 
-function itemStateOf(
-  session: SessionState,
-  grid: boolean,
-  algorithm: string,
-): ItemState {
+function itemStateFor(core: Core): ItemState {
+  const { grid, algorithm, nodeLayout } = core;
+  const session = core.session.state();
   return {
     hasDiagram: session.diagram !== undefined,
     hasShapes: (session.diagram?.shapes.length ?? 0) > 0,
@@ -105,6 +107,7 @@ function itemStateOf(
     grid,
     algorithm,
     algorithms: algorithmChoices(),
+    nodeLayout,
   };
 }
 
@@ -120,6 +123,9 @@ interface Core {
   pane: Size;
   grid: boolean;
   algorithm: string;
+  /** The chosen options of Layout Nodes. */
+  nodeLayout: NodeLayoutOptions;
+  isLayingOut: boolean;
   saved: Diagram | undefined;
   /** A diagram was opened while the pane had no size yet. */
   fitPending: boolean;
@@ -127,9 +133,6 @@ interface Core {
   opening: boolean;
   state: EditorState;
 }
-
-const itemStateFor = (core: Core) =>
-  itemStateOf(core.session.state(), core.grid, core.algorithm);
 
 function stateOf(core: Core, options = core.options): EditorState {
   const { grid, algorithm, viewport } = core;
@@ -226,6 +229,17 @@ const commandHost = (core: Core): CommandHost => ({
     core.algorithm = algorithm;
     refresh(core);
   },
+  setNodeLayout: (options) => {
+    core.nodeLayout = options;
+    refresh(core);
+  },
+  layOutOnce: (work) => {
+    if (core.isLayingOut) return undefined;
+    core.isLayingOut = true;
+    return work().finally(() => {
+      core.isLayingOut = false;
+    });
+  },
 });
 
 export function createEditor(options: EditorOptions = {}): Editor {
@@ -238,6 +252,8 @@ export function createEditor(options: EditorOptions = {}): Editor {
     pane: { w: 0, h: 0 },
     grid: options.grid ?? true,
     algorithm: options.algorithm ?? listAlgorithms()[0]?.id ?? "",
+    nodeLayout: DEFAULT_NODE_LAYOUT,
+    isLayingOut: false,
     saved: options.diagram,
     fitPending: options.diagram !== undefined,
     opening: false,

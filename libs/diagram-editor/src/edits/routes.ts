@@ -5,7 +5,12 @@ import {
   type LayoutOptions,
   type Point,
 } from "@diagram-layout/edge-layouter";
-import type { Diagram, DiagramEdge, DiagramShape } from "../model/diagram.ts";
+import type {
+  Diagram,
+  DiagramEdge,
+  DiagramShape,
+  EdgeLook,
+} from "../model/diagram.ts";
 import { isInsideFrame, treeOf } from "../model/tree.ts";
 
 /** The chosen algorithm, and the distance between parallel edges. */
@@ -32,6 +37,10 @@ const isSamePlace = ([x, y]: Point, other: Point | undefined) =>
 const samePoints = (a: readonly Point[], b: readonly Point[]) =>
   a.length === b.length && a.every((point, i) => isSamePlace(point, b[i]));
 
+/** The router's own corners are sharp, also if Layout Nodes rounded the ones before. */
+const sharp = (look: EdgeLook): EdgeLook =>
+  look.bendRadius === undefined ? look : { ...look, bendRadius: undefined };
+
 /** The edge with this route from the router; the same object if it has it already. */
 export const withRoute = (
   edge: DiagramEdge,
@@ -39,7 +48,12 @@ export const withRoute = (
 ): DiagramEdge =>
   samePoints(edge.points, points)
     ? edge
-    : { ...edge, points, hasRoutedCorners: points.length > 2 || undefined };
+    : {
+        ...edge,
+        points,
+        look: sharp(edge.look),
+        hasRoutedCorners: points.length > 2 || undefined,
+      };
 
 const hasBendPoints = ({ points, hasRoutedCorners }: DiagramEdge) =>
   points.length > 2 && hasRoutedCorners !== true;

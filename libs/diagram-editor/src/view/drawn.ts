@@ -106,6 +106,39 @@ export function textBoxOf(shape: DiagramShape, tree: ShapeTree): Box {
   return arrangeGrid(grid, grid.grid).names.get(shape.id) ?? shape;
 }
 
-/** The path data of a route through its points. */
-export const routePath = (points: readonly Point[]) =>
-  `M${points.map((point) => point.join(" ")).join(" L")}`;
+/** The point at this distance from `from` on the way to `to`. */
+function towards(from: Point, to: Point, distance: number): Point {
+  const part = distance / Math.hypot(to[0] - from[0], to[1] - from[1]);
+  return [
+    from[0] + (to[0] - from[0]) * part,
+    from[1] + (to[1] - from[1]) * part,
+  ];
+}
+
+/** A corner between two stretches: an arc of the radius, or of half the shorter stretch if that is less. */
+function cornerPath(
+  [before, corner, after]: [Point, Point, Point],
+  radius: number,
+): string {
+  const [x, y] = corner;
+  const lengths = [before, after].map((p) => Math.hypot(p[0] - x, p[1] - y));
+  const r = Math.min(radius, ...lengths.map((length) => length / 2));
+  const turn =
+    (x - before[0]) * (after[1] - y) - (y - before[1]) * (after[0] - x);
+  if (r <= 0 || turn === 0) return `L${corner.join(" ")}`;
+  const start = towards(corner, before, r);
+  const end = towards(corner, after, r);
+  const sweep = turn > 0 ? 1 : 0;
+  return `L${start.join(" ")} A${[r, r, 0, 0, sweep, ...end].join(" ")}`;
+}
+
+/** The path data of a route through its points, with rounded corners if there is a radius. */
+export function routePath(points: readonly Point[], radius = 0): string {
+  const steps = points.map((point, i) => {
+    const [before, after] = [points[i - 1], points[i + 1]];
+    if (!before) return `M${point.join(" ")}`;
+    if (!after) return `L${point.join(" ")}`;
+    return cornerPath([before, point, after], radius);
+  });
+  return steps.join(" ");
+}

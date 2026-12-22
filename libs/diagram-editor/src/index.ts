@@ -9,6 +9,17 @@ export {
   type FrameResize,
 } from "./edits/resize-frame.ts";
 export type { Routing } from "./edits/routes.ts";
+export type {
+  GraphEdge,
+  GraphNode,
+  GraphPort,
+  LayoutDirection,
+  NodeGraph,
+  NodeLayouter,
+  NodeLayoutOptions,
+  PlacedEdge,
+  PlacedGraph,
+} from "./node-layout/types.ts";
 export type * from "./model/diagram.ts";
 export { edgesInsideFrames, treeOf, type ShapeTree } from "./model/tree.ts";
 export {
@@ -19,6 +30,7 @@ export {
 } from "./session/session.ts";
 export { DiagramEditor } from "./view/diagram-editor.tsx";
 export type { ContextMenuTarget, DiagramEditorProps } from "./view/props.ts";
+export { createMeasurer, type TextMeasurer } from "./view/measure-text.ts";
 export {
   contentBounds,
   fitView,

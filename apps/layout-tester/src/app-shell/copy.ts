@@ -26,15 +26,17 @@ function copyMessage(detail: CopyDetail): Message {
 /** The messages after an item ran; undefined: the messages stay as they are. */
 export function commandMessages({
   id,
+  ok,
   detail,
 }: EditorEvents["command"]): readonly Message[] | undefined {
-  if (id === "layout") return [];
+  if (id === "layout" || (id === "layout-nodes" && ok)) return [];
   if (id === "copy" && detail) return [copyMessage(detail)];
   return undefined;
 }
 
 const FAILURES: Readonly<Record<string, string>> = {
   layout: "The layout failed",
+  "layout-nodes": "The nodes can't be laid out",
   copy: "The diagram can't be copied",
 };
 

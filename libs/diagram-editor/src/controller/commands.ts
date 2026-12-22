@@ -2,9 +2,21 @@
 // `error` event when it throws.
 import { toDrawio } from "../drawio/to-drawio.ts";
 import { layOutAll } from "../edits/lay-out-all.ts";
+import {
+  LAYOUT_NODES,
+  LAYOUT_NODES_IDS,
+  OPTION_ITEMS,
+  withChoice,
+} from "../items/layout-nodes.ts";
 import { builtInDisabled, type ItemState } from "../items/resolve.ts";
 import type { HostItem, ItemContext, ItemOptions } from "../items/types.ts";
 import type { Diagram, Size } from "../model/diagram.ts";
+import { layOutNodes } from "../node-layout/lay-out-nodes.ts";
+import {
+  DEFAULT_NODE_LAYOUT,
+  type LayoutDirection,
+  type NodeLayoutOptions,
+} from "../node-layout/types.ts";
 import type { Session } from "../session/session.ts";
 import {
   contentBounds,
@@ -42,6 +54,9 @@ export interface CommandHost {
   setViewport: (viewport: Viewport) => void;
   setGrid: (shown: boolean) => void;
   setAlgorithm: (algorithm: string) => void;
+  setNodeLayout: (options: NodeLayoutOptions) => void;
+  /** Runs one node layout at a time; undefined while another one runs. */
+  layOutOnce: <T>(work: () => Promise<T>) => Promise<T> | undefined;
 }
 
 interface Outcome {
@@ -95,6 +110,42 @@ function exportSvg(host: CommandHost): Outcome {
   return { ok: true, svg: { text, fileName } };
 }
 
+const nodeLayoutOf = (host: CommandHost) =>
+  host.itemState().nodeLayout ?? DEFAULT_NODE_LAYOUT;
+
+/** A pane this much wider than high gets layers from left to right (spec 0007, FR-4). */
+const WIDE = 1.7;
+
+function directionOf(host: CommandHost): LayoutDirection {
+  const { direction } = nodeLayoutOf(host);
+  if (direction !== "auto") return direction;
+  const { w, h } = host.pane();
+  return w > h * WIDE ? "right" : "down";
+}
+
+/** Drops the result if the diagram changed in the meantime (spec 0007, FR-14). */
+async function applyNodeLayout(host: CommandHost): Promise<Outcome> {
+  const { nodeLayouter } = host.options();
+  if (!nodeLayouter) return { ok: false };
+  const diagram = diagramOf(host);
+  const laidOut = await layOutNodes(diagram, {
+    layouter: nodeLayouter,
+    options: { ...nodeLayoutOf(host), direction: directionOf(host) },
+    routing: { algorithm: host.itemState().algorithm },
+  });
+  if (host.session.state().diagram !== diagram) return { ok: false };
+  host.session.edit(() => laidOut);
+  host.setViewport(fitView(laidOut, host.pane()));
+  return DONE;
+}
+
+const setNodeLayout =
+  (id: string): Command =>
+  (host, argument) => {
+    host.setNodeLayout(withChoice(nodeLayoutOf(host), id, argument));
+    return DONE;
+  };
+
 const BUILT_IN_COMMANDS: Readonly<Record<string, Command>> = {
   layout: (host, argument) => {
     const algorithm =
@@ -104,6 +155,9 @@ const BUILT_IN_COMMANDS: Readonly<Record<string, Command>> = {
     host.session.edit(() => laidOut);
     return DONE;
   },
+  [LAYOUT_NODES]: (host) =>
+    host.layOutOnce(() => applyNodeLayout(host)) ?? { ok: false },
+  ...Object.fromEntries(OPTION_ITEMS.map(({ id }) => [id, setNodeLayout(id)])),
   undo: (host) => {
     host.session.undo();
     return DONE;
@@ -150,7 +204,9 @@ const contextOf = (argument: RunArgument | undefined): ItemContext => {
 
 /** The command for an id, or undefined if there is none or it is disabled now. */
 function commandFor(host: CommandHost, id: string): Command | undefined {
-  const builtIn = BUILT_IN_COMMANDS[id];
+  const isMissing =
+    !host.options().nodeLayouter && LAYOUT_NODES_IDS.includes(id);
+  const builtIn = isMissing ? undefined : BUILT_IN_COMMANDS[id];
   if (builtIn)
     return builtInDisabled(id, host.itemState()) ? undefined : builtIn;
   const item = hostItem(host.options(), id);

@@ -1,11 +1,11 @@
 // Turns the built-ins and the host's items into what is shown now (FR-10 to FR-16, FR-20): the toolbar, the menu
 // bar and the context menus, each item with its enabled, pressed and checked state.
 import {
-  BUILT_IN_MENUS,
-  BUILT_INS,
-  CONTEXT_ENTRIES,
-  TOOLBAR_ORDER,
-} from "./built-ins.ts";
+  DEFAULT_NODE_LAYOUT,
+  type NodeLayoutOptions,
+} from "../node-layout/types.ts";
+import { CONTEXT_ENTRIES } from "./built-ins.ts";
+import { builtInsOf, LAYOUT_NODES, OPTION_ITEMS } from "./layout-nodes.ts";
 import { tidy, toEntries, type ItemSlot, type Slot } from "./menu-entries.ts";
 import { placeAll } from "./place.ts";
 import type {
@@ -32,6 +32,8 @@ export interface ItemState {
   /** The id of the chosen algorithm. */
   algorithm: string;
   algorithms: readonly ItemChoice[];
+  /** The chosen options of Layout Nodes; left out, the defaults. */
+  nodeLayout?: NodeLayoutOptions;
 }
 
 export interface ResolvedItems {
@@ -51,8 +53,9 @@ export interface ResolvedItems {
 export function builtInDisabled(id: string, state: ItemState): boolean {
   if (id === "undo") return !state.canUndo;
   if (id === "redo") return !state.canRedo;
-  if (id === "grid") return false;
-  if (id === "export-svg") return !state.hasShapes;
+  if (id === "grid" || OPTION_ITEMS.some((item) => item.id === id))
+    return false;
+  if (id === "export-svg" || id === LAYOUT_NODES) return !state.hasShapes;
   return !state.hasDiagram;
 }
 
@@ -67,7 +70,21 @@ function showBuiltIn(item: BuiltInItem, state: ItemState): ShownItem {
     shown.choices = state.algorithms;
     shown.value = state.algorithm;
   }
+  const option = OPTION_ITEMS.find(({ id }) => id === item.id);
+  if (option) {
+    const { nodeLayout = DEFAULT_NODE_LAYOUT } = state;
+    shown.choices = option.choices;
+    shown.value = nodeLayout[option.key];
+  }
   return shown;
+}
+
+/** Layout Nodes has its options in its own list, without the hidden ones. */
+function withOptions(shown: Map<string, ShownItem>): Map<string, ShownItem> {
+  const item = shown.get(LAYOUT_NODES);
+  if (!item) return shown;
+  const options = OPTION_ITEMS.flatMap(({ id }) => shown.get(id) ?? []);
+  return shown.set(LAYOUT_NODES, { ...item, options });
 }
 
 function showHost(host: HostItem): ShownItem {
@@ -97,9 +114,10 @@ const slotsOf = (shown: Shown, ids: readonly string[]): ItemSlot[] =>
     return item ? [{ id, item }] : [];
   });
 
-function toolbarOf(shown: Shown, items: readonly HostItem[]): ShownItem[] {
+function toolbarOf(shown: Shown, options: ItemOptions): ShownItem[] {
+  const { items = [] } = options;
   const placed = placeAll(
-    slotsOf(shown, TOOLBAR_ORDER),
+    slotsOf(shown, builtInsOf(options).toolbar),
     items.map(hostSlot),
     "end",
   );
@@ -124,9 +142,10 @@ const builtInSlots = (shown: Shown, { entries }: BuiltInMenu): Slot[] =>
 function menuOf(
   shown: Shown,
   menu: MenuOrder,
+  builtIns: readonly BuiltInMenu[],
   items: readonly HostItem[],
 ): ShownMenu {
-  const builtIn = BUILT_IN_MENUS.find(({ id }) => id === menu.id);
+  const builtIn = builtIns.find(({ id }) => id === menu.id);
   const base: Slot[] = builtIn ? builtInSlots(shown, builtIn) : [];
   const added = items.filter((item) => item.menu === menu.id).map(hostSlot);
   const entries = tidy(placeAll<Slot>(base, added, "end").flatMap(toEntries));
@@ -160,13 +179,12 @@ function menuBarOf(
   hidden: ReadonlySet<string>,
 ) {
   const { menus = [], items = [] } = options;
-  const builtIns: MenuOrder[] = BUILT_IN_MENUS.filter(
-    ({ id }) => !hidden.has(id),
-  );
-  const order = placeAll<MenuOrder>(builtIns, menus, "start");
+  const builtIns = builtInsOf(options).menus;
+  const visible: MenuOrder[] = builtIns.filter(({ id }) => !hidden.has(id));
+  const order = placeAll<MenuOrder>(visible, menus, "start");
   const known = new Set(order.map(({ id }) => id));
   const inBar = items.filter(({ kind }) => kind !== "status");
-  const all = order.map((menu) => menuOf(shown, menu, inBar));
+  const all = order.map((menu) => menuOf(shown, menu, builtIns, inBar));
   return {
     menus: all.filter(({ entries }) => entries.length > 0),
     bar: barItems(inBar, known).map(showHost),
@@ -183,14 +201,14 @@ export function resolveItems(
 ): ResolvedItems {
   validateItems(options);
   const hidden = new Set(options.hide ?? []);
-  const visible = BUILT_INS.filter(({ id }) => !hidden.has(id));
-  const shown: Shown = new Map(
-    visible.map((item) => [item.id, showBuiltIn(item, state)]),
+  const visible = builtInsOf(options).items.filter(({ id }) => !hidden.has(id));
+  const shown: Shown = withOptions(
+    new Map(visible.map((item) => [item.id, showBuiltIn(item, state)])),
   );
   const chrome = options.chrome ?? "toolbar";
   const items = options.items ?? [];
   return {
-    toolbar: chrome === "toolbar" ? toolbarOf(shown, items) : [],
+    toolbar: chrome === "toolbar" ? toolbarOf(shown, options) : [],
     ...(chrome === "menubar" ? menuBarOf(shown, options, hidden) : NO_MENU_BAR),
     context: {
       shape: contextOf(shown, "shape", options),

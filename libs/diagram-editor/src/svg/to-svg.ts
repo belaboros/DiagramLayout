@@ -129,7 +129,7 @@ function edgeElement(edge: DiagramEdge, urlOf: Markers["urlOf"]): XmlElement {
   const { points, look, label } = edge;
   const route = element("path", {
     class: "route",
-    d: routePath(points),
+    d: routePath(points, look.bendRadius),
     "marker-start": urlOf(look.start, look),
     "marker-end": urlOf(look.end, look),
     ...edgeAttrs(look),
