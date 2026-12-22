@@ -1,6 +1,6 @@
 {
   "name": "@diagram-layout/diagram-editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Draws a neutral diagram as an embeddable component with interactive editing.",
   "license": "Apache-2.0",
   "repository": {
@@ -31,7 +31,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@diagram-layout/edge-layouter": "0.1.0"
+    "@diagram-layout/edge-layouter": "0.2.0"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
