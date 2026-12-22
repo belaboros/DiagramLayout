@@ -1,6 +1,6 @@
 # Spec 0007 · Layout Nodes button
 
-- **Status:** draft
+- **Status:** approved
 - **Scope:** system (library `diagram-editor`, app `layout-tester`, and the code that runs ELK)
 - **Idea:** [0007-layout-nodes](../../ideas/0007-layout-nodes.md)
 - **Last updated:** 2026-12-22
@@ -90,4 +90,4 @@ Algorithm `layered`; ELK's default node placement (Brandes-Köpf) and right-angl
 - **A shape moved by hand after the layout:** its edges are routed by the algorithm of "Layout Edges" and lose their right angles (see Non-goals).
 
 ## Open questions
-- **Grid content, re-layout (FR-9):** may the layout change the order of columns and rows, or only the size of the grid? The draft reorders them, because a grid's bars have no other freedom; the order can carry meaning, which is why "do not change" is the default.
+- None. The order of columns and rows may change when grid content is re-laid out (idea Q1).

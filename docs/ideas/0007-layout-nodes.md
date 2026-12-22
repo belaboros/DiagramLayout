@@ -1,9 +1,9 @@
 # 0007 · Layout Nodes button
 
-- **Status:** specifying
+- **Status:** specified
 - **Scope:** system
 - **Captured:** 2026-12-22
-- **Spec:** [0007-layout-nodes](../specs/0007-layout-nodes/spec.md) (draft)
+- **Spec:** [0007-layout-nodes](../specs/0007-layout-nodes/spec.md) (approved)
 
 ## Original idea
 
@@ -33,3 +33,17 @@ Append one entry per question, oldest first. Never delete entries.
 **A:** <the answer, verbatim if it is the user's; a summary if it is Claude's>
 **Effect:** <what changed because of it, e.g. "added FR-4 to spec">
 -->
+
+### 2026-12-22 · spec · Q1
+**Asked by:** Claude
+**Q:** [spec · clarifying question] When grid content is set to re-layout, may the columns and rows change their order, so that the edges to them cross less? I recommend yes, because otherwise the option could only shrink the grid and spread its bars evenly.
+**Options offered:** free text (recommended: yes)
+**A:** yes, I approve point 1 and 2.
+**Effect:** FR-9 stays as drafted; the open question is closed.
+
+### 2026-12-22 · spec · Q2
+**Asked by:** Claude
+**Q:** [spec · approval] Do you approve spec 0007 with these defaults and this limit? (Defaults: automatic direction, right-angled edges with slightly rounded bends, frame and grid content do-not-change, options apply on "Layout Nodes", one Undo, other applications opt in. Limit: edges of a shape moved by hand afterwards lose their right angles.)
+**Options offered:** free text
+**A:** yes, I approve point 1 and 2.
+**Effect:** Spec 0007 approved; idea set to specified.
