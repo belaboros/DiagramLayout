@@ -59,3 +59,10 @@ Append one entry per question, oldest first. Never delete entries.
 **Options offered:** free text (with a comparison of our own algorithm and libavoid-js)
 **A:** I approve the plan
 **Effect:** Plan 0008 approved; ADR-1014 accepted; implementation started.
+
+### 2026-12-22 · implement · Q6
+**Asked by:** Claude
+**Q:** [implement · picture approval] Do you approve these layouts, so that I store the "Orthogonal" layouts of the 12 test diagrams as the approved ones in DiagramLayout?
+**Options offered:** free text (with pictures of the 12 test diagrams and of ACME B level 3 and ACME levels 3 and 4)
+**A:** yes, I approve them.
+**Effect:** The 12 layouts are stored in `libs/edge-layouter/tests/layouts/expected/orthogonal/` with `npm run approve`.

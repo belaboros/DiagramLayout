@@ -68,6 +68,29 @@ describe.each(ontologies)("the edges of $name", ({ name, input, keep }) => {
   });
 });
 
+/** Crossings between edges outside frames, at most (spec 0008, AC-4). No shape may be crossed. */
+const ORTHOGONAL_CROSSINGS: Record<string, number> = {
+  "acme-b-l1": 0,
+  "acme-b-l2": 0,
+  "acme-b-l3": 6,
+  "acme-l1": 0,
+  "acme-l2": 0,
+  "acme-l3": 51,
+  "acme-l4": 68,
+  [PICTURED]: 19,
+};
+
+it.each(ontologies)(
+  "orthogonal edges of $name cross no shape, and few other edges (spec 0008, AC-4)",
+  ({ name, input, keep }) => {
+    const routes = layoutEdges(input, { algorithm: "orthogonal", keep });
+    expect(countCrossed(input, routes, keep)).toBe(0);
+    const edges = input.edges.filter(({ id }) => !keep.includes(id));
+    const most = ORTHOGONAL_CROSSINGS[name] ?? NaN;
+    expect(crossedEdges(edges, routes).length).toBeLessThanOrEqual(most);
+  },
+);
+
 const NOWHERE: Point = [NaN, NaN];
 
 it("the edges to LAB cross neither a shape nor each other (AC-18)", () => {

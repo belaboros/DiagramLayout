@@ -59,7 +59,7 @@ function endTowards(aim: Point, { shape, placed }: Attachment): Point {
 }
 
 /** A place for the other end of a loop: on the same side, at the quarter point further away. */
-const besides = ({ side, at }: PlacedEnd): PlacedEnd => ({
+export const besides = ({ side, at }: PlacedEnd): PlacedEnd => ({
   side,
   at: at < 0.5 ? 0.75 : 0.25,
 });

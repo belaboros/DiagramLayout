@@ -74,6 +74,14 @@ export interface Algorithm {
   id: string;
   /** Shown to users. */
   name: string;
+  /**
+   * Whether every stretch of its routes is horizontal or vertical (ADR-1014). An editor can then round the bends, and
+   * route an edge again after one of its ends has moved.
+   */
+  rightAngled?: boolean;
   /** Returns a route for every edge of the context, and changes nothing. */
   route: (context: RouteContext) => Routes;
 }
+
+/** What an application needs to offer an algorithm. */
+export type AlgorithmInfo = Pick<Algorithm, "id" | "name" | "rightAngled">;

@@ -10,6 +10,7 @@ import type {
 export type Box = [x: number, y: number, w: number, h: number];
 
 export const ROUTING = { algorithm: "center-to-center" };
+export const ORTHOGONAL = { algorithm: "orthogonal" };
 export const IMPROVED = { algorithm: "center-to-center-improved" };
 
 const base = (id: string, [x, y, w, h]: Box, parent?: string) => ({
@@ -94,6 +95,18 @@ function found<T extends { id: string }>(elements: readonly T[], id: string) {
 export const edgeOf = ({ edges }: Diagram, id: string) => found(edges, id);
 export const pointsOf = (diagram: Diagram, id: string) =>
   edgeOf(diagram, id).points;
+
+/** The ids of the edges with a slanted stretch. */
+export const slanted = ({ edges }: Diagram): string[] =>
+  edges
+    .filter(({ points }) =>
+      points.some(([x, y], i) => {
+        const [nextX, nextY] = points[i + 1] ?? [x, y];
+        return x !== nextX && y !== nextY;
+      }),
+    )
+    .map(({ id }) => id);
+
 export const boxOf = ({ shapes }: Diagram, id: string): Box => {
   const { x, y, w, h } = found(shapes, id);
   return [x, y, w, h];

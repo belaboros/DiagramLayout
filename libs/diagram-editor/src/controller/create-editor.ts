@@ -7,6 +7,7 @@ import {
   type ResolvedItems,
 } from "../items/resolve.ts";
 import type { ItemOptions } from "../items/types.ts";
+import type { Routing } from "../edits/routing.ts";
 import type { Diagram, Size } from "../model/diagram.ts";
 import {
   DEFAULT_NODE_LAYOUT,
@@ -51,6 +52,8 @@ export interface EditorState {
   viewport: Viewport;
   grid: boolean;
   algorithm: string;
+  /** How edges are routed when shapes or ends move. */
+  routing: Routing;
   items: ResolvedItems;
   options: EditorOptions;
 }
@@ -111,6 +114,12 @@ function itemStateFor(core: Core): ItemState {
   };
 }
 
+/** Bends are as sharp as those of Layout Nodes (spec 0008, FR-7). */
+const routingOf = ({ algorithm, nodeLayout }: Core): Routing => ({
+  algorithm,
+  sharpBends: nodeLayout.edges === "sharp",
+});
+
 const hasSize = ({ w, h }: Size) => w > 0 && h > 0;
 
 /** The mutable part of an editor, shared by its functions. */
@@ -142,6 +151,7 @@ function stateOf(core: Core, options = core.options): EditorState {
     viewport,
     grid,
     algorithm,
+    routing: routingOf(core),
     items,
     options,
   };
@@ -217,6 +227,7 @@ const commandHost = (core: Core): CommandHost => ({
   emitter: core.emitter,
   options: () => core.options,
   itemState: () => itemStateFor(core),
+  routing: () => routingOf(core),
   viewport: () => core.viewport,
   pane: () => core.pane,
   setViewport: (viewport) => {

@@ -2,7 +2,6 @@
 import {
   attachEnds,
   rerouteEdges,
-  type LayoutOptions,
   type Point,
 } from "@diagram-layout/edge-layouter";
 import type {
@@ -12,9 +11,7 @@ import type {
   EdgeLook,
 } from "../model/diagram.ts";
 import { isInsideFrame, treeOf } from "../model/tree.ts";
-
-/** The chosen algorithm, and the distance between parallel edges. */
-export type Routing = Pick<LayoutOptions, "algorithm" | "parallelGap">;
+import { bendRadiusOf, type Routing } from "./routing.ts";
 
 /** Shapes that move together, with the edges between them. */
 export interface Shift {
@@ -37,23 +34,24 @@ const isSamePlace = ([x, y]: Point, other: Point | undefined) =>
 const samePoints = (a: readonly Point[], b: readonly Point[]) =>
   a.length === b.length && a.every((point, i) => isSamePlace(point, b[i]));
 
-/** The router's own corners are sharp, also if Layout Nodes rounded the ones before. */
-const sharp = (look: EdgeLook): EdgeLook =>
-  look.bendRadius === undefined ? look : { ...look, bendRadius: undefined };
+const withRadius = (look: EdgeLook, bendRadius: number | undefined) =>
+  look.bendRadius === bendRadius ? look : { ...look, bendRadius };
 
-/** The edge with this route from the router; the same object if it has it already. */
-export const withRoute = (
+/**
+ * The edge with this route from the router, and with the bends of its algorithm (`bendRadiusOf`), whatever another
+ * layout gave it before. The same object if it has both already.
+ */
+export function withRoute(
   edge: DiagramEdge,
   points: readonly Point[],
-): DiagramEdge =>
-  samePoints(edge.points, points)
-    ? edge
-    : {
-        ...edge,
-        points,
-        look: sharp(edge.look),
-        hasRoutedCorners: points.length > 2 || undefined,
-      };
+  bendRadius: number | undefined,
+): DiagramEdge {
+  const look = withRadius(edge.look, bendRadius);
+  if (samePoints(edge.points, points))
+    return look === edge.look ? edge : { ...edge, look };
+  const hasRoutedCorners = points.length > 2 || undefined;
+  return { ...edge, points, look, hasRoutedCorners };
+}
 
 const hasBendPoints = ({ points, hasRoutedCorners }: DiagramEdge) =>
   points.length > 2 && hasRoutedCorners !== true;
@@ -92,12 +90,13 @@ export function withShapes(
 
   const keep = edges.flatMap(({ id }) => (rerouted.has(id) ? [] : [id]));
   const options = { ...routing, keep };
+  const bendRadius = bendRadiusOf(routing);
   const routes = rerouteEdges({ shapes, edges }, [...changed.keys()], options);
   return {
     shapes,
     edges: edges.map((edge) =>
       rerouted.has(edge.id)
-        ? withRoute(edge, routes[edge.id] ?? edge.points)
+        ? withRoute(edge, routes[edge.id] ?? edge.points, bendRadius)
         : edge,
     ),
   };

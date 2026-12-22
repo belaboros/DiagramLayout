@@ -2,7 +2,8 @@
 import type { Point } from "@diagram-layout/edge-layouter";
 import { sameBox } from "../edits/boxes.ts";
 import { arrangeGrid } from "../edits/grids.ts";
-import { withShapes, type Routing } from "../edits/routes.ts";
+import { withShapes } from "../edits/routes.ts";
+import type { Routing } from "../edits/routing.ts";
 import type { Diagram, DiagramShape } from "../model/diagram.ts";
 import { portId } from "./ports.ts";
 import type { PlacedGraph } from "./types.ts";

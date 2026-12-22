@@ -12,9 +12,11 @@ import {
   frame,
   grid,
   IMPROVED,
+  ORTHOGONAL,
   pointsOf,
   ROUTING,
   shape,
+  slanted,
 } from "./support.ts";
 
 const move = (diagram: Diagram, ids: string[], dx: number, dy: number) =>
@@ -154,6 +156,49 @@ describe("moving a shape with center-to-center improved (spec 0002, AC-13)", () 
       [400, 50],
     ]);
     expect(edgeOf(after, "other")).toBe(edgeOf(diagram, "other"));
+  });
+});
+
+describe("moving a shape with orthogonal (spec 0008, AC-9)", () => {
+  const quarter = { side: "bottom", at: 0.25 } as const;
+  const diagram: Diagram = {
+    shapes: [
+      shape("a", [0, 0, 80, 40]),
+      shape("b", [300, 0, 80, 40]),
+      shape("c", [0, 200, 80, 40]),
+      shape("d", [300, 200, 80, 40]),
+    ],
+    edges: [
+      edge("free", "a", "d", [
+        [80, 20],
+        [340, 200],
+      ]),
+      edge(
+        "placed",
+        "a",
+        "b",
+        [
+          [20, 40],
+          [300, 20],
+        ],
+        { placed: { source: quarter } },
+      ),
+      edge("other", "c", "d", [
+        [80, 210],
+        [300, 230],
+      ]),
+    ],
+  };
+
+  it("keeps its edges right-angled and placed ends in place at every step", () => {
+    for (let step = 1; step <= 40; step++) {
+      const [dx, dy] = [step * 11, step * 7];
+      const after = moveShapes(diagram, { ids: ["a"], dx, dy }, ORTHOGONAL);
+      expect(slanted(after)).toEqual(["other"]);
+      expect(pointsOf(after, "placed")[0]).toEqual([20 + dx, 40 + dy]);
+      expect(edgeOf(after, "placed").placed).toEqual({ source: quarter });
+      expect(edgeOf(after, "other")).toBe(edgeOf(diagram, "other"));
+    }
   });
 });
 

@@ -10,9 +10,11 @@ import {
   drawn,
   expectAimedAt,
   expectNear,
+  isRightAngled,
   layOut,
   open,
   pointsOf,
+  route,
   test,
   undo,
   withAlt,
@@ -86,10 +88,14 @@ test("an edge inside a draw.io container is laid out too (AC-19)", async ({
     ]);
 });
 
-const ALGORITHMS = ["Center-to-center", "Center-to-center improved"];
+const ALGORITHMS = [
+  "Center-to-center",
+  "Center-to-center improved",
+  "Orthogonal",
+];
 
 for (const name of ALGORITHMS)
-  test(`choosing "${name}" marks it and lays out in one undo step (AC-20; spec 0002, AC-1)`, async ({
+  test(`choosing "${name}" marks it and lays out in one undo step (AC-20; spec 0002, AC-1; spec 0008, AC-1)`, async ({
     page,
     tester,
   }) => {
@@ -102,7 +108,10 @@ for (const name of ALGORITHMS)
     await expect(entries).toHaveText(ALGORITHMS);
     await expect(checked).toHaveText(["Center-to-center"]);
     await page.getByRole("menu").getByText(name, { exact: true }).click();
-    await expect.poll(() => pointsOf(page, IDS.across)).toHaveLength(2);
+    await expect.poll(() => drawn(page)).not.toEqual(before);
+    if (name === "Orthogonal")
+      expect(isRightAngled((await route(page, IDS.across)) ?? "")).toBe(true);
+    else expect(await pointsOf(page, IDS.across)).toHaveLength(2);
     expect(await pointsOf(page, IDS.inside)).toEqual(INSIDE_ROUTE);
     await more.click();
     await expect(checked).toHaveText([name]);

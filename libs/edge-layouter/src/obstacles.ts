@@ -22,18 +22,27 @@ export function obstaclesBetween(
   all: readonly Silhouette[],
 ): Silhouette[] {
   const own = [first, second];
-  const isInTheWay = (shape: Silhouette) =>
+  return all.filter(
+    (shape) => isInTheWay(shape, own) && meetsBoxAround(own, shape),
+  );
+}
+
+/** Whether an edge between the two shapes in `own` could cross this one, wherever it is. */
+export function isInTheWay(
+  shape: Silhouette,
+  own: readonly Silhouette[],
+): boolean {
+  return (
     !own.includes(shape) &&
     shape.halfW > 0 &&
     shape.halfH > 0 &&
-    meetsBoxAround(own, shape) &&
     !own.some((one) => isInside(one, shape)) &&
     own.every(
       (one, i) =>
         !isInside(shape, one) ||
         own.some((other, k) => k !== i && isInside(other, one)),
-    );
-  return all.filter(isInTheWay);
+    )
+  );
 }
 
 /** Whether a shape reaches into the box around all of `own`, or close to it. */

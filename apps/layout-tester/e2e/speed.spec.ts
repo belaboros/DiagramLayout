@@ -39,8 +39,12 @@ const timeStep = (page: Page, to: Readonly<{ x: number; y: number }>) =>
     return { time, left: Number(shape?.getAttribute("x")) };
   }, to);
 
-for (const name of ["Center-to-center", "Center-to-center improved"])
-  test(`dragging among 200 shapes and 300 edges stays smooth with "${name}" (AC-33; spec 0002, AC-16)`, async ({
+for (const name of [
+  "Center-to-center",
+  "Center-to-center improved",
+  "Orthogonal",
+])
+  test(`dragging among 200 shapes and 300 edges stays smooth with "${name}" (AC-33; spec 0002, AC-16; spec 0008, AC-13)`, async ({
     page,
     tester,
   }) => {

@@ -33,7 +33,7 @@ console.log(JSON.stringify(routes)); // {"a-b":[[100,20],[200,20]]}
 
 | Function | What it does |
 |----------|--------------|
-| `listAlgorithms()` | The `id` and `name` of each algorithm, for example for a menu |
+| `listAlgorithms()` | The `id` and `name` of each algorithm, for example for a menu, and `rightAngled: true` if it only draws horizontal and vertical stretches |
 | `layoutEdges(input, options)` | Routes all edges; placed ends are ignored |
 | `rerouteEdges(input, shapeIds, options)` | Routes only the edges of these shapes, for example after they moved; placed ends stay |
 | `attachEnds(input, edgeId)` | Keeps the bend points of one edge and fits its ends to its shapes again |
@@ -44,6 +44,7 @@ console.log(JSON.stringify(routes)); // {"a-b":[[100,20],[200,20]]}
 |-----------|--------------|
 | `center-to-center` | One straight line between the centres of two shapes, from outline to outline. Parallel edges lie side by side; a loop replaces a line that wouldn't be visible |
 | `center-to-center-improved` | The same, but an edge moves its ends along the outlines if it then crosses fewer shapes, or as many shapes and fewer edges. Edges stay straight, so some crossings can remain |
+| `orthogonal` | Horizontal and vertical stretches that go around shapes where there is a way, with few bends and few crossings. Edges side by side are 12 apart (`parallelGap`) where there is room. The points are the sharp corners; round them when you draw |
 
 - **Options:** `algorithm` (an id), `parallelGap` (distance between edges that connect the same two shapes, 12 by default) and `keep` (ids of edges that must stay as they are; these need `points`).
 - **Placed ends:** an edge's `placed: { source: { side: "top", at: 0.25 } }` fixes that end at a quarter of the top side.

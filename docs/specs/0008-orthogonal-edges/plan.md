@@ -77,7 +77,7 @@ When the layout was applied, the first listed right-angled algorithm becomes the
 | AC-1 | `registry` tests, unchanged expected layouts; `apps/layout-tester/tests/app-shell/app.test.tsx` |
 | AC-2, AC-3, AC-5, AC-7 | `libs/edge-layouter/tests/orthogonal.test.ts`, on test and random diagrams |
 | AC-4 | `ontologies.test.ts`: 0 crossed shapes at every level; crossings between edges at most 0, 0, 6, 19 (ACME B) and 0, 0, 51, 68 (ACME v4.0) |
-| AC-6 | `orthogonal-spread.test.ts` |
+| AC-6 | `orthogonal.test.ts` |
 | AC-8 | `libs/diagram-editor/tests/bends.test.ts` |
 | AC-9, AC-10 | `reroute.test.ts`; `libs/diagram-editor/tests/move.test.ts`, `move-end.test.ts`; e2e drag in `layout-tester` |
 | AC-11 | `layout-nodes-command.test.ts`; e2e `layout-nodes.spec.ts` |

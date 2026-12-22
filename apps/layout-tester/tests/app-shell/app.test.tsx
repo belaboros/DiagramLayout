@@ -66,6 +66,19 @@ test("the toolbar shows Open…, the editor's items and the file name, in this o
   ]);
 });
 
+test("the list of algorithms has Orthogonal as the third (spec 0008, AC-1)", () => {
+  render(<App client={clientWith()} sample={bentDiagram} />);
+  fireEvent.click(screen.getByRole("button", { name: "Choose the algorithm" }));
+  const entries = screen
+    .getAllByRole("menuitemradio")
+    .map((item) => [item.textContent, item.getAttribute("aria-checked")]);
+  expect(entries).toEqual([
+    ["Center-to-center", "true"],
+    ["Center-to-center improved", "false"],
+    ["Orthogonal", "false"],
+  ]);
+});
+
 test("a layout that fails shows why, and a successful one clears the messages", () => {
   const remove = registerAlgorithm({
     id: "broken",

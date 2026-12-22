@@ -82,6 +82,19 @@ export const route = (page: Page, id: string) =>
 /** The numbers of a route. */
 const numbersIn = (path: string) => path.match(/-?[\d.]+/g)?.map(Number) ?? [];
 
+/** Whether every straight stretch of a drawn route is horizontal or vertical; its bends may be arcs. */
+export function isRightAngled(path: string): boolean {
+  let [x, y] = [Number.NaN, Number.NaN];
+  for (const command of path.match(/[MLA][^MLA]*/g) ?? []) {
+    const [nextX = Number.NaN, nextY = Number.NaN] = numbersIn(
+      command.slice(1),
+    ).slice(-2);
+    if (command.startsWith("L") && x !== nextX && y !== nextY) return false;
+    [x, y] = [nextX, nextY];
+  }
+  return path !== "";
+}
+
 /** The points of the route of an edge, as they are drawn now. */
 export async function pointsOf(page: Page, id: string): Promise<Point[]> {
   const numbers = numbersIn((await route(page, id)) ?? "");

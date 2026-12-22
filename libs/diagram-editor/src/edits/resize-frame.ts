@@ -3,7 +3,8 @@ import type { Box, Diagram, DiagramShape, Size } from "../model/diagram.ts";
 import { treeOf, type ShapeTree } from "../model/tree.ts";
 import { boxAround, sameBox, union, withGrownFrames } from "./boxes.ts";
 import { arrangeGrid } from "./grids.ts";
-import { withShapes, type Routing } from "./routes.ts";
+import { withShapes } from "./routes.ts";
+import type { Routing } from "./routing.ts";
 
 export type FrameHandle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 

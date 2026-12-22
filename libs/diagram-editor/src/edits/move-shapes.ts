@@ -2,7 +2,8 @@
 import type { Diagram, DiagramShape } from "../model/diagram.ts";
 import { treeOf, type ShapeTree } from "../model/tree.ts";
 import { withGrownFrames } from "./boxes.ts";
-import { withShapes, type Routing } from "./routes.ts";
+import { withShapes } from "./routes.ts";
+import type { Routing } from "./routing.ts";
 
 export interface ShapeMove {
   ids: readonly string[];

@@ -77,6 +77,7 @@ test("the list has every algorithm of edge-layouter, also one registered later",
   expect(choices()).toEqual([
     ["Center-to-center", "true"],
     ["Center-to-center improved", "false"],
+    ["Orthogonal", "false"],
     ["Over the top", "false"],
   ]);
 });
@@ -96,6 +97,7 @@ test("choosing an algorithm marks it and lays out the edges in one undo step", (
   expect(choices()).toEqual([
     ["Center-to-center", "false"],
     ["Center-to-center improved", "false"],
+    ["Orthogonal", "false"],
     ["Over the top", "true"],
   ]);
 });

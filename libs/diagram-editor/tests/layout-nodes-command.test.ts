@@ -4,13 +4,14 @@ import { expect, test } from "vitest";
 import {
   createEditor,
   fitView,
+  moveShapes,
   type Diagram,
   type EditorOptions,
   type NodeGraph,
   type NodeLayouter,
   type PlacedGraph,
 } from "../src/index.ts";
-import { edge, shape } from "./support.ts";
+import { edge, shape, slanted } from "./support.ts";
 
 const DIAGRAM: Diagram = {
   shapes: [shape("a", [0, 0, 40, 40]), shape("b", [0, 0, 40, 40])],
@@ -197,4 +198,58 @@ test("without a layouter none of the ids exists, and a host may use them", () =>
   expect(() => {
     editor.setOptions({ nodeLayouter: () => Promise.resolve(PLACED) });
   }).toThrow('"layout-nodes" is used twice');
+});
+
+type Editor = ReturnType<typeof createEditor>;
+
+const checked = (editor: Editor) => editor.state().algorithm;
+
+/** Moves b as a drag on the canvas does. */
+const dragB = (editor: Editor) => {
+  const { routing } = editor.state();
+  const move = { ids: ["b"], dx: 200, dy: -300 };
+  editor.session.edit((present) => moveShapes(present, move, routing));
+};
+
+test("Orthogonal is chosen afterwards and keeps the edges right-angled (spec 0008, AC-11)", async () => {
+  const { editor } = opened(() => Promise.resolve(PLACED));
+  expect(checked(editor)).toBe("center-to-center");
+  editor.run("layout-nodes");
+  await settle();
+  expect(checked(editor)).toBe("orthogonal");
+  expect(editor.diagram()?.edges[0]?.points).toEqual([
+    [20, 40],
+    [20, 1000],
+  ]);
+  dragB(editor);
+  const moved = editor.diagram() ?? DIAGRAM;
+  expect(slanted(moved)).toEqual([]);
+  expect(moved.edges[0]?.points.length).toBeGreaterThan(2);
+  expect(moved.edges[0]?.look.bendRadius).toBe(8);
+});
+
+test("Orthogonal has sharp bends if Layout Nodes has (spec 0008, AC-8)", async () => {
+  const { editor } = opened(() => Promise.resolve(PLACED));
+  editor.run("layout-nodes-edges", "sharp");
+  editor.run("layout-nodes");
+  await settle();
+  dragB(editor);
+  expect(editor.diagram()?.edges[0]?.look.bendRadius).toBeUndefined();
+  editor.run("layout-nodes-edges", "rounded");
+  editor.run("layout", "orthogonal");
+  expect(editor.diagram()?.edges[0]?.look.bendRadius).toBe(8);
+});
+
+test("a failed or dropped layout leaves the chosen algorithm (spec 0008, AC-11)", async () => {
+  const failing = opened(() => Promise.reject(new Error("no luck")));
+  failing.editor.run("layout-nodes");
+  await settle();
+  expect(checked(failing.editor)).toBe("center-to-center");
+  const { layouter, answer } = held();
+  const { editor } = opened(layouter);
+  editor.run("layout-nodes");
+  editor.session.edit(() => ({ ...DIAGRAM, edges: [] }));
+  answer();
+  await settle();
+  expect(checked(editor)).toBe("center-to-center");
 });

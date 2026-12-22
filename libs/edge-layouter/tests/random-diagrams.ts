@@ -37,14 +37,46 @@ export function randomDiagram(
     randomShape(`s${String(i)}`, random, { grid, area }),
   );
   const edges = Array.from({ length: edgeCount }, (_, i): LayoutEdge => ({
-    id: `e${String(i)}`,
-    source: pick(shapes, random).id,
-    target: pick(shapes, random).id,
+    ...randomEdge(i, shapes, random),
     ...(random() < 0.3 && { placed: { source: randomEnd(random) } }),
     ...(random() < 0.1 && { placed: { target: randomEnd(random) } }),
   }));
   return { shapes, edges };
 }
+
+/** Shapes of every outline whose boxes are at least 24 units apart with single and parallel edges. */
+export function spacedDiagram(
+  seed: number,
+  shapeCount = 4 + (seed % 17),
+  edgeCount = Math.round(shapeCount * 1.5),
+): LayoutInput {
+  const random = randomFrom(seed);
+  const columns = Math.ceil(Math.sqrt(shapeCount));
+  const [cellW, cellH, gap] = [180, 120, 24];
+  const shapes = Array.from({ length: shapeCount }, (_, i): LayoutShape => {
+    const w = 20 + random() * (cellW - gap - 20);
+    const h = 20 + random() * (cellH - gap - 20);
+    const [, outline] = pick(OUTLINES, random);
+    const [column, row] = [i % columns, Math.floor(i / columns)];
+    const x = column * cellW + random() * (cellW - gap - w);
+    const y = row * cellH + random() * (cellH - gap - h);
+    return { id: `s${String(i)}`, x, y, w, h, outline };
+  });
+  const edges = Array.from({ length: edgeCount }, (_, i) =>
+    randomEdge(i, shapes, random),
+  );
+  return { shapes, edges };
+}
+
+const randomEdge = (
+  i: number,
+  shapes: readonly LayoutShape[],
+  random: Random,
+): LayoutEdge => ({
+  id: `e${String(i)}`,
+  source: pick(shapes, random).id,
+  target: pick(shapes, random).id,
+});
 
 function pick<T>(items: readonly T[], random: Random): T {
   const item = items[Math.floor(random() * items.length)];

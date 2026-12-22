@@ -14,9 +14,11 @@ import {
   edgeOf,
   frame,
   IMPROVED,
+  ORTHOGONAL,
   pointsOf,
   ROUTING,
   shape,
+  slanted,
 } from "./support.ts";
 
 const ontology: Diagram = {
@@ -123,6 +125,17 @@ describe("layOutAll with center-to-center improved (spec 0002, AC-12)", () => {
     expect(pointsOf(improved, "blocked")).not.toEqual(
       pointsOf(layOutAll(blocked, ROUTING), "blocked"),
     );
+  });
+});
+
+describe("layOutAll with orthogonal (spec 0008, AC-12)", () => {
+  it("leaves edges inside frames, and makes the other ends automatic", () => {
+    const laidOut = layOutAll(ontology, ORTHOGONAL);
+    expect(edgeOf(laidOut, "inside")).toBe(edgeOf(ontology, "inside"));
+    expect(slanted(laidOut)).toEqual(["inside"]);
+    for (const id of ["across", "attached", "outside"])
+      expect(edgeOf(laidOut, id).placed).toBeUndefined();
+    expect(layOutAll(laidOut, ORTHOGONAL)).toBe(laidOut);
   });
 });
 

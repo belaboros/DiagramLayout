@@ -1,7 +1,7 @@
 # DiagramLayout · System architecture
 
 - **Last updated:** 2026-12-21
-- **Reflects:** [spec 0001](../specs/0001-edge-layouter/plan.md), [spec 0002](../specs/0002-center-to-center-improved/plan.md) and [spec 0003](../specs/0003-reusable-diagram-editor/plan.md) as built: `edge-layouter`, `diagram-editor` and `layout-tester`
+- **Reflects:** [spec 0001](../specs/0001-edge-layouter/plan.md), [spec 0002](../specs/0002-center-to-center-improved/plan.md), [spec 0003](../specs/0003-reusable-diagram-editor/plan.md) and [spec 0008](../specs/0008-orthogonal-edges/plan.md) as built: `edge-layouter`, `diagram-editor` and `layout-tester`
 - **Decisions:** [root ADR index](adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 
 > **How to maintain this document.** This is the **system level** of a two-level architecture (ADR-0011): which applications exist, what they share (code and data), and the rules that hold across all of them. Each app's insides are described in `apps/<app>/docs/architecture/architecture.md`; don't repeat them here, link to them. It shows the *current* state; the ADRs explain how it got here. The system map in section 3 is generated from [components.json](components.json) by `tools/monorepo/system-map.sh`, and the coupling diagram in section 5 by `/arch-metrics`. Don't edit either by hand.
@@ -113,7 +113,7 @@ None yet: there is one app and no shared dataset. How the units work together:
 
 - **Layout engines stay outside.** "Layout Nodes" calls a function that the host passes to the editor. The one for elkjs has its own entry point, `@diagram-layout/diagram-editor/elk`, so hosts without the button don't install or load elkjs ([ADR-1013](adr/1013-lay-out-nodes-through-a-function-the-host-passes.md)).
 - **One model.** `layout-tester` converts every input into the neutral diagram of `diagram-editor`, in which each element carries its own look. The editor never knows where a diagram came from ([ADR-1001](adr/1001-neutral-diagram-model-with-resolved-looks.md)).
-- **One source of routes.** Every edge that the editor or the tester draws anew is routed by `edge-layouter`, which gets plain shapes and edges and returns points. A new algorithm is registered there and then appears in the tester's menu ([ADR-1002](adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md)). It also sees the known routes of the other edges, and may re-route edges with placed ends ([ADR-1006](adr/1006-give-algorithms-the-routes-around-them.md)).
+- **One source of routes.** Every edge that the editor or the tester draws anew is routed by `edge-layouter`, which gets plain shapes and edges and returns points. A new algorithm is registered there and then appears in the tester's menu ([ADR-1002](adr/1002-edge-layouter-as-plain-data-functions-with-a-registry.md)). It also sees the known routes of the other edges, and may re-route edges with placed ends ([ADR-1006](adr/1006-give-algorithms-the-routes-around-them.md)). An algorithm can say that it is right-angled; the editor then rounds the bends and routes an edge again when its end moves ([ADR-1014](adr/1014-route-right-angled-edges-with-an-own-algorithm.md)).
 
 Opening, pasting and copying are described in the [architecture of layout-tester](../../apps/layout-tester/docs/architecture/architecture.md#5-key-runtime-flows).
 

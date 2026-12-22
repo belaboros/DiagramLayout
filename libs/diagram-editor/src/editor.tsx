@@ -101,7 +101,7 @@ export function Editor({ editor }: Readonly<EditorProps>) {
         {session.diagram ? (
           <DiagramEditor
             diagram={session.diagram}
-            routing={{ algorithm: state.algorithm }}
+            routing={state.routing}
             showGrid={state.grid}
             selection={session.selection}
             viewport={state.viewport}

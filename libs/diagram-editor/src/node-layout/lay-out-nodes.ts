@@ -1,5 +1,5 @@
 // "Layout Nodes" (spec 0007): new places for the shapes and right-angled routes, from the host's layouter.
-import type { Routing } from "../edits/routes.ts";
+import { BEND_RADIUS, type Routing } from "../edits/routing.ts";
 import type { Diagram } from "../model/diagram.ts";
 import { treeOf } from "../model/tree.ts";
 import { blocksOf, gridsToArrange, type BlockOf } from "./blocks.ts";
@@ -11,9 +11,6 @@ import type {
   NodeLayouter,
   NodeLayoutOptions,
 } from "./types.ts";
-
-/** Slightly rounded (FR-5). */
-const BEND_RADIUS = 8;
 
 export interface NodeLayoutRun {
   layouter: NodeLayouter;

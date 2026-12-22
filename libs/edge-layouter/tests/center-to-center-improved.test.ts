@@ -21,10 +21,11 @@ import {
   shapeAt,
 } from "./support.ts";
 
-it("is listed after center-to-center (AC-1)", () => {
+it("is listed between center-to-center and orthogonal (AC-1; spec 0008, AC-1)", () => {
   expect(listAlgorithms()).toEqual([
     { id: "center-to-center", name: "Center-to-center" },
     { id: "center-to-center-improved", name: "Center-to-center improved" },
+    { id: "orthogonal", name: "Orthogonal", rightAngled: true },
   ]);
 });
 
