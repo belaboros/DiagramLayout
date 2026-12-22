@@ -17,7 +17,13 @@ const CORNERS = [
   { down: 1, across: -1 },
   { down: -1, across: -1 },
 ] as const;
-type Corner = (typeof CORNERS)[number];
+type Corner = (typeof CORNERS)[number] & {
+  /** The loop goes the other way round, so with two shapes its ends are on other sides. */
+  isTurned: boolean;
+};
+const LOOPS = [false, true].flatMap((isTurned) =>
+  CORNERS.map((corner): Corner => ({ ...corner, isTurned })),
+);
 /** Loops are smaller where the usual ones would run through other shapes. */
 const SCALES = [1, 0.5, 0.25];
 /** How much of a cut corner, from its end, the first loop leaves free, so that the ends of loops keep their order. */
@@ -32,7 +38,7 @@ export function loopsOf(jobs: readonly Job[], gap: number): Point[][] {
   let best: Point[][] = [];
   let least = Infinity;
   for (const scale of SCALES)
-    for (const corner of CORNERS) {
+    for (const corner of LOOPS) {
       const loops = jobs.map((job, index) => {
         const reach = scale * (LOOP_REACH + index * gap);
         return loopOf(job, corner, { index, count: jobs.length, gap, reach });
@@ -60,10 +66,10 @@ function loopOf(
   const placed = source.placed ?? target.placed;
   const from = placed
     ? endBeside(source, placed)
-    : endAt(source, { ...corner, isVertical: true }, nesting);
+    : endAt(source, { ...corner, isVertical: !corner.isTurned }, nesting);
   const to = placed
     ? endBeside(target, placed)
-    : endAt(target, { ...corner, isVertical: false }, nesting);
+    : endAt(target, { ...corner, isVertical: corner.isTurned }, nesting);
   const shapes = [source.silhouette, target.silhouette] as const;
   return loopAround([...shapes], from, to, nesting.reach);
 }
@@ -100,6 +106,33 @@ function endAt(
   const point = exitPoint(silhouette, [0, down * along], [across, 0]);
   return { point, side: across < 0 ? "left" : "right" };
 }
+
+const SIDES = ["top", "right", "bottom", "left"] as const;
+/** Places on a side, the middle first. */
+const PLACES = [0.5, 0.25, 0.75, 0.1, 0.9];
+
+/** The first loop between any two sides that runs through neither shape, for outlines that overlap in odd ways. */
+export function anyLoop(job: Job): Point[] | undefined {
+  const { source, target } = job;
+  const starts = placesOf(source);
+  const ends = placesOf(target);
+  for (const from of starts)
+    for (const to of ends) {
+      const loop = loopAround([source.silhouette, target.silhouette], from, to);
+      if (isVisible(loop) && countOwnCrossed(loop, job) === 0) return loop;
+    }
+  return undefined;
+}
+
+const placesOf = ({ shape, placed }: JobEnd): LoopEnd[] =>
+  placed
+    ? [placed]
+    : PLACES.flatMap((at) =>
+        SIDES.map((side) => ({ side, point: pointOfEnd({ side, at }, shape) })),
+      );
+
+export const isVisible = (points: readonly Point[]) =>
+  points.some(([x, y]) => x !== points[0]?.[0] || y !== points[0][1]);
 
 /** The shapes in the way that a route crosses. Running through its own ones counts most. */
 function countAllCrossed(points: readonly Point[], job: Job): number {

@@ -31,14 +31,26 @@ export interface Job {
   target: JobEnd;
   /** The end whose shape contains the other one. The route stays inside. */
   outer: JobEnd | undefined;
+  /**
+   * Across the part between the two shapes in which straight edges would run too close together. The edges have room
+   * if they bend there.
+   */
+  narrow: Stretch | undefined;
   /** The shapes in the way. */
   obstacles: readonly Obstacle[];
+}
+
+/** A line on which a route may run. */
+export interface Line {
+  at: number;
+  /** How much of it lies in shapes. */
+  blocked: number;
 }
 
 export interface Obstacle {
   box: Box;
   /** Where the lines beside it are, along x and y. Lines that another shape covers are left out. */
-  beside: readonly [number[], number[]];
+  beside: [Line[], Line[]];
 }
 
 /** The place of a stretch, 0 for x and 1 for y: vertical stretches have an x, and run along y. */

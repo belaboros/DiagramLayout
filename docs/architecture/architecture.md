@@ -1,6 +1,6 @@
 # DiagramLayout · System architecture
 
-- **Last updated:** 2026-12-21
+- **Last updated:** 2026-12-22
 - **Reflects:** [spec 0001](../specs/0001-edge-layouter/plan.md), [spec 0002](../specs/0002-center-to-center-improved/plan.md), [spec 0003](../specs/0003-reusable-diagram-editor/plan.md) and [spec 0008](../specs/0008-orthogonal-edges/plan.md) as built: `edge-layouter`, `diagram-editor` and `layout-tester`
 - **Decisions:** [root ADR index](adr/README.md) · **Metrics:** [latest](metrics/latest.md)
 

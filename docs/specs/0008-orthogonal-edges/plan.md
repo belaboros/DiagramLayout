@@ -33,6 +33,7 @@ libavoid-js has one set of obstacles for all edges, while the spec's *crossed sh
 | `…/orthogonal/lines.ts` | new | The grid lines around an edge, and the cost of each step on them |
 | `…/orthogonal/find-way.ts` | new | The cheapest way from one shape to the other (A*) |
 | `…/orthogonal/search.ts`, `obstacle.ts` | new | Where to search (near, everywhere, through shapes), and the shapes in the way there |
+| `…/orthogonal/narrow.ts` | new | Where two shapes face each other with too little room for all their edges, so that these bend |
 | `…/orthogonal/spread.ts` | new | Moves parallel stretches and ends apart |
 | `…/orthogonal/order.ts`, `job.ts` | new | The order of stretches side by side; the types that the steps share |
 | `libs/edge-layouter/src/box.ts` | new | Boxes around outlines, shared with `loop-around.ts` |

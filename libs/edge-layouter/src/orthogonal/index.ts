@@ -1,6 +1,6 @@
 // Right-angled routes around the shapes (spec 0008, ADR-1014). Each edge takes the cheapest way over a grid of
 // lines beside and between the shapes; then stretches that run side by side move apart.
-import { boxAround, doMeet, type Box } from "../box.ts";
+import { boxAround, type Box } from "../box.ts";
 import { isInside } from "../overlap.ts";
 import { pointOfEnd } from "../placed-end.ts";
 import { silhouetteOf } from "../silhouette.ts";
@@ -22,7 +22,14 @@ import {
   type Stretch,
 } from "./job.ts";
 import { obstaclesAmong } from "./obstacle.ts";
-import { countOwnCrossed, isTight, loopsOf } from "./loops.ts";
+import { narrowPartsFor } from "./narrow.ts";
+import {
+  anyLoop,
+  countOwnCrossed,
+  isTight,
+  isVisible,
+  loopsOf,
+} from "./loops.ts";
 import { searchFor } from "./search.ts";
 import { spread, type Way } from "./spread.ts";
 
@@ -48,11 +55,15 @@ function route(context: RouteContext): Routes {
   const { shapes, edges, connected, fixed, parallelGap } = context;
   const sites = new Map([...shapes].map(([id, shape]) => [id, siteOf(shape)]));
   const obstaclesOf = obstaclesAmong([...sites.values()]);
+  const narrowPartOf = narrowPartsFor(
+    [...edges, ...connected, ...fixed],
+    parallelGap,
+  );
   const jobs = [
     ...edges.map((edge) => ({ ...edge, placed: undefined })),
     ...connected,
   ]
-    .flatMap((edge) => jobFor(edge, sites, obstaclesOf) ?? [])
+    .flatMap((edge) => jobFor(edge, sites, { obstaclesOf, narrowPartOf }) ?? [])
     .toSorted(byLength);
   const { loops, others } = splitLoops(jobs, parallelGap);
   const staying = [...fixed.map(({ points }) => points), ...loops.values()];
@@ -71,7 +82,9 @@ function route(context: RouteContext): Routes {
   ];
   spread(ways, parallelGap);
   return Object.fromEntries([
-    ...[...loops].map(([{ edge }, points]) => [edge.id, points] as const),
+    ...[...loops].map(
+      ([job, points]) => [job.edge.id, orBetter(job, points)] as const,
+    ),
     ...routed.map(
       ({ job, points }) =>
         [job.edge.id, finish(job, points, parallelGap)] as const,
@@ -84,10 +97,15 @@ function siteOf(shape: LayoutShape): Site {
   return { shape, silhouette, box: boxAround([silhouette]) };
 }
 
+interface Surroundings {
+  obstaclesOf: ReturnType<typeof obstaclesAmong>;
+  narrowPartOf: ReturnType<typeof narrowPartsFor>;
+}
+
 function jobFor(
   edge: LayoutEdge,
   sites: ReadonlyMap<string, Site>,
-  obstaclesOf: ReturnType<typeof obstaclesAmong>,
+  { obstaclesOf, narrowPartOf }: Surroundings,
 ): Job | undefined {
   const endOf = (id: string, placed: PlacedEnd | undefined) => {
     const site = sites.get(id);
@@ -106,7 +124,8 @@ function jobFor(
     { inner: own[0], around: target },
     { inner: own[1], around: source },
   ].find(({ inner, around }) => isInside(inner, around.silhouette))?.around;
-  return { edge, source, target, outer, obstacles: obstaclesOf(own) };
+  const narrow = narrowPartOf(edge, source, target);
+  return { edge, source, target, outer, narrow, obstacles: obstaclesOf(own) };
 }
 
 /** Short edges first, because long ones have more ways to choose from. */
@@ -158,20 +177,27 @@ function findWays(
     for (const [job, search] of searches) {
       const others = [...found.values()].filter((one) => one.job !== job);
       const around = [...known, ...others.flatMap((one) => one.stretches)];
-      const points = search(around) ?? loopsOf([job], gap)[0] ?? [];
+      const points =
+        search(around, round + 1 < ROUNDS) ?? loopsOf([job], gap)[0] ?? [];
       found.set(job, { job, points, stretches: stretchesOf(points) });
     }
   return [...found.values()];
 }
 
-/** The final route. Where the outlines of both shapes meet in an odd way, a loop may be better. */
+/** The final route. Where a way runs through its own shapes, because these overlap in an odd way, a loop is better. */
 function finish(job: Job, points: readonly Point[], gap: number): Point[] {
   const fitted = fit(job, points);
-  if (!doMeet(job.source.box, job.target.box)) return fitted;
-  const crossed = countOwnCrossed(fitted, job);
-  const [loop] = crossed > 0 ? loopsOf([job], gap) : [];
-  return loop && countOwnCrossed(loop, job) < crossed ? loop : fitted;
+  const crossed = isVisible(fitted) ? countOwnCrossed(fitted, job) : Infinity;
+  if (crossed === 0) return fitted;
+  const [loop = fitted] = loopsOf([job], gap);
+  return countOwnCrossed(loop, job) < crossed
+    ? orBetter(job, loop)
+    : orBetter(job, fitted);
 }
+
+/** The loop, or another one if it runs through its own shapes and the other one doesn't. */
+const orBetter = (job: Job, loop: Point[]): Point[] =>
+  countOwnCrossed(loop, job) === 0 ? loop : (anyLoop(job) ?? loop);
 
 function fit({ source, target }: Job, points: readonly Point[]): Point[] {
   const [first, second] = points;

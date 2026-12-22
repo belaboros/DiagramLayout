@@ -5,15 +5,15 @@ import {
   otherAxis,
   rangeOf,
   type Axis,
+  type Line,
   type Obstacle,
   type Site,
 } from "./job.ts";
 import { BESIDE } from "./lines.ts";
 
 /** A line beside a shape, and the shapes that cover all of its part there. A way could only pass through them. */
-interface SideLine {
+interface SideLine extends Line {
   axis: Axis;
-  at: number;
   covers: Silhouette[];
 }
 
@@ -34,8 +34,7 @@ export function obstaclesAmong(
       !covers.some((cover) => shapes.has(cover));
     return obstacles.map(({ box, lines }) => {
       const free = lines.filter(isFree);
-      const along = (axis: Axis) =>
-        free.filter((line) => line.axis === axis).map(({ at }) => at);
+      const along = (axis: Axis) => free.filter((line) => line.axis === axis);
       return { box, beside: [along(0), along(1)] };
     });
   };
@@ -61,6 +60,7 @@ function linesBeside({ box }: Site, sites: readonly Site[]): SideLine[] {
     return places.map((at) => ({
       axis,
       at,
+      blocked: blockedAt(at, axis, sites),
       covers: sites
         .filter((other) => {
           const [low, high] = rangeOf(other.box, axis);
@@ -75,4 +75,15 @@ function linesBeside({ box }: Site, sites: readonly Site[]): SideLine[] {
         .map(({ silhouette }) => silhouette),
     }));
   });
+}
+
+/** How much of the whole line at this position lies in shapes. */
+function blockedAt(at: number, axis: Axis, sites: readonly Site[]): number {
+  let sum = 0;
+  for (const { box } of sites) {
+    const [low, high] = rangeOf(box, axis);
+    const [start, end] = rangeOf(box, otherAxis(axis));
+    if (low < at && high > at) sum += end - start;
+  }
+  return sum;
 }

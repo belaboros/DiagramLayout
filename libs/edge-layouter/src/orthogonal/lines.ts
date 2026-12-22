@@ -8,6 +8,7 @@ import {
   rangeOf,
   type Axis,
   type Job,
+  type Line,
   type Obstacle,
   type Stretch,
 } from "./job.ts";
@@ -18,6 +19,8 @@ export const BESIDE = 10;
 const CLOSE_COST = 500;
 /** Crossing an edge. */
 const EDGE_COST = 120;
+/** Going straight where edges have no room side by side, which is worse than two bends. */
+const NARROW_COST = 400;
 /** Running through a shape. A limit of this much forbids it. */
 export const SHAPE_COST = 10_000;
 /** Running through one of the edge's own shapes is always forbidden. */
@@ -42,16 +45,18 @@ export interface Extent {
   /** Steps for which shapes and edges cost this much or more are forbidden. */
   limit: number;
   /** About how many lines each direction may have. */
-  most?: number;
+  most: number;
+  /** How many it gets if it has more than that; left out, `most`. */
+  else?: number;
 }
 
 export function gridFor(
   job: Job,
   known: readonly Stretch[],
-  { view, limit, most = Infinity }: Extent,
+  { view, limit, ...count }: Extent,
 ): Grid {
   const near = job.obstacles.filter(({ box }) => doMeet(box, view));
-  const lines = (axis: Axis) => linesAlong(job, near, { axis, view, most });
+  const lines = (axis: Axis) => linesAlong(job, near, { axis, view, ...count });
   const [xs, ys] = [lines(0), lines(1)];
   const size = xs.length * ys.length;
   const grid = {
@@ -63,7 +68,9 @@ export function gridFor(
   for (const { box } of near) addShape(grid, box, SHAPE_COST, CLEARANCE);
   for (const end of [job.source, job.target])
     if (end !== job.outer) addShape(grid, end.box, OWN_COST, OWN_CLEARANCE);
-  for (const stretch of known) if (isIn(stretch, view)) addEdge(grid, stretch);
+  for (const stretch of known)
+    if (isIn(stretch, view)) addBarrier(grid, stretch, EDGE_COST);
+  if (job.narrow) addBarrier(grid, job.narrow, NARROW_COST);
   sumUp(grid.right, xs.length);
   sumUp(grid.down, xs.length);
   addLengths(grid, limit);
@@ -78,7 +85,12 @@ function isIn({ axis, at, from, to }: Stretch, view: Box): boolean {
 function linesAlong(
   job: Job,
   near: readonly Obstacle[],
-  { axis, view, most }: { axis: Axis; view: Box; most: number },
+  {
+    axis,
+    view,
+    most,
+    else: fewer = most,
+  }: Omit<Extent, "limit"> & { axis: Axis },
 ): Float64Array {
   const own = [job.source, job.target].map(({ box }) => rangeOf(box, axis));
   const inner = job.outer ? rangeOf(job.outer.box, axis) : undefined;
@@ -96,14 +108,30 @@ function linesAlong(
     ...placed,
   ];
   const further = near.flatMap(({ beside }) => beside[axis]);
-  const inOrder = (lines: number[]) =>
-    Float64Array.from(
-      new Set(lines.filter((at) => at >= first && at <= last).map(round)),
-    ).sort();
-  const sorted = inOrder(further);
-  const step = Math.ceil(sorted.length / most);
-  const some = step > 1 ? sorted.filter((_, i) => i % step === 0) : sorted;
-  return inOrder([...needed, ...some]);
+  const isInView = (at: number) => at >= first && at <= last;
+  const some = freest(
+    further.filter(({ at }) => isInView(at)),
+    most,
+    fewer,
+  );
+  const all = [...needed.filter(isInView), ...some.map(({ at }) => at)];
+  return Float64Array.from(new Set(all.map(round))).sort();
+}
+
+/** All lines, or `fewer` if there are too many: of neighbouring ones, the one that is blocked least. */
+function freest(
+  lines: readonly Line[],
+  most: number,
+  fewer: number,
+): readonly Line[] {
+  if (lines.length <= most) return lines;
+  const chosen: Line[] = [];
+  for (const [i, line] of lines.toSorted((a, b) => a.at - b.at).entries()) {
+    const group = Math.floor((i * fewer) / lines.length);
+    const present = chosen[group];
+    if (!present || line.blocked < present.blocked) chosen[group] = line;
+  }
+  return chosen;
 }
 
 /** The middles between neighbouring positions: of a part that two shapes share, or of the gap between them. */
@@ -142,10 +170,15 @@ function addShape(grid: Grid, box: Box, cost: number, clearance: number): void {
 const inside = ([from, to]: [number, number], depth: number) =>
   [from + depth, to - depth] satisfies [number, number];
 
-function addEdge(grid: Grid, { axis, at, from, to }: Stretch): void {
-  // The step that reaches the edge from the left or from above.
+/** A cost for each way across a stretch. */
+function addBarrier(
+  grid: Grid,
+  { axis, at, from, to }: Stretch,
+  cost: number,
+): void {
+  // The step that reaches the stretch from the left or from above.
   const along: [number, number] = [at - 1e-6, at - 1e-6];
-  addCost(grid, axis, { along, across: inside([from, to], TOUCH) }, EDGE_COST);
+  addCost(grid, axis, { along, across: inside([from, to], TOUCH) }, cost);
 }
 
 /**
@@ -161,10 +194,12 @@ function addCost(
   const [steps, rows] = axis === 0 ? [xs, ys] : [ys, xs];
   const costs = axis === 0 ? right : down;
   // A step belongs to the line before it.
-  const first = Math.max(0, indexOf(steps, along[0]) - 1);
-  const last = indexOf(steps, along[1]);
+  const start = indexOf(steps, along[0]);
+  const last = along[1] === along[0] ? start : indexOf(steps, along[1]);
+  const first = Math.max(0, start - 1);
+  if (first >= last) return;
   const [low, high] = [indexOf(rows, across[0]), indexOf(rows, across[1])];
-  if (first >= last || low >= high) return;
+  if (low >= high) return;
   const [one, row] = axis === 0 ? [1, xs.length] : [xs.length, 1];
   const add = (step: number, line: number, value: number) => {
     if (step < steps.length && line < rows.length)

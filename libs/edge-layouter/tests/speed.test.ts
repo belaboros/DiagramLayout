@@ -13,9 +13,11 @@ const MEASURE = join(import.meta.dirname, "measure.ts");
 it.each([
   ["center-to-center", 100, 50, ["1"]],
   ["center-to-center-improved", 500, 50, ["1"]],
-  // The slowest of the random diagrams 1 to 40, and its slowest shape.
+  // The slowest of the random diagrams 1 to 40 with this algorithm, and its slowest shape.
   ["center-to-center-improved", 500, 50, ["21", "s105"]],
   ["orthogonal", 500, 50, ["1"]],
+  // The slowest of the ones with separate shapes 1 to 40, and its slowest shape.
+  ["orthogonal", 500, 50, ["apart-1", "s153"]],
   ["orthogonal", 500, 50, ["21", "s105"]],
 ])(
   "%s lays out 300 edges between 200 shapes within %d ms, and the edges of one shape within %d ms: diagram %j",

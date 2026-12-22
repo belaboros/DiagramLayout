@@ -26,13 +26,18 @@ export interface Ways {
   targets: readonly Gate[];
   /** The box around the targets, unless the way leads outwards to it. */
   aim: Box | undefined;
+  /** How far the cost may be from the lowest one, which makes a search faster whose costs are high. */
+  inexact: number;
 }
 
 /** The points of the cheapest way, or, if there is none, whether a wider grid could have one. */
 export type Found =
   { points: Point[] } | { points: undefined; isOpen: boolean };
 
-export function findWay(grid: Grid, { starts, targets, aim }: Ways): Found {
+export function findWay(
+  grid: Grid,
+  { starts, targets, aim, inexact }: Ways,
+): Found {
   const { xs, ys, right, down } = grid;
   const width = xs.length;
   const nowhere = { points: undefined, isOpen: false };
@@ -44,7 +49,7 @@ export function findWay(grid: Grid, { starts, targets, aim }: Ways): Found {
   /** For each crossing, the lowest cost in any direction. */
   const cheapest = new Float64Array(right.length).fill(Infinity);
   const isDone = new Uint8Array(costs.length);
-  const queue = new Queue();
+  const queue = new Queue(inexact);
   const missing = leastCosts(grid, aim);
   const ends = new Map(targets.map((gate) => [placeOf(gate), gate.cost]));
   for (const gate of starts) {
@@ -156,11 +161,12 @@ const distanceTo = (from: number, to: number, at: number) =>
   Math.max(0, from - at) + Math.min(0, to - at);
 
 /**
- * Gives back the places by rising value, exact to 1. No value may be lower than the one taken last, so a list for
- * each whole number does, which is much faster than a heap.
+ * Gives back the places by rising value, exact to `width`. No value may be lower than the one taken last, so a list
+ * for each range of that width does, which is much faster than a heap.
  */
 class Queue {
-  /** For each whole number, the entry added last. */
+  readonly #width: number;
+  /** For each range, the entry added last. */
   #last = new Int32Array(8192).fill(NONE);
   /** For each entry, its place and the entry added before it to the same list. */
   readonly #places: number[] = [];
@@ -168,8 +174,12 @@ class Queue {
   #now = 0;
   #size = 0;
 
+  constructor(width: number) {
+    this.#width = width;
+  }
+
   add(place: number, value: number): void {
-    const at = Math.max(this.#now, Math.floor(value));
+    const at = Math.max(this.#now, Math.floor(value / this.#width));
     if (at >= this.#last.length) this.#grow(at);
     this.#previous.push(this.#last[at] ?? NONE);
     this.#last[at] = this.#places.length;

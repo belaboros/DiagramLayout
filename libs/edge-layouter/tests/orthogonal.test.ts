@@ -50,6 +50,16 @@ describe("500 random diagrams", { timeout: LONG }, () => {
     expect(problems).toEqual([]);
   });
 
+  // Shapes that overlap in odd ways, for which a loop between unusual sides is needed; 3705 had an invisible route.
+  it.each([538, 631, 697, 788, 883, 3705])(
+    "and diagram %d have no route through its own shapes (AC-2)",
+    (seed) => {
+      const input = randomDiagram(seed);
+      const routes = layoutEdges(input, options);
+      expect(brokenOrthogonalRules(input, routes)).toEqual([]);
+    },
+  );
+
   it("have no crossed shape if the shapes are apart (AC-3)", () => {
     const problems = collect(spacedDiagram, (input) => {
       const routes = layoutEdges(input, options);
@@ -76,7 +86,12 @@ describe("500 random diagrams", { timeout: LONG }, () => {
     const problems = collect(randomDiagram, (input) => {
       const ids = input.shapes.map(({ id }) => id);
       const routes = rerouteEdges(input, ids, options);
-      return misplacedEnds(input, routes);
+      // A placed end can lie inside the other shape; then no way is free.
+      const edges = input.edges.filter(({ placed }) => !placed);
+      return [
+        ...misplacedEnds(input, routes),
+        ...brokenOrthogonalRules({ ...input, edges }, routes),
+      ];
     });
     expect(problems).toEqual([]);
   });
@@ -229,6 +244,24 @@ describe("stretches side by side", () => {
         expect(crossedEdges(input.edges, routes)).toEqual([]);
         expect(brokenOrthogonalRules(input, routes)).toEqual([]);
       }
+    },
+  );
+
+  it.each([2, 3, 5])(
+    "%d edges bend where the shapes hardly face each other (AC-6)",
+    (count) => {
+      const a = shapeAt("a", [0, 0], [100, 100]);
+      for (let offset = 0; offset <= 100; offset += 2)
+        for (const centre of [
+          [300, offset],
+          [offset, -300],
+        ] as Point[]) {
+          const shapes = [a, shapeAt("b", centre, [100, 100])];
+          const input = { shapes, edges: parallel(count) };
+          const routes = layoutEdges(input, options);
+          expect(closeStretches(input.edges, routes, 11)).toEqual([]);
+          expect(crossedEdges(input.edges, routes)).toEqual([]);
+        }
     },
   );
 

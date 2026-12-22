@@ -1,6 +1,7 @@
 import { pointOfEnd } from "@diagram-layout/edge-layouter";
 import { describe, expect, it } from "vitest";
 import {
+  layOutAll,
   moveEnd,
   moveShapes,
   type Diagram,
@@ -154,5 +155,19 @@ describe("moveEnd with orthogonal (spec 0008, AC-10)", () => {
     expect(moveEnd(after, "plain", "source", { ...top }, ORTHOGONAL)).toBe(
       after,
     );
+  });
+
+  it("does not put both ends of a loop in the same place", () => {
+    const start = layOutAll(
+      {
+        shapes: [shape("a", [0, 0, 80, 40])],
+        edges: [edge("loop", "a", "a", [])],
+      },
+      ORTHOGONAL,
+    );
+    const at = { side: "bottom", at: 0.5 } as const;
+    const first = moveEnd(start, "loop", "source", at, ORTHOGONAL);
+    expect(first).not.toBe(start);
+    expect(moveEnd(first, "loop", "target", { ...at }, ORTHOGONAL)).toBe(first);
   });
 });
