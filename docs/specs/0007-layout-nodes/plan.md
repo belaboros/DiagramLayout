@@ -22,6 +22,8 @@ All paths are in `libs/diagram-editor/` unless they start with `apps/`.
 |------|-------------|----------------|
 | `src/node-layout/types.ts` | new | The plain graph, its answer, `NodeLayouter`, the options and their defaults |
 | `src/node-layout/blocks.ts` | new | Which shapes are laid out, and which move as part of a block |
+| `src/node-layout/ports.ts` | new | Where edges to something inside a block attach |
+| `src/view/measure-text.ts` | moved from the tester | `createMeasurer()`, also a public export |
 | `src/node-layout/to-graph.ts` | new | The graph of a diagram, with ports and frame padding |
 | `src/node-layout/from-graph.ts` | new | The diagram with the new places, routes and label offsets |
 | `src/node-layout/clip.ts` | new | Extends the last stretch from the box to the outline, along its own direction |
@@ -88,6 +90,7 @@ Unit tests are in `libs/diagram-editor/tests/`; "e2e" is Playwright in Chromium 
 ## Risks and mitigations
 - **ELK blocks the page while it works** → the limit of AC-16; a Web Worker can come later behind the same function.
 - **ELK fails on an unusual nesting** → the diagram stays as it is and the message names the reason (FR-14).
+- **The two orders of bars that are tried may both miss the best one** → never more crossings than in the present order; trying every order would need one ELK run each.
 - **Text measured without a canvas** differs → an estimate from the font size, as the tester already does.
 
 ## Out of scope for this plan

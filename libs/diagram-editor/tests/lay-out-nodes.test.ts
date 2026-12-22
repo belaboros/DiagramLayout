@@ -251,3 +251,42 @@ test("edges to members in a row don't run through the members before them", asyn
   expect(crossed).toEqual([]);
   expectEndsOnShapes(laidOut, laidOut.edges);
 });
+
+test("a stretch stays level when its ends are rounded to different hundredths", async () => {
+  const laidOut = await layOutNodes(
+    {
+      shapes: [shape("a", [0, 0, 40, 40]), shape("b", [0, 0, 40, 40])],
+      edges: [link("e", "a", "b")],
+    },
+    {
+      // As ELK gives it for shapes with fractional sizes: the y differs by an inexact sum.
+      layouter: () =>
+        Promise.resolve({
+          nodes: new Map([
+            ["a", { x: 0, y: 0, w: 40, h: 40 }],
+            ["b", { x: 100, y: 0, w: 40, h: 40 }],
+          ]),
+          ports: new Map(),
+          edges: new Map([
+            [
+              "e",
+              {
+                points: [
+                  [40, 14.1750001],
+                  [100, 14.1749999],
+                ],
+              },
+            ],
+          ]),
+        }),
+      routing: ROUTING,
+      options: {
+        direction: "right",
+        edges: "rounded",
+        frames: "keep",
+        grids: "keep",
+      },
+    },
+  );
+  expect(isRightAngled(edgeOf(laidOut, "e"))).toBe(true);
+});

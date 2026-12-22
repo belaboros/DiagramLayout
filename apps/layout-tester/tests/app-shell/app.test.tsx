@@ -329,4 +329,5 @@ test("a node layout that fails says why, and a successful one clears the message
     "The nodes can't be laid out: no way through",
   );
   expect(commandMessages({ id: "layout-nodes", ok: true })).toEqual([]);
+  expect(commandMessages({ id: "layout-nodes", ok: false })).toBeUndefined();
 });

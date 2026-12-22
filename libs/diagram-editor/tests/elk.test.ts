@@ -92,7 +92,7 @@ const MIXED: Diagram = {
   ],
 };
 
-test.each(["down", "right"] as const)(
+test.each(["down", "right", "up", "left"] as const)(
   "%s: all routes have right angles and end on the outlines",
   async (direction) => {
     const laidOut = await layOut(MIXED, { direction });

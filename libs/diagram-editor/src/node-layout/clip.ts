@@ -68,3 +68,20 @@ export function corners(points: readonly Point[]): Point[] {
   }
   return kept;
 }
+
+/** Two neighbouring coordinates that were rounded apart: 0.01, and a bit more for inexact sums. */
+const ROUNDED_APART = 0.015;
+
+/** The rounded points with stretches that are exactly horizontal or vertical again. */
+export function squared(points: readonly Point[]): Point[] {
+  const result: Point[] = [];
+  for (const [x, y] of points) {
+    const last = result.at(-1);
+    const isOff = (a: number, b = Infinity) => Math.abs(a - b) < ROUNDED_APART;
+    result.push([
+      last && isOff(x, last[0]) ? last[0] : x,
+      last && isOff(y, last[1]) ? last[1] : y,
+    ]);
+  }
+  return result;
+}

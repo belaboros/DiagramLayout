@@ -9,7 +9,7 @@ import type {
   DiagramShape,
 } from "../model/diagram.ts";
 import type { BlockOf } from "./blocks.ts";
-import { corners, onOutline } from "./clip.ts";
+import { corners, onOutline, squared } from "./clip.ts";
 import { sideMiddle } from "./ports.ts";
 import { movesWithBlock, type EdgeEnds, type InnerEnd } from "./to-graph.ts";
 import type { PlacedEdge, PlacedGraph } from "./types.ts";
@@ -90,11 +90,13 @@ function routedEdge(
   const { source, target } = input.ends.get(edge.id) ?? {};
   const backwards = route.points.toReversed();
   const points = corners(
-    [
-      ...startAt(shapes.get(edge.source), source, route.points),
-      ...route.points.slice(1, -1),
-      ...startAt(shapes.get(edge.target), target, backwards).toReversed(),
-    ].map(roundedPoint),
+    squared(
+      [
+        ...startAt(shapes.get(edge.source), source, route.points),
+        ...route.points.slice(1, -1),
+        ...startAt(shapes.get(edge.target), target, backwards).toReversed(),
+      ].map(roundedPoint),
+    ),
   );
   const routed: DiagramEdge = {
     ...edge,
