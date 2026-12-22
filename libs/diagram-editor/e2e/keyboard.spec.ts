@@ -37,7 +37,9 @@ test.describe("keyboard (AC-21)", () => {
     await expect(list).toHaveCount(0);
     await expect(choose).toBeFocused();
   });
+});
 
+test.describe("keyboard in the menu bar (AC-21)", () => {
   test("in the menu bar, Enter or the down arrow opens a menu, the arrows move, Escape closes", async ({
     page,
   }) => {
@@ -55,7 +57,14 @@ test.describe("keyboard (AC-21)", () => {
     await expect(file).toBeFocused();
     await page.keyboard.press("Enter");
     const fileMenu = page.getByRole("menu", { name: "File" });
-    await expect(fileMenu.getByRole("menuitem").first()).toBeFocused();
+    // Open… is placed at the start, before the built-in Export SVG.
+    await expect(
+      fileMenu.getByRole("menuitem", { name: /^Open…/ }),
+    ).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(
+      fileMenu.getByRole("menuitem", { name: "Export SVG" }),
+    ).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(
       fileMenu.getByRole("menuitem", { name: /^Save…/ }),

@@ -29,6 +29,7 @@ export {
 } from "./view/viewport.ts";
 export { ZOOM_FACTOR } from "./view/wheel.ts";
 export { toDrawio, type DrawioCopy } from "./drawio/to-drawio.ts";
+export { toSvg } from "./svg/to-svg.ts";
 export {
   createEditor,
   type Editor as EditorHandle,
@@ -37,7 +38,7 @@ export {
 } from "./controller/create-editor.ts";
 export { Editor, type EditorProps } from "./editor.tsx";
 export { mount, type MountedEditor } from "./mount.ts";
-export type { CopyDetail, EditorEvents } from "./controller/events.ts";
+export type { CopyDetail, EditorEvents, SvgFile } from "./controller/events.ts";
 export type {
   Chrome,
   HostContextMenu,

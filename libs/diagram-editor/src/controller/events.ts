@@ -2,6 +2,12 @@
 import type { Diagram } from "../model/diagram.ts";
 import type { Viewport } from "../view/viewport.ts";
 
+/** What Export SVG saved: the text of the file and its name (spec 0006, FR-9). */
+export interface SvgFile {
+  text: string;
+  fileName: string;
+}
+
 /** What a copy for draw.io gave: how many were copied, or why nothing was. */
 export type CopyDetail =
   { shapes: number; edges: number } | { refused: "empty" | "edge-alone" };
@@ -11,8 +17,8 @@ export interface EditorEvents {
   change: { diagram: Diagram; saved: boolean };
   selection: { ids: readonly string[] };
   view: { viewport: Viewport; grid: boolean };
-  /** After a built-in or host item ran; `detail` for copy. */
-  command: { id: string; ok: boolean; detail?: CopyDetail };
+  /** After a built-in or host item ran; `detail` for copy, `svg` for export-svg. */
+  command: { id: string; ok: boolean; detail?: CopyDetail; svg?: SvgFile };
   /** A host action or a built-in threw. Without a listener it goes to `reportError`. */
   error: { id: string; error: unknown };
 }

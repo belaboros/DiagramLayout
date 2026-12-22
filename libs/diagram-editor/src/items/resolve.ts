@@ -24,6 +24,8 @@ import { validateItems } from "./validate.ts";
 /** What the built-ins' states depend on. */
 export interface ItemState {
   hasDiagram: boolean;
+  /** Whether the diagram has at least one shape: Export SVG needs one (spec 0006, FR-2). */
+  hasShapes: boolean;
   canUndo: boolean;
   canRedo: boolean;
   grid: boolean;
@@ -50,6 +52,7 @@ export function builtInDisabled(id: string, state: ItemState): boolean {
   if (id === "undo") return !state.canUndo;
   if (id === "redo") return !state.canRedo;
   if (id === "grid") return false;
+  if (id === "export-svg") return !state.hasShapes;
   return !state.hasDiagram;
 }
 

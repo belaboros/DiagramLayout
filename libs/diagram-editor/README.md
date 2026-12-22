@@ -39,7 +39,7 @@ if (element) {
     diagram,
     chrome: "menubar",
     hide: ["copy"],
-    menus: [{ id: "file", label: "File" }],
+    svgFileName: "diagram",
     items: [
       { id: "save", kind: "button", label: "Save…", menu: "file", shortcut: "Mod+S", action: () => {
         console.log(JSON.stringify(editor.diagram()));
@@ -85,6 +85,7 @@ if (element) render(<Editor editor={editor} />, element);
 | `contextMenu` | Host items for the context menus: `{ shape?, edge?, canvas? }` |
 | `grid` | Whether the grid lines are drawn; left out, they are. Shapes snap to the grid either way |
 | `algorithm` | The id of the edge layout algorithm of Layout Edges; left out, the first one |
+| `svgFileName` | The name of the file Export SVG downloads; left out, `diagram.svg`. `.svg` is added when the name doesn't end in it |
 
 ## Built-in items
 
@@ -95,11 +96,16 @@ if (element) render(<Editor editor={editor} />, element);
 | `redo` | Redo | yes | Edit | Mod+Shift+Z |
 | `select-all` | Select all | no | Edit, canvas context menu | Mod+A |
 | `copy` | Copy for Draw.io (the selection, or everything) | yes | Edit, shape and edge context menu | |
+| `export-svg` | Export SVG (downloads the whole diagram, as it looks, as an SVG file) | yes | File | |
 | `fit` | Fit | yes | View, canvas context menu | |
 | `zoom-in`, `zoom-out` | Zoom in "+", Zoom out "−" | yes | View | |
 | `grid` | Grid (shows or hides the grid lines) | yes | View, checked when shown | Mod+Shift+G |
 
-The toolbar order is Layout, Undo, Redo, Fit, −, +, Grid, Copy for Draw.io. The built-in menus are `edit`, `view` and `layout`; hiding a menu hides the menu, not the shortcuts of its items. Undo and Redo are disabled when there is nothing to undo or redo; Layout, Fit, zoom and Copy are disabled while no diagram is open.
+The toolbar order is Layout, Undo, Redo, Fit, −, +, Grid, Copy for Draw.io, Export SVG. The built-in menus are `file`, `edit`, `view` and `layout`, in this order; hiding a menu hides the menu, not the shortcuts of its items. Undo and Redo are disabled when there is nothing to undo or redo; Layout, Fit, zoom and Copy are disabled while no diagram is open; Export SVG is disabled while the diagram has no shapes.
+
+Export SVG frames the picture by the diagram's content plus 20 units on every side, at one unit per pixel, whatever the zoom; it leaves out the grid, the background and the selection, and changes nothing in the editor. `toSvg(diagram)` gives the same text without the item.
+
+The ids `file` and `export-svg` are taken by built-ins, so a host menu or item can't use them. To add your own entries to the File menu, give your items `menu: "file"`; they come after Export SVG unless placed. To put Export SVG into a menu of your own, hide the built-in one (`hide: ["file"]`) and run `editor.run("export-svg")` from your item.
 
 ## Host items
 
@@ -147,7 +153,7 @@ A right click without moving opens it; a right drag still pans. On a shape or ed
 | `change` | After each edit, also on undo and redo; not on `open` | `{ diagram, saved }`; `saved` is true when the diagram is the one marked saved |
 | `selection` | The selection changed | `{ ids }` |
 | `view` | Pan, zoom or the grid changed | `{ viewport, grid }` |
-| `command` | A built-in or host item ran | `{ id, ok, detail? }`; for `copy`, `detail` is `{ shapes, edges }`, or `{ refused: "empty" \| "edge-alone" }` with `ok: false` |
+| `command` | A built-in or host item ran | `{ id, ok, detail?, svg? }`; for `copy`, `detail` is `{ shapes, edges }`, or `{ refused: "empty" \| "edge-alone" }` with `ok: false`; for `export-svg`, `svg` is `{ text, fileName }`, the file it downloaded, so the host can also save it its own way |
 | `error` | A host action or a built-in threw | `{ id, error }`; with no `error` listener it goes to `reportError` |
 
 ## Styles
@@ -189,7 +195,7 @@ The classes `.de-editor` (the root, a flex column), `.de-toolbar` or `.de-menuba
 
 ## Your own user interface
 
-With `chrome: "none"` the editor shows only the canvas and the context menu. For a user interface of your own, the building blocks stay exported: the canvas component `DiagramEditor`, `createSession` (diagram, selection and undo history), `layOutAll`, `fitView`, `zoomAt` with `ZOOM_FACTOR`, `toDrawio` and the edits `moveShapes`, `moveEnd`, `moveLabel`, `resizeFrame` and `arrangeGrid`.
+With `chrome: "none"` the editor shows only the canvas and the context menu. For a user interface of your own, the building blocks stay exported: the canvas component `DiagramEditor`, `createSession` (diagram, selection and undo history), `layOutAll`, `fitView`, `zoomAt` with `ZOOM_FACTOR`, `toDrawio`, `toSvg` and the edits `moveShapes`, `moveEnd`, `moveLabel`, `resizeFrame` and `arrangeGrid`.
 
 ## Work on it
 

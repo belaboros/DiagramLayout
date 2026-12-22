@@ -16,7 +16,7 @@ import {
   textValue,
   writeStyle,
 } from "./styles.ts";
-import type { XmlElement } from "./xml.ts";
+import type { XmlElement } from "../xml/write-xml.ts";
 
 /** The layer that holds everything that isn't in a copied container. */
 export const LAYER = "1";

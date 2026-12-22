@@ -16,6 +16,7 @@ describe("built-in items (FR-11, FR-15)", () => {
       "redo",
       "select-all",
       "copy",
+      "export-svg",
       "fit",
       "zoom-in",
       "zoom-out",
@@ -34,6 +35,7 @@ describe("built-in items (FR-11, FR-15)", () => {
       "zoom-in",
       "grid",
       "copy",
+      "export-svg",
     ]);
   });
 
@@ -61,17 +63,27 @@ describe("built-in items (FR-11, FR-15)", () => {
     expect(byId("copy")).toMatchObject({ label: "Copy for Draw.io" });
     expect(byId("fit")).toMatchObject({ label: "Fit" });
   });
+
+  it("has Export SVG as a button without a shortcut (spec 0006, FR-1)", () => {
+    expect(byId("export-svg")).toEqual({
+      id: "export-svg",
+      kind: "button",
+      label: "Export SVG",
+    });
+  });
 });
 
 describe("built-in menus (FR-15)", () => {
-  it("has the menus Edit, View and Layout with their entries", () => {
+  it("has the menus File, Edit, View and Layout with their entries", () => {
     expect(BUILT_IN_MENUS.map(({ id, label }) => [id, label])).toEqual([
+      ["file", "File"],
       ["edit", "Edit"],
       ["view", "View"],
       ["layout", "Layout"],
     ]);
     const entries = (id: string) =>
       BUILT_IN_MENUS.find((menu) => menu.id === id)?.entries;
+    expect(entries("file")).toEqual(["export-svg"]);
     expect(entries("edit")).toEqual([
       "undo",
       "redo",

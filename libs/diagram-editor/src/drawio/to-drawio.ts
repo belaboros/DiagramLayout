@@ -4,7 +4,7 @@ import type { Diagram, DiagramShape } from "../model/diagram.ts";
 import { drawingOrder } from "../model/drawing-order.ts";
 import { edgeCells, type Terminal } from "./edge-cells.ts";
 import { LAYER, shapeCells } from "./shape-cells.ts";
-import { writeXml } from "./xml.ts";
+import { writeXml } from "../xml/write-xml.ts";
 
 export interface DrawioCopy {
   xml: string;

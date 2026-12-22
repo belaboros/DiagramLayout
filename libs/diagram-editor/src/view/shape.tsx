@@ -1,9 +1,10 @@
 // Adapted from OntologyTools, apps/ontology-diagram-editor/src/ui/diagram/shapes.tsx and GridShape.tsx at
 // 9c1f0ad (Apache 2.0).
 import { arrangeGrid } from "../edits/grids.ts";
-import type { Box, DiagramShape } from "../model/diagram.ts";
+import type { DiagramShape } from "../model/diagram.ts";
 import { crossingOf } from "../model/measures.ts";
 import type { ShapeTree } from "../model/tree.ts";
+import { textBoxOf } from "./drawn.ts";
 import { CANVAS, PAINT, shapeAttrs } from "./look.ts";
 import { OutlineShape } from "./outline.tsx";
 import { TextBlock, TurnedTextBlock } from "./text.tsx";
@@ -13,13 +14,6 @@ interface ShapeViewProps {
   tree: ShapeTree;
   selected: boolean;
   onPointerDown: (event: PointerEvent) => void;
-}
-
-/** Where the text of a shape is: the name of a bar is where no other bar crosses it. */
-function textBoxOf(shape: DiagramShape, tree: ShapeTree): Box {
-  const grid = tree.shapes.get(shape.parent ?? "");
-  if (shape.role !== "bar" || grid?.role !== "grid") return shape;
-  return arrangeGrid(grid, grid.grid).names.get(shape.id) ?? shape;
 }
 
 /** A shape of any role. All of it takes presses, also if it isn't filled. */

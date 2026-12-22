@@ -12,17 +12,30 @@ import {
   zoomAt,
   type Viewport,
 } from "../view/viewport.ts";
+import { svgFileName } from "../svg/file-name.ts";
+import { toSvg } from "../svg/to-svg.ts";
 import { ZOOM_FACTOR } from "../view/wheel.ts";
-import { report, type CopyDetail, type Emitter } from "./events.ts";
+import { download } from "./download.ts";
+import {
+  report,
+  type CopyDetail,
+  type Emitter,
+  type SvgFile,
+} from "./events.ts";
 
 /** What `run` passes on: an algorithm, the grid's state, a picker's value, or what was right-clicked. */
 export type RunArgument = string | boolean | ItemContext;
+
+/** The options the commands read: the items, and the name of the SVG file. */
+interface CommandOptions extends ItemOptions {
+  svgFileName?: string;
+}
 
 /** The parts of an editor that its commands use. */
 export interface CommandHost {
   session: Session;
   emitter: Emitter;
-  options: () => ItemOptions;
+  options: () => CommandOptions;
   itemState: () => ItemState;
   viewport: () => Viewport;
   pane: () => Size;
@@ -34,6 +47,7 @@ export interface CommandHost {
 interface Outcome {
   ok: boolean;
   detail?: CopyDetail;
+  svg?: SvgFile;
 }
 
 type Command = (
@@ -73,6 +87,14 @@ function copy(host: CommandHost): Outcome | Promise<Outcome> {
     .then(() => ({ ok: true, detail: { shapes, edges } }));
 }
 
+/** The whole diagram as an SVG file, downloaded and told (spec 0006, FR-7 to FR-10). */
+function exportSvg(host: CommandHost): Outcome {
+  const text = toSvg(diagramOf(host));
+  const fileName = svgFileName(host.options().svgFileName);
+  download(text, fileName, "image/svg+xml");
+  return { ok: true, svg: { text, fileName } };
+}
+
 const BUILT_IN_COMMANDS: Readonly<Record<string, Command>> = {
   layout: (host, argument) => {
     const algorithm =
@@ -96,6 +118,7 @@ const BUILT_IN_COMMANDS: Readonly<Record<string, Command>> = {
     return DONE;
   },
   copy,
+  "export-svg": exportSvg,
   fit: (host) => {
     host.setViewport(fitView(diagramOf(host), host.pane()));
     return DONE;
