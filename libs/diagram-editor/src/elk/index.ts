@@ -1,12 +1,7 @@
 // Layout Nodes with ELK's layered algorithm (ADR-1013): `@diagram-layout/diagram-editor/elk`. elkjs is loaded when
 // the first layout runs.
 import type { Point, Side } from "@diagram-layout/edge-layouter";
-import type {
-  ELK,
-  ElkExtendedEdge,
-  ElkNode,
-  ElkPort,
-} from "elkjs/lib/elk-api.js";
+import type { ElkExtendedEdge, ElkNode, ElkPort } from "elkjs/lib/elk-api.js";
 import type { Box, TextLine } from "../model/diagram.ts";
 import type {
   GraphEdge,
@@ -158,7 +153,10 @@ function fromElk(root: ElkNode): PlacedGraph {
   return { nodes, ports, edges };
 }
 
-type Engine = Pick<ELK, "layout">;
+/** The part of an ELK that is used. */
+interface Engine {
+  layout: (graph: ElkNode) => Promise<ElkNode>;
+}
 
 export interface ElkLayouterOptions {
   /** For hosts that measure texts in their own way. */
