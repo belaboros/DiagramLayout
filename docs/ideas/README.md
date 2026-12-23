@@ -15,4 +15,4 @@ Scope: `system` or the name of one app; decided by `/spec` (until then `TBD`).
 | 0006 | [Export SVG toolbar button / menu item](0006-export-svg.md) | system | done | [spec 0006](../specs/0006-export-svg/spec.md), [plan](../specs/0006-export-svg/plan.md), ADR-1012 |
 | 0007 | [Layout Nodes button](0007-layout-nodes.md) | system | done | [spec 0007](../specs/0007-layout-nodes/spec.md), [plan](../specs/0007-layout-nodes/plan.md), ADR-1013 |
 | 0008 | [Orthogonal option for Layout Edges](0008-orthogonal-edges.md) | system | done | [spec 0008](../specs/0008-orthogonal-edges/spec.md), [plan](../specs/0008-orthogonal-edges/plan.md), ADR-1014 |
-| 0009 | [Layout Nodes for applications with their own toolbar](0009-layout-nodes-for-own-toolbars.md) | system | in-progress | [spec 0009](../specs/0009-layout-nodes-for-own-toolbars/spec.md), [plan](../specs/0009-layout-nodes-for-own-toolbars/plan.md) |
+| 0009 | [Layout Nodes for applications with their own toolbar](0009-layout-nodes-for-own-toolbars.md) | system | done | [spec 0009](../specs/0009-layout-nodes-for-own-toolbars/spec.md), [plan](../specs/0009-layout-nodes-for-own-toolbars/plan.md) |

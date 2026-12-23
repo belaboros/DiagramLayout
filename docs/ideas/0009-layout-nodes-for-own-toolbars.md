@@ -1,6 +1,6 @@
 # 0009 · Layout Nodes for applications with their own toolbar
 
-- **Status:** in-progress
+- **Status:** done
 - **Scope:** system
 - **Captured:** 2026-12-23
 - **Spec:** [0009-layout-nodes-for-own-toolbars](../specs/0009-layout-nodes-for-own-toolbars/spec.md) (draft)
