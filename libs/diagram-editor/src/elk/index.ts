@@ -1,12 +1,7 @@
 // Layout Nodes with ELK's layered algorithm (ADR-1013): `@diagram-layout/diagram-editor/elk`. elkjs is loaded when
 // the first layout runs.
 import type { Point, Side } from "@diagram-layout/edge-layouter";
-import type {
-  ELK,
-  ElkExtendedEdge,
-  ElkNode,
-  ElkPort,
-} from "elkjs/lib/elk-api.js";
+import type { ElkExtendedEdge, ElkNode, ElkPort } from "elkjs/lib/elk-api.js";
 import type { Box, TextLine } from "../model/diagram.ts";
 import type {
   GraphEdge,
@@ -158,12 +153,23 @@ function fromElk(root: ElkNode): PlacedGraph {
   return { nodes, ports, edges };
 }
 
-/** For the editor's option `nodeLayouter`. `measure` is for hosts that measure texts in their own way. */
-export function elkLayouter(
-  options: { measure?: TextMeasurer } = {},
-): NodeLayouter {
-  let loaded: Promise<ELK> | undefined;
-  const load = async (): Promise<ELK> => {
+/** The part of an ELK that is used. */
+interface Engine {
+  layout: (graph: ElkNode) => Promise<ElkNode>;
+}
+
+export interface ElkLayouterOptions {
+  /** For hosts that measure texts in their own way. */
+  measure?: TextMeasurer;
+  /** For hosts that have an ELK already, for example one in a Web Worker; left out, elkjs is loaded. */
+  elk?: Engine;
+}
+
+/** For the editor's option `nodeLayouter`, and for `layOutNodes`. */
+export function elkLayouter(options: ElkLayouterOptions = {}): NodeLayouter {
+  let loaded: Promise<Engine> | undefined;
+  const load = async (): Promise<Engine> => {
+    if (options.elk) return options.elk;
     // A CommonJS module: its exports are the default export.
     const { default: elkjs } = await import("elkjs/lib/elk.bundled.js");
     return new elkjs.default();

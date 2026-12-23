@@ -8,7 +8,14 @@ export {
   type FrameHandle,
   type FrameResize,
 } from "./edits/resize-frame.ts";
-export type { Routing } from "./edits/routing.ts";
+export { BEND_RADIUS, type Routing } from "./edits/routing.ts";
+export { NODE_LAYOUT_CHOICES } from "./items/layout-nodes.ts";
+export { layoutDirection } from "./node-layout/direction.ts";
+export {
+  layOutNodes,
+  type NodeLayoutRun,
+} from "./node-layout/lay-out-nodes.ts";
+export { DEFAULT_NODE_LAYOUT } from "./node-layout/types.ts";
 export type {
   GraphEdge,
   GraphNode,
