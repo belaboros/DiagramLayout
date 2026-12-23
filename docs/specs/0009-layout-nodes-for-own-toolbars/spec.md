@@ -1,6 +1,6 @@
 # Spec 0009 · Layout Nodes for applications with their own toolbar
 
-- **Status:** draft
+- **Status:** implemented
 - **Scope:** system (library `diagram-editor`)
 - **Idea:** [0009-layout-nodes-for-own-toolbars](../../ideas/0009-layout-nodes-for-own-toolbars.md)
 - **Last updated:** 2026-12-23

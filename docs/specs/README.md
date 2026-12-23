@@ -16,4 +16,4 @@ This table indexes **every** spec, at both levels.
 | 0006 | [Export SVG toolbar button / menu item](0006-export-svg/spec.md) | system | implemented |
 | 0007 | [Layout Nodes button](0007-layout-nodes/spec.md) | system | implemented |
 | 0008 | [Orthogonal option for Layout Edges](0008-orthogonal-edges/spec.md) | system | implemented |
-| 0009 | [Layout Nodes for applications with their own toolbar](0009-layout-nodes-for-own-toolbars/spec.md) | system | draft |
+| 0009 | [Layout Nodes for applications with their own toolbar](0009-layout-nodes-for-own-toolbars/spec.md) | system | implemented |
