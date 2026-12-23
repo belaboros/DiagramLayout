@@ -67,6 +67,12 @@ export const OPTION_ITEMS: readonly OptionItem[] = [
   },
 ];
 
+/** The option groups for a host that draws its own menu: the key in `NodeLayoutOptions`, and the choices in order. */
+export const NODE_LAYOUT_CHOICES: readonly Pick<
+  OptionItem,
+  "key" | "label" | "choices"
+>[] = OPTION_ITEMS.map(({ key, label, choices }) => ({ key, label, choices }));
+
 const ADDED: readonly BuiltInItem[] = [
   { id: LAYOUT_NODES, kind: "split", label: "Layout Nodes" },
   ...OPTION_ITEMS,

@@ -13,10 +13,10 @@ import {
 import { builtInDisabled, type ItemState } from "../items/resolve.ts";
 import type { HostItem, ItemContext, ItemOptions } from "../items/types.ts";
 import type { Diagram, Size } from "../model/diagram.ts";
+import { layoutDirection } from "../node-layout/direction.ts";
 import { layOutNodes } from "../node-layout/lay-out-nodes.ts";
 import {
   DEFAULT_NODE_LAYOUT,
-  type LayoutDirection,
   type NodeLayoutOptions,
 } from "../node-layout/types.ts";
 import type { Session } from "../session/session.ts";
@@ -116,16 +116,6 @@ function exportSvg(host: CommandHost): Outcome {
 const nodeLayoutOf = (host: CommandHost) =>
   host.itemState().nodeLayout ?? DEFAULT_NODE_LAYOUT;
 
-/** A pane this much wider than high gets layers from left to right (spec 0007, FR-4). */
-const WIDE = 1.7;
-
-function directionOf(host: CommandHost): LayoutDirection {
-  const { direction } = nodeLayoutOf(host);
-  if (direction !== "auto") return direction;
-  const { w, h } = host.pane();
-  return w > h * WIDE ? "right" : "down";
-}
-
 /** Keeps edges right-angled when a shape is moved after Layout Nodes (spec 0008, FR-10). */
 function chooseRightAngled(host: CommandHost) {
   const found = listAlgorithms().find(({ rightAngled }) => rightAngled);
@@ -137,9 +127,11 @@ async function applyNodeLayout(host: CommandHost): Promise<Outcome> {
   const { nodeLayouter } = host.options();
   if (!nodeLayouter) return { ok: false };
   const diagram = diagramOf(host);
+  const options = nodeLayoutOf(host);
+  const direction = layoutDirection(options.direction, host.pane());
   const laidOut = await layOutNodes(diagram, {
     layouter: nodeLayouter,
-    options: { ...nodeLayoutOf(host), direction: directionOf(host) },
+    options: { ...options, direction },
     routing: host.routing(),
   });
   if (host.session.state().diagram !== diagram) return { ok: false };
