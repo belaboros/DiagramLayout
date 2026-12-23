@@ -4,6 +4,7 @@ export { nearestEnd, pointOfEnd } from "./placed-end.ts";
 export { listAlgorithms, registerAlgorithm } from "./registry.ts";
 export type {
   Algorithm,
+  AlgorithmInfo,
   LayoutEdge,
   LayoutInput,
   LayoutOptions,

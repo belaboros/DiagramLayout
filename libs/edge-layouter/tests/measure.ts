@@ -1,15 +1,17 @@
 // Measures an algorithm with 200 shapes and 300 edges and prints the longest times in ms as JSON. speed.test.ts
 // runs it as a process of its own, because recording the coverage makes the code several times slower.
 // Run: node tests/measure.ts <algorithm> <seed of the random diagram> [id of the shape to drag]
+// With "apart-" before the seed, the shapes of the diagram are apart.
 import {
   layoutEdges,
   rerouteEdges,
   type LayoutInput,
   type Point,
 } from "../src/index.ts";
-import { randomDiagram } from "./random-diagrams.ts";
+import { randomDiagram, spacedDiagram } from "./random-diagrams.ts";
 
 const RUNS = 5;
+const APART = "apart-";
 
 export interface Times {
   /** Laying out all edges. */
@@ -35,8 +37,9 @@ function busiestShape({ shapes, edges }: LayoutInput): string {
   return busiest?.id ?? "";
 }
 
-function measure(algorithm: string, seed: number, dragged?: string): Times {
-  const input = randomDiagram(seed, 200, 300);
+function measure(algorithm: string, diagram: string, dragged?: string): Times {
+  const make = diagram.startsWith(APART) ? spacedDiagram : randomDiagram;
+  const input = make(Number(diagram.replace(APART, "")), 200, 300);
   const all = longest(() => layoutEdges(input, { algorithm }));
   const routes = layoutEdges(input, { algorithm });
   const edges = input.edges.map((edge) => ({
@@ -51,6 +54,6 @@ function measure(algorithm: string, seed: number, dragged?: string): Times {
 }
 
 if (import.meta.main) {
-  const [algorithm = "", seed, dragged] = process.argv.slice(2);
-  console.log(JSON.stringify(measure(algorithm, Number(seed), dragged)));
+  const [algorithm = "", diagram = "", dragged] = process.argv.slice(2);
+  console.log(JSON.stringify(measure(algorithm, diagram, dragged)));
 }

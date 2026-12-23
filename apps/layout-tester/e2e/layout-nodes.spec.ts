@@ -2,7 +2,18 @@
 import { expect, type Page } from "@playwright/test";
 import { edge, model, vertex } from "../tests/drawio-import/support.ts";
 import { largeModel } from "./large.ts";
-import { boxOf, drawn, open, pointsOf, test, undo } from "./support.ts";
+import {
+  boxOf,
+  centreOf,
+  drawn,
+  hold,
+  isRightAngled,
+  open,
+  pointsOf,
+  route,
+  test,
+  undo,
+} from "./support.ts";
 
 /** Three shapes on top of each other: a → b → c. */
 const PILE = model(
@@ -66,6 +77,28 @@ test("the button lays out in one undo step, and everything is visible", async ({
   await undo(page);
   await expect.poll(() => drawn(page)).toEqual(before);
   await expect(page.getByRole("button", { name: "Undo" })).toBeDisabled();
+});
+
+test("afterwards Orthogonal is chosen, and a dragged shape keeps right-angled edges (spec 0008, AC-9, AC-11)", async ({
+  page,
+  tester,
+}) => {
+  await openPile(page, tester);
+  await layoutNodes(page).click();
+  await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
+  await page.getByRole("button", { name: "Choose the algorithm" }).click();
+  await expect(page.getByRole("menuitemradio", { checked: true })).toHaveText([
+    "Orthogonal",
+  ]);
+  await page.keyboard.press("Escape");
+  const before = await route(page, "ab");
+  const [x, y] = centreOf(await boxOf(page, "b"));
+  await hold(page, [x, y], [x + 60, y + 45]);
+  await expect.poll(() => route(page, "ab")).not.toBe(before);
+  for (const id of ["ab", "bc"])
+    expect(isRightAngled((await route(page, id)) ?? "")).toBe(true);
+  await page.mouse.up();
+  expect(await route(page, "ab")).toContain("A");
 });
 
 test("an option is chosen and the layout run with the keyboard only", async ({

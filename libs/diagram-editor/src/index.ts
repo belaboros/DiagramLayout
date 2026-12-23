@@ -8,7 +8,7 @@ export {
   type FrameHandle,
   type FrameResize,
 } from "./edits/resize-frame.ts";
-export type { Routing } from "./edits/routes.ts";
+export type { Routing } from "./edits/routing.ts";
 export type {
   GraphEdge,
   GraphNode,

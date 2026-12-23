@@ -1,12 +1,12 @@
 // Rounded bends (spec 0007, FR-5, AC-6).
 import type { Point } from "@diagram-layout/edge-layouter";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { toDrawio } from "../src/drawio/to-drawio.ts";
 import { layOutAll } from "../src/edits/lay-out-all.ts";
 import { toSvg } from "../src/svg/to-svg.ts";
 import { routePath } from "../src/view/drawn.ts";
 import { LOOKS } from "./looks.ts";
-import { edge, edgeOf, ROUTING, shape } from "./support.ts";
+import { edge, edgeOf, ORTHOGONAL, ROUTING, shape } from "./support.ts";
 
 const LONG: Point[] = [
   [40, 20],
@@ -64,4 +64,35 @@ test("the SVG file and the draw.io copy show the bends of the canvas", () => {
 test("a new route from Layout Edges has sharp corners again", () => {
   const laidOut = edgeOf(layOutAll(diagram(8), ROUTING), "e");
   expect(laidOut.look).toEqual(LOOKS.edge);
+});
+
+describe("Orthogonal (spec 0008, AC-8)", () => {
+  const rounded = layOutAll(diagram(), ORTHOGONAL);
+
+  test("rounds its bends on the canvas, in the SVG file and in the draw.io copy", () => {
+    const { points, look } = edgeOf(rounded, "e");
+    expect(points.length).toBeGreaterThan(2);
+    expect(look.bendRadius).toBe(8);
+    expect(routePath(points, look.bendRadius)).toContain("A8 8");
+    expect(toSvg(rounded)).toContain(`d="${routePath(points, 8)}"`);
+    expect(toDrawio(rounded).xml).toContain("rounded=1;arcSize=16;");
+  });
+
+  test("changes only the bends when they become sharp", () => {
+    const sharp = layOutAll(rounded, { ...ORTHOGONAL, sharpBends: true });
+    expect(edgeOf(sharp, "e").points).toBe(edgeOf(rounded, "e").points);
+    expect(edgeOf(sharp, "e").look).toEqual(LOOKS.edge);
+    expect(toSvg(sharp)).not.toMatch(/d="[^"]*A8 8/);
+  });
+
+  test("another algorithm leaves no rounded edge, also where the line stays the same", () => {
+    const facing = {
+      shapes: [shape("a", [0, 0, 40, 40]), shape("b", [200, 0, 40, 40])],
+      edges: [edge("e", "a", "b", LONG)],
+    };
+    const straight = layOutAll(facing, ORTHOGONAL);
+    const centred = layOutAll(straight, ROUTING);
+    expect(edgeOf(centred, "e").points).toEqual(edgeOf(straight, "e").points);
+    expect(edgeOf(centred, "e").look.bendRadius).toBeUndefined();
+  });
 });

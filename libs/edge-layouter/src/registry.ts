@@ -2,12 +2,14 @@
 import { centerToCenterImproved } from "./center-to-center-improved.ts";
 import { centerToCenter } from "./center-to-center.ts";
 import { LayoutInputError } from "./input.ts";
-import type { Algorithm } from "./types.ts";
+import { orthogonal } from "./orthogonal/index.ts";
+import type { Algorithm, AlgorithmInfo } from "./types.ts";
 
 /** The built-in algorithms are there from the start. */
 const algorithms = new Map<string, Algorithm>([
   [centerToCenter.id, centerToCenter],
   [centerToCenterImproved.id, centerToCenterImproved],
+  [orthogonal.id, orthogonal],
 ]);
 
 /** Adds an algorithm to the list. Returns a function that removes it again. */
@@ -22,8 +24,12 @@ export function registerAlgorithm(algorithm: Algorithm): () => void {
 }
 
 /** The algorithms in the order they were registered; `name` is for users. */
-export function listAlgorithms(): { id: string; name: string }[] {
-  return [...algorithms.values()].map(({ id, name }) => ({ id, name }));
+export function listAlgorithms(): AlgorithmInfo[] {
+  return [...algorithms.values()].map(({ id, name, rightAngled }) => ({
+    id,
+    name,
+    ...(rightAngled && { rightAngled }),
+  }));
 }
 
 export function algorithmOf(id: string): Algorithm {

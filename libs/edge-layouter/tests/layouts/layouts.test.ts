@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { layoutEdges, listAlgorithms } from "../../src/index.ts";
+import { brokenOrthogonalRules } from "../orthogonal-rules.ts";
 import { brokenCentreRules, brokenRules } from "../rules.ts";
 import { changesOf, layOutAll, type LaidOutDiagram } from "./compare.ts";
 import { loadDiagrams } from "./store.ts";
@@ -51,7 +52,9 @@ describe.each(diagrams)("$name", ({ input, keep }) => {
 
   it.each(algorithms)("keeps the general rules with %s", (algorithm) => {
     const routes = layoutEdges(input, { algorithm, keep });
-    expect(brokenRules({ ...input, edges }, routes)).toEqual([]);
+    const rules =
+      algorithm === "orthogonal" ? brokenOrthogonalRules : brokenRules;
+    expect(rules({ ...input, edges }, routes)).toEqual([]);
   });
 
   it("keeps the rules of center-to-center", () => {

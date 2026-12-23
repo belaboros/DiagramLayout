@@ -1,7 +1,9 @@
 // What the built-in items do, and the host's commands (FR-11, FR-21). Each one tells a `command` event, or an
 // `error` event when it throws.
+import { listAlgorithms } from "@diagram-layout/edge-layouter";
 import { toDrawio } from "../drawio/to-drawio.ts";
 import { layOutAll } from "../edits/lay-out-all.ts";
+import type { Routing } from "../edits/routing.ts";
 import {
   LAYOUT_NODES,
   LAYOUT_NODES_IDS,
@@ -49,6 +51,7 @@ export interface CommandHost {
   emitter: Emitter;
   options: () => CommandOptions;
   itemState: () => ItemState;
+  routing: () => Routing;
   viewport: () => Viewport;
   pane: () => Size;
   setViewport: (viewport: Viewport) => void;
@@ -123,6 +126,12 @@ function directionOf(host: CommandHost): LayoutDirection {
   return w > h * WIDE ? "right" : "down";
 }
 
+/** Keeps edges right-angled when a shape is moved after Layout Nodes (spec 0008, FR-10). */
+function chooseRightAngled(host: CommandHost) {
+  const found = listAlgorithms().find(({ rightAngled }) => rightAngled);
+  if (found) host.setAlgorithm(found.id);
+}
+
 /** Drops the result if the diagram changed in the meantime (spec 0007, FR-14). */
 async function applyNodeLayout(host: CommandHost): Promise<Outcome> {
   const { nodeLayouter } = host.options();
@@ -131,10 +140,11 @@ async function applyNodeLayout(host: CommandHost): Promise<Outcome> {
   const laidOut = await layOutNodes(diagram, {
     layouter: nodeLayouter,
     options: { ...nodeLayoutOf(host), direction: directionOf(host) },
-    routing: { algorithm: host.itemState().algorithm },
+    routing: host.routing(),
   });
   if (host.session.state().diagram !== diagram) return { ok: false };
   host.session.edit(() => laidOut);
+  chooseRightAngled(host);
   host.setViewport(fitView(laidOut, host.pane()));
   return DONE;
 }
@@ -148,10 +158,8 @@ const setNodeLayout =
 
 const BUILT_IN_COMMANDS: Readonly<Record<string, Command>> = {
   layout: (host, argument) => {
-    const algorithm =
-      typeof argument === "string" ? argument : host.itemState().algorithm;
-    host.setAlgorithm(algorithm);
-    const laidOut = layOutAll(diagramOf(host), { algorithm });
+    if (typeof argument === "string") host.setAlgorithm(argument);
+    const laidOut = layOutAll(diagramOf(host), host.routing());
     host.session.edit(() => laidOut);
     return DONE;
   },

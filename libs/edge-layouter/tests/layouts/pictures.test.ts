@@ -34,7 +34,7 @@ const countPictures = (html: string) => html.split('role="img"').length - 1;
 describe("the picture command", () => {
   it("draws every new diagram once per algorithm, and writes no expected layout", () => {
     const page = drawPictures(folder);
-    expect(countPictures(page)).toBe(24);
+    expect(countPictures(page)).toBe(36);
     expect(sectionOf(page, "tree")).toContain("not approved yet");
     expect(() => stored("tree")).toThrow(/ENOENT/);
   });
@@ -84,6 +84,7 @@ describe("the approve command", () => {
         { name: "tree", algorithm: `${ALGORITHM}-improved` },
         folder,
       ),
+      expectedFile({ name: "tree", algorithm: "orthogonal" }, folder),
     ]);
     expect(JSON.parse(stored("tree"))).toHaveProperty("root-a");
     expect(() => stored("dense")).toThrow(/ENOENT/);

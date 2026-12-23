@@ -1,5 +1,5 @@
 import type { Point } from "@diagram-layout/edge-layouter";
-import type { Routing } from "../edits/routes.ts";
+import type { Routing } from "../edits/routing.ts";
 import type { Diagram } from "../model/diagram.ts";
 import type { Selection } from "../session/session.ts";
 import type { MenuTarget } from "./press.ts";

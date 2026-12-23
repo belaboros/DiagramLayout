@@ -84,7 +84,7 @@ if (element) render(<Editor editor={editor} />, element);
 | `menus` | The host's own menus in menu-bar mode: `{ id, label, place? }`; they come before the built-in ones unless placed |
 | `contextMenu` | Host items for the context menus: `{ shape?, edge?, canvas? }` |
 | `grid` | Whether the grid lines are drawn; left out, they are. Shapes snap to the grid either way |
-| `algorithm` | The id of the edge layout algorithm of Layout Edges; left out, the first one |
+| `algorithm` | The id of the edge layout algorithm of Layout Edges, for example `orthogonal`; left out, the first one |
 | `svgFileName` | The name of the file Export SVG downloads; left out, `diagram.svg`. `.svg` is added when the name doesn't end in it |
 | `nodeLayouter` | Turns on Layout Nodes and places its nodes; left out, there is no such item. See [Layout Nodes](#layout-nodes) |
 
@@ -133,7 +133,7 @@ It adds these items, whose ids are then taken. In the toolbar they come before L
 | `layout-nodes-frames` | Frame content, also of containers | `keep`, `relayout` |
 | `layout-nodes-grids` | Grid content; `relayout` may change the order of the bars | `keep`, `relayout` |
 
-A layout is one undo step. If it fails, the diagram stays as it is and an `error` event tells why. If the diagram changed in the meantime, the result is dropped and the `command` event has `ok: false`. Rounded bends are the `bendRadius` in the look of an edge. When a shape is moved afterwards, the algorithm of Layout Edges routes its edges again. You can also pass your own function of the type `NodeLayouter`.
+A layout is one undo step. If it fails, the diagram stays as it is and an `error` event tells why. If the diagram changed in the meantime, the result is dropped and the `command` event has `ok: false`. Rounded bends are the `bendRadius` in the look of an edge. Afterwards "Orthogonal" is the chosen algorithm of Layout Edges, so edges stay right-angled when a shape is moved; it has rounded or sharp bends as chosen here. You can also pass your own function of the type `NodeLayouter`.
 
 ## Host items
 
@@ -223,7 +223,7 @@ The classes `.de-editor` (the root, a flex column), `.de-toolbar` or `.de-menuba
 
 ## Your own user interface
 
-With `chrome: "none"` the editor shows only the canvas and the context menu. For a user interface of your own, the building blocks stay exported: the canvas component `DiagramEditor`, `createSession` (diagram, selection and undo history), `layOutAll`, `fitView`, `zoomAt` with `ZOOM_FACTOR`, `toDrawio`, `toSvg`, `createMeasurer` (the width of texts) and the edits `moveShapes`, `moveEnd`, `moveLabel`, `resizeFrame` and `arrangeGrid`.
+With `chrome: "none"` the editor shows only the canvas and the context menu. For a user interface of your own, the building blocks stay exported: the canvas component `DiagramEditor`, `createSession` (diagram, selection and undo history), `layOutAll`, `fitView`, `zoomAt` with `ZOOM_FACTOR`, `toDrawio`, `toSvg`, `createMeasurer` (the width of texts) and the edits `moveShapes`, `moveEnd`, `moveLabel`, `resizeFrame` and `arrangeGrid`. Pass the `Routing` also to `moveEnd`, so that a right-angled algorithm routes the edge again; without it, only the end moves.
 
 ## Work on it
 

@@ -56,3 +56,4 @@ New ADRs are created with `/adr` from [../../templates/adr.md](../../templates/a
 | [1011](1011-run-the-workflow-in-the-sandbox-with-named-exceptions.md) | Run the development workflow in the Claude Code sandbox, with a short list of named exceptions in the user's settings | accepted | 2026-12-21 |
 | [1012](1012-write-the-svg-export-from-the-diagram-model.md) | Write the SVG export as text from the diagram model, and report it in a new `svg` field of the `command` event | accepted | 2026-12-21 |
 | [1013](1013-lay-out-nodes-through-a-function-the-host-passes.md) | Lay out nodes through a function the host passes, and ship the ELK one behind its own entry point | accepted | 2026-12-22 |
+| [1014](1014-route-right-angled-edges-with-an-own-algorithm.md) | Route right-angled edges with an algorithm of our own, and let algorithms say that their routes are right-angled | accepted | 2026-12-22 |

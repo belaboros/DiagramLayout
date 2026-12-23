@@ -1,4 +1,5 @@
 // A loop around two shapes from one given point to another, for edges with placed ends.
+import { boxAround, type Box } from "./box.ts";
 import { LOOP_REACH } from "./lanes.ts";
 import type { Silhouette } from "./silhouette.ts";
 import type { Point, Side } from "./types.ts";
@@ -9,35 +10,20 @@ export interface LoopEnd {
   side: Side;
 }
 
-interface Box {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
 /**
  * Straight out from one end to a box around both shapes, along this box the shorter way, and in to the other
- * end. The shapes may be the same one.
+ * end. The shapes may be the same one. The box lies `reach` away from them.
  */
 export function loopAround(
   [first, second]: [Silhouette, Silhouette],
   from: LoopEnd,
   to: LoopEnd,
+  reach = LOOP_REACH,
 ): Point[] {
-  const box = boxAround(first, second);
+  const box = boxAround([first, second], reach);
   const [start, end] = [outOf(from, box), outOf(to, box)];
   const path = [start, ...cornersBetween(start, end, box), end];
   return [from.point, ...path, to.point];
-}
-
-function boxAround(a: Silhouette, b: Silhouette): Box {
-  return {
-    left: Math.min(a.centre[0] - a.halfW, b.centre[0] - b.halfW) - LOOP_REACH,
-    top: Math.min(a.centre[1] - a.halfH, b.centre[1] - b.halfH) - LOOP_REACH,
-    right: Math.max(a.centre[0] + a.halfW, b.centre[0] + b.halfW) + LOOP_REACH,
-    bottom: Math.max(a.centre[1] + a.halfH, b.centre[1] + b.halfH) + LOOP_REACH,
-  };
 }
 
 function outOf({ point, side }: LoopEnd, box: Box): Point {

@@ -1,11 +1,22 @@
+import { pointOfEnd } from "@diagram-layout/edge-layouter";
 import { describe, expect, it } from "vitest";
 import {
+  layOutAll,
   moveEnd,
   moveShapes,
   type Diagram,
   type DiagramEdge,
 } from "../src/index.ts";
-import { edge, edgeOf, frame, pointsOf, ROUTING, shape } from "./support.ts";
+import {
+  edge,
+  edgeOf,
+  frame,
+  ORTHOGONAL,
+  pointsOf,
+  ROUTING,
+  shape,
+  slanted,
+} from "./support.ts";
 
 const diagram: Diagram = {
   shapes: [
@@ -109,5 +120,54 @@ describe("moveEnd (AC-24)", () => {
     };
     const end = { side: "right", at: 0.5 } as const;
     expect(moveEnd(touching, "e", "source", end)).toBe(touching);
+  });
+});
+
+describe("moveEnd with orthogonal (spec 0008, AC-10)", () => {
+  const SIDES = ["top", "right", "bottom", "left"] as const;
+
+  it.each(SIDES)(
+    "keeps the edge right-angled with its end on the %s",
+    (side) => {
+      for (const at of [0.1, 0.5, 0.9]) {
+        const to = { side, at };
+        const after = moveEnd(diagram, "plain", "source", to, ORTHOGONAL);
+        const a = shape("a", [50, 50, 100, 40]);
+        const [x, y] = pointsOf(after, "plain")[0] ?? [NaN, NaN];
+        const [wantedX, wantedY] = pointOfEnd(to, a);
+        expect(x).toBeCloseTo(wantedX, 1);
+        expect(y).toBeCloseTo(wantedY, 1);
+        expect(slanted(after)).not.toContain("plain");
+        expect(edgeOf(after, "plain").placed).toEqual({ source: to });
+        expect(edgeOf(after, "plain").look.bendRadius).toBe(8);
+        for (const id of ["bent", "down"])
+          expect(edgeOf(after, id)).toBe(edgeOf(diagram, id));
+      }
+    },
+  );
+
+  it("keeps a placed end at the other side", () => {
+    const top = { side: "top", at: 0.25 } as const;
+    const first = moveEnd(diagram, "plain", "target", top, ORTHOGONAL);
+    const after = moveEnd(first, "plain", "source", top, ORTHOGONAL);
+    expect(pointsOf(after, "plain").at(0)).toEqual([75, 50]);
+    expect(pointsOf(after, "plain").at(-1)).toEqual([275, 50]);
+    expect(moveEnd(after, "plain", "source", { ...top }, ORTHOGONAL)).toBe(
+      after,
+    );
+  });
+
+  it("does not put both ends of a loop in the same place", () => {
+    const start = layOutAll(
+      {
+        shapes: [shape("a", [0, 0, 80, 40])],
+        edges: [edge("loop", "a", "a", [])],
+      },
+      ORTHOGONAL,
+    );
+    const at = { side: "bottom", at: 0.5 } as const;
+    const first = moveEnd(start, "loop", "source", at, ORTHOGONAL);
+    expect(first).not.toBe(start);
+    expect(moveEnd(first, "loop", "target", { ...at }, ORTHOGONAL)).toBe(first);
   });
 });

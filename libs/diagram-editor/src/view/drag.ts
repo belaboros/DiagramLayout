@@ -6,7 +6,7 @@ import { moveLabel } from "../edits/labels.ts";
 import { moveEnd } from "../edits/move-end.ts";
 import { movedWith, moveShapes } from "../edits/move-shapes.ts";
 import { resizeFrame } from "../edits/resize-frame.ts";
-import type { Routing } from "../edits/routes.ts";
+import type { Routing } from "../edits/routing.ts";
 import type { Box, Diagram } from "../model/diagram.ts";
 import { treeOf } from "../model/tree.ts";
 import type { PaneRect } from "./auto-scroll.ts";
@@ -112,7 +112,7 @@ function moveChange(
 function endChange(
   drag: Drag,
   { id, end }: GestureOf<"end">,
-  { diagram, mods }: DragContext,
+  { diagram, routing, mods }: DragContext,
 ): Change | undefined {
   const edge = diagram.edges.find((one) => one.id === id);
   const shape = diagram.shapes.find((one) => one.id === edge?.[end]);
@@ -122,11 +122,12 @@ function endChange(
   const to = draggedEnd({ pointer, shape, scale, snaps: !mods.alt });
   const before = edge.placed?.[end];
   const isBack = before?.side === to.side && before.at === to.at;
-  if (isBack || moveEnd(diagram, id, end, to) !== diagram) drag.placed = to;
+  if (isBack || moveEnd(diagram, id, end, to, routing) !== diagram)
+    drag.placed = to;
   const { placed } = drag;
   return (
     placed && {
-      edit: (present) => moveEnd(present, id, end, placed),
+      edit: (present) => moveEnd(present, id, end, placed, routing),
       guides: [],
     }
   );
