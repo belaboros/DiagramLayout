@@ -18,10 +18,10 @@
     "preact": "11.3.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@testing-library/preact": "3.2.6",
     "@types/n3": "1.26.6",
     "jsdom": "31.3.0",
-    "vite": "8.4.2"
+    "vite": "8.4.6"
   }
 }
